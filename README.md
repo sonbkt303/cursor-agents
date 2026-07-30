@@ -29,15 +29,18 @@ Invoke: `@appsec-research-orchestrator` or first line `Use appsec-research-orche
 
 ## Documentation style
 
-`writer-agent` uses a **single document template** for all document types (architecture, overviews, specs, ADRs, test/impact reports, guides, runbooks):
+`writer-agent` uses **two document templates** depending on deliverable type:
 
 | Template | Use for |
 |----------|---------|
-| [`templates/document-style.md`](./templates/document-style.md) | All writer-agent output — embedded CSS, diagram panels, section headers, item cards, Mermaid patterns |
+| [`templates/document-style.md`](./templates/document-style.md) | Architecture, overviews, specs, ADRs, test/impact reports, guides, runbooks |
+| [`templates/task-breakdown-template.md`](./templates/task-breakdown-template.md) | Task breakdown & estimates — self-contained CSS, task tables, Master Index, detail blocks (independent from document-style) |
+
+Golden reference for task breakdown: `license_app/docs/architecture/meter-attributes-task-breakdown.md`
 
 - Applies across **all projects** on a machine after setup (user-level agents).
 - If a target repo has stronger local conventions (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`, or existing styled report), those win.
-- Update style → edit `templates/document-style.md` + `agents/writer-agent.md` → commit/push → `git pull` on other machines.
+- Update style → edit the relevant template (`templates/document-style.md` or `templates/task-breakdown-template.md`) + `agents/writer-agent.md` → commit/push → `git pull` on other machines.
 
 ## Quick setup
 

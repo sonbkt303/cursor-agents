@@ -4,7 +4,11 @@ Tài liệu này hướng dẫn cách **phối hợp 7 subagent** trong Cursor �
 
 > **Chưa cài đặt?** Xem [README.md](./README.md) để clone repo, chạy `setup.sh` / `setup.ps1`, và symlink `~/.cursor/agents` → `agents/`. Sau khi setup, các agent áp dụng cho **mọi project** trên máy đó.
 >
-> **Documentation style:** `writer-agent` dùng **một template duy nhất** — [templates/document-style.md](./templates/document-style.md) (embedded CSS, diagram panels, section headers, item cards, Mermaid patterns). Repo đích có convention mạnh hơn (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`) thì ưu tiên local.
+> **Documentation style:** `writer-agent` dùng **hai template** tùy loại deliverable:
+> - [templates/document-style.md](./templates/document-style.md) — architecture, spec, ADR, reports, guides
+> - [templates/task-breakdown-template.md](./templates/task-breakdown-template.md) — task breakdown & estimates (self-contained, độc lập)
+>
+> Repo đích có convention mạnh hơn (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`) thì ưu tiên local cho non-breakdown docs.
 
 ---
 
@@ -388,6 +392,7 @@ Mỗi lần `orchestrator` trả lời trong pipeline, bạn sẽ thấy block s
 | Review PR trước merge | **CodeReviewOnly** | Gọi trực tiếp `review-agent` hoặc qua orchestrator |
 | AppSec / AI / infra hardening | **SecurityReviewOnly** | Gọi `@security-agent` hoặc qua orchestrator |
 | Runbook / ADR / guide đơn lẻ | **DocsOnly** | writer → ADV → review |
+| Break task + estimate từ implementation plan | **DocsOnly** hoặc `@writer-agent` | Dùng `task-breakdown-template.md` |
 | Refactor lớn (full spec + arch) | **FullFeature** | Có thể **dừng sau Architecture PASS** rồi implement |
 | Bug nhỏ, fix một dòng | **Không pipeline** | Main agent hoặc agent đơn lẻ |
 
@@ -475,6 +480,26 @@ Dùng orchestrator, pipeline DocsOnly.
 Nguồn: ghi chú setup môi trường staging mới.
 Deliverable: Setup guide — prerequisites, steps, verification, troubleshooting.
 Style: follow cursor-agents `templates/document-style.md` unless the target repo has stronger local doc conventions.
+```
+
+### 5b. Task breakdown & estimates → writer-agent
+
+```text
+@writer-agent
+Đọc implementation plan: docs/architecture/meter-attributes-implementation-plan.md
+Tạo task breakdown theo cursor-agents templates/task-breakdown-template.md
+Output: docs/architecture/meter-attributes-task-breakdown.md
+Golden reference: license_app/docs/architecture/meter-attributes-task-breakdown.md
+```
+
+Hoặc qua orchestrator:
+
+```text
+Dùng orchestrator, pipeline DocsOnly.
+
+Nguồn: docs/architecture/meter-attributes-implementation-plan.md (đã duyệt)
+Deliverable: task breakdown & estimates — follow templates/task-breakdown-template.md
+Output: docs/architecture/meter-attributes-task-breakdown.md
 ```
 
 ### 6. Sự cố production → IncidentToRunbook
@@ -601,8 +626,9 @@ orchestrator + IncidentToRunbook + notes: <timeline, impact>
 
 ```text
 orchestrator + DocsOnly
-Loại doc: [ADR|setup guide|runbook|PR summary]
-Nguồn: <spec/design/notes>
+Loại doc: [ADR|setup guide|runbook|PR summary|task breakdown]
+Nguồn: <spec/design/implementation plan>
+Template: document-style.md (default) hoặc task-breakdown-template.md (cho breakdown)
 ```
 
 ### Dừng sau architecture
@@ -662,7 +688,8 @@ Hợp lệ khi scope nhỏ và rõ:
 | File | Nội dung |
 |------|----------|
 | [README.md](./README.md) | Cài đặt, symlink, troubleshooting |
-| [templates/document-style.md](./templates/document-style.md) | Document template duy nhất cho writer-agent (CSS, diagram panels, Mermaid, item cards) |
+| [templates/document-style.md](./templates/document-style.md) | Architecture, spec, ADR, reports — embedded CSS, diagram panels, item cards |
+| [templates/task-breakdown-template.md](./templates/task-breakdown-template.md) | Task breakdown & estimates — self-contained CSS, task tables, Master Index, detail blocks |
 | `agents/orchestrator.md` | Định nghĩa pipeline, gates, delegation |
 | `agents/requirement-analyzer.md` | Template Requirements Spec |
 | `agents/architecture-agent.md` | Template Architecture Decision |
