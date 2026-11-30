@@ -125,6 +125,8 @@ Skills: $cursor_skills/* -> $SKILLS_SRC/*
 
 Agents available in all Cursor projects on this machine:
   - orchestrator
+  - domain-research-agent
+  - ba-agent
   - requirement-analyzer
   - architecture-agent
   - adversarial-critic
@@ -134,6 +136,7 @@ Agents available in all Cursor projects on this machine:
 
 Skills available in all Cursor projects on this machine:
   - appsec-research-orchestrator
+  - business-discovery-orchestrator
   - kb-write-topic
 
 Next steps:

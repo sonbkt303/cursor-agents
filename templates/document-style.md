@@ -26,6 +26,7 @@ Portable markdown + embedded CSS for **all structured documentation** produced b
 | **ADR** | Architecture decision record | Engineers reviewing a choice |
 | **Setup guide / runbook** | Install, configure, operate, recover | Onboarding, on-call |
 | **PR summary / changelog** | Pull request body, release notes | Reviewers, consumers |
+| **Customer BRD** | Phân tích nghiệp vụ gửi khách | Leadership, customer — use **`brd-template.md`** (not this file) |
 
 Use this style when the deliverable has:
 

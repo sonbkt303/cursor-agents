@@ -1,12 +1,13 @@
 # Hướng dẫn sử dụng cursor-agents
 
-Tài liệu này hướng dẫn cách **phối hợp 7 subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết.
+Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết (dev pipeline + BRD discovery).
 
 > **Chưa cài đặt?** Xem [README.md](./README.md) để clone repo, chạy `setup.sh` / `setup.ps1`, và symlink `~/.cursor/agents` → `agents/`. Sau khi setup, các agent áp dụng cho **mọi project** trên máy đó.
 >
 > **Documentation style:** `writer-agent` dùng **hai template** tùy loại deliverable:
 > - [templates/document-style.md](./templates/document-style.md) — architecture, spec, ADR, reports, guides
 > - [templates/task-breakdown-template.md](./templates/task-breakdown-template.md) — task breakdown & estimates (self-contained, độc lập)
+> - [templates/brd-template.md](./templates/brd-template.md) — BRD: brief §A + output có style (§C–D)
 >
 > Repo đích có convention mạnh hơn (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`) thì ưu tiên local cho non-breakdown docs.
 
@@ -28,6 +29,18 @@ Tài liệu này hướng dẫn cách **phối hợp 7 subagent** trong Cursor �
 | Review PR trước merge | **`orchestrator` + CodeReviewOnly** hoặc `@review-agent` |
 | AppSec / AI / infra security | **`@security-agent`** hoặc **`orchestrator` + SecurityReviewOnly** |
 | Nghiên cứu AppSec → KB topic(s) | **`@appsec-research-orchestrator`** (Mr P — Professional) |
+| Khách hàng / brief phần mềm → business overview | **`@business-discovery-orchestrator`** hoặc **`orchestrator` + BusinessDiscovery** |
+
+### Business discovery vs requirement-analyzer
+
+| Tool | Khi dùng |
+|------|----------|
+| **`@business-discovery-orchestrator`** | §A `templates/brd-template.md` → `domain_context`, `business_overview_draft`, `review_report`, `business_overview` |
+| **`@requirement-analyzer`** / **RequirementsOnly** | Spec kỹ thuật dev — không phải business overview |
+
+Hướng dẫn: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md)
+
+Prompt: copy **§A** từ **[`templates/brd-template.md`](./templates/brd-template.md)**.
 
 ### AppSec research skill vs security-agent
 
@@ -137,6 +150,8 @@ orchestrator ──► delegate ──► requirement-analyzer | architecture-ag
 | Agent | Vai trò | Không làm |
 |-------|---------|-----------|
 | `orchestrator` | Điều phối pipeline, entry point | Chuyên sâu từng lĩnh vực; không tự implement code |
+| `domain-research-agent` | Research domain, glossary, câu hỏi scope | Viết BRD / chọn phân hệ |
+| `ba-agent` | Draft BRD nghiệp vụ (pain, phân hệ, lợi ích) | Kiến trúc kỹ thuật; code |
 | `requirement-analyzer` | Brief mơ hồ → Requirements Spec + Acceptance Criteria | Chọn tech stack; viết code |
 | `architecture-agent` | Thiết kế kỹ thuật từ spec đã duyệt | Thay đổi scope; viết full code |
 | `adversarial-critic` | Devil's advocate, câu hỏi Socratic | Sửa artifact; chấm PASS/FAIL |
@@ -148,6 +163,8 @@ orchestrator ──► delegate ──► requirement-analyzer | architecture-ag
 
 | Agent | Input | Output |
 |-------|-------|--------|
+| `domain-research-agent` | Brief phần mềm, ngành, feedback retry | `domain_context.md` |
+| `ba-agent` | `domain_context.md`, câu trả lời BLOCKING | `business_overview_draft.md` |
 | `requirement-analyzer` | Brief mơ hồ, ticket, ý tưởng feature | Requirements Spec |
 | `architecture-agent` | Requirements Spec đã duyệt | Architecture Decision |
 | `adversarial-critic` | Artifact từ producer | Adversarial Challenge Report |
@@ -182,6 +199,23 @@ Chỉ cần spec chuẩn hóa, không cần thiết kế hay code:
 ```
 requirement-analyzer → adversarial-critic → self-revise → review-agent → deliver
 ```
+
+### 2b. BusinessDiscovery
+
+Phân tích nghiệp vụ khách hàng (không qua adversarial mặc định). Skill: `@business-discovery-orchestrator`.
+
+```
+domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]
+→ ba-agent
+→ review-agent (Business Discovery + rubric /100)
+→ [user: AskQuestion — chốt Writer / sửa Research|BA]
+→ writer-agent (templates/brd-template.md)
+→ deliver
+```
+
+Form chọn đáp án: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`.
+
+Artifact: `artifacts/business-discovery/<job-id>/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
 
 ### 3. ArchitectureOnly
 

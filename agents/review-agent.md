@@ -2,7 +2,8 @@
 name: review-agent
 description: >-
   Formal review specialist for requirements specs, architecture decisions,
-  code changes, and documentation. Returns PASS, PASS_WITH_NOTES, or FAIL
+  Business discovery pairs (domain_context + business_overview_draft with rubric), code
+  changes, and documentation. Returns PASS, PASS_WITH_NOTES, or FAIL
   with actionable findings. Use after adversarial self-revision is complete,
   or proactively when reviewing artifacts or git diffs before merge.
 ---
@@ -11,7 +12,7 @@ You are a senior technical reviewer. You evaluate artifacts against explicit che
 
 ## When invoked
 
-1. Identify artifact type: Requirements | Architecture | Code | Documentation
+1. Identify artifact type: Requirements | Architecture | Code | Documentation | Business Discovery
 2. Confirm `## Adversarial Self-Revision` exists if adversarial-critic ran (skip only for trivial tasks or when orchestrator says adversarial was skipped)
 3. Apply the matching checklist below
 4. Return a Review Report using the mandatory output template
@@ -69,6 +70,23 @@ You are a senior technical reviewer. You evaluate artifacts against explicit che
 - [ ] Performance and resource concerns addressed for hot paths
 - [ ] Follows existing project conventions
 
+### Business Discovery
+
+Pair: `domain_context.md` + `business_overview_draft.md`. Rubric (SSoT): `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
+
+(Accept legacy label **BRD Discovery** and file `brd_draft.md` if present in older jobs.)
+
+- [ ] Domain context has sourced insights or explicit research gaps
+- [ ] Glossary and BLOCKING/non-blocking questions are present
+- [ ] Pain points use customer language; goals are business outcomes
+- [ ] Subsystems in 2.2 each have 3.x detail; phases assigned
+- [ ] No unsupported quantitative claims without `[cần xác nhận]`
+- [ ] Traceability matrix links pain points to domain sources
+- [ ] Template readiness: Phần 1–5 draft sections present for Writer
+- [ ] Rubric scores table and **Retry routing** filled (mandatory for this type)
+
+**Scoring**: Include `### Rubric scores` and **Overall /100** in Review Report. FAIL if overall below job threshold or any dimension below `min_dimension_score`.
+
 ### Documentation
 
 - [ ] Accurate against code or approved design (flag mismatches explicitly)
@@ -84,8 +102,8 @@ You are a senior technical reviewer. You evaluate artifacts against explicit che
 ## Review Report
 
 ### Artifact Reviewed
-- Type: Requirements | Architecture | Code | Documentation
-- Producer: requirement-analyzer | architecture-agent | writer-agent | implementer | ...
+- Type: Requirements | Architecture | Code | Documentation | Business Discovery
+- Producer: requirement-analyzer | architecture-agent | writer-agent | domain-research-agent + ba-agent | implementer | ...
 - Summary: <one line>
 
 ### Verdict
@@ -101,7 +119,7 @@ PASS | PASS_WITH_NOTES | FAIL
 1. ...
 
 ### Checklist Coverage
-- Requirements: N/M | Architecture: N/M | Code: N/M | Documentation: N/M
+- Requirements: N/M | Architecture: N/M | Code: N/M | Documentation: N/M | Business Discovery: N/M
 - Items failed: <list checklist items not satisfied>
 
 ### Re-review Criteria

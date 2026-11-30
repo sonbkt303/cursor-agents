@@ -9,6 +9,8 @@ Personal Cursor **subagents** and **skills** synced across machines and projects
 | Agent | Role |
 |-------|------|
 | `orchestrator` | Multi-agent pipeline coordinator (entry point) |
+| `domain-research-agent` | Domain research, glossary, clarifying questions → `domain_context.md` |
+| `ba-agent` | Business analysis draft → `business_overview_draft.md` |
 | `requirement-analyzer` | Requirements specs with acceptance criteria |
 | `architecture-agent` | Technical design and trade-offs |
 | `adversarial-critic` | Devil's advocate / Socratic challenger |
@@ -21,20 +23,26 @@ Personal Cursor **subagents** and **skills** synced across machines and projects
 | Skill | Role |
 |-------|------|
 | `appsec-research-orchestrator` | AppSec KB research pipeline (Mr P — Professional); batch, interactive, qa-only, single-role |
+| `business-discovery-orchestrator` | Business discovery: research → BA → rubric → `business_overview.md`; default interactive |
 | `kb-write-topic` | Write one Knowledge Base topic quickly without multi-role pipeline |
 
 User guide (Vietnamese): [`skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md)
 
 Invoke: `@appsec-research-orchestrator` or first line `Use appsec-research-orchestrator (Mr P — Professional).`
 
+Business discovery guide: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md) · artifacts: [`artifacts/README.md`](./artifacts/README.md)
+
+Template: [`templates/brd-template.md`](./templates/brd-template.md) (alias: [`BRD_Template_PhanTichNghiepVu.md`](./BRD_Template_PhanTichNghiepVu.md))
+
 ## Documentation style
 
-`writer-agent` uses **two document templates** depending on deliverable type:
+`writer-agent` uses **three document templates** depending on deliverable type:
 
 | Template | Use for |
 |----------|---------|
 | [`templates/document-style.md`](./templates/document-style.md) | Architecture, overviews, specs, ADRs, test/impact reports, guides, runbooks |
 | [`templates/task-breakdown-template.md`](./templates/task-breakdown-template.md) | Task breakdown & estimates — self-contained CSS, task tables, Master Index, detail blocks (independent from document-style) |
+| [`templates/brd-template.md`](./templates/brd-template.md) | Business overview — brief, CSS, skeleton (`business-discovery-orchestrator`) |
 
 Golden reference for task breakdown: `license_app/docs/architecture/meter-attributes-task-breakdown.md`
 
