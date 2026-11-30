@@ -61,7 +61,7 @@ domain-research-agent → [user: AskQuestion — BLOCKING options]
 
 **On review-agent FAIL or score below threshold:** retry per **Retry routing** in review report (research and/or BA), max 2 per role, then escalate user.
 
-**Output dir (default):** `artifacts/business-discovery/<job-id>/` — `job.yaml` (manifest), `domain_context.md`, `business_overview_draft.md`, `review_report.md`, `business_overview.md` (see `artifact-layout.md`, repo `artifacts/README.md`). On start: write `job.yaml`; after each checkpoint: sync `job.yaml`. Resume: read `job.yaml` in `output_dir`.
+**Output dir (default):** `artifacts/business-discovery/` — `job.yaml` (manifest), `domain_context.md`, `business_overview_draft.md`, `review_report.md`, `business_overview.md` (see `artifact-layout.md`, repo `artifacts/README.md`). On start: write `job.yaml`; after each checkpoint: sync `job.yaml`. Resume: read `job.yaml` in `output_dir`.
 
 ### ArchitectureOnly
 ```
@@ -252,9 +252,9 @@ When short-circuiting, state which phases were skipped and why.
 **To domain-research-agent (BusinessDiscovery):**
 ```
 Pipeline: BusinessDiscovery | Phase: Domain research
-Job manifest: artifacts/business-discovery/<job-id>/job.yaml
+Job manifest: artifacts/business-discovery/job.yaml
 Input brief: <paste user request>
-Output path: artifacts/business-discovery/<job-id>/domain_context.md
+Output path: artifacts/business-discovery/domain_context.md
 On retry: include review_report Re-review Criteria and user feedback.
 ```
 
@@ -262,7 +262,7 @@ On retry: include review_report Re-review Criteria and user feedback.
 ```
 Pipeline: BusinessDiscovery | Phase: BA draft
 Inputs: domain_context.md (full), user BLOCKING answers, brief
-Output path: artifacts/business-discovery/<job-id>/business_overview_draft.md
+Output path: artifacts/business-discovery/business_overview_draft.md
 Template target: templates/brd-template.md
 ```
 
@@ -280,7 +280,7 @@ Quality gate: threshold 75, min dimension 60
 Pipeline: BusinessDiscovery | Phase: Business overview final
 Input: approved business_overview_draft.md
 Template: templates/brd-template.md (fill §D skeleton + §C CSS, customer-facing tone)
-Output: artifacts/business-discovery/<job-id>/business_overview.md
+Output: artifacts/business-discovery/business_overview.md
 On success: delete business_overview_draft.md unless user said Keep draft after final (artifact-layout.md).
 ```
 

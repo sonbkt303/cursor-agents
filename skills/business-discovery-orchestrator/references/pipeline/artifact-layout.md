@@ -2,12 +2,14 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-Thư mục và **tên file cố định** — không dùng slug trong tên file (chỉ `<job_id>` ở cấp thư mục).
+Thư mục pipeline **`business-discovery`** và **tên file cố định** — không thêm subfolder theo dự án hay `job_id`.
+
+Định danh dự án: `project_name`, `customer_name`, `job_id` **chỉ trong** `job.yaml` (manifest).
 
 ## Cây chuẩn
 
 ```text
-artifacts/business-discovery/<job_id>/
+artifacts/business-discovery/
   job.yaml                    # manifest — BusinessDiscoveryJob (SSoT on disk)
   domain_context.md           # R — research (giữ lại)
   business_overview_draft.md  # B — chỉ khi đang draft / revise
@@ -20,14 +22,15 @@ artifacts/business-discovery/<job_id>/
 | | |
 |---|---|
 | **Nội dung** | Cùng schema với khối chat `## BusinessDiscoveryJob` ([`job-schema.md`](job-schema.md)) |
-| **Khi tạo** | Ngay sau intake — tạo `output_dir`, ghi `job.yaml` **trước** role R |
+| **Khi tạo** | Ngay sau intake — `output_dir` = `artifacts/business-discovery`, ghi `job.yaml` **trước** role R |
 | **Cập nhật** | Sau **mỗi** checkpoint: `status`, `blocking_questions`, `review`, `user_gate`, `retry`, `interactive` |
-| **Resume** | User mở lại job: đọc `artifacts/business-discovery/<job_id>/job.yaml` + artifact có sẵn; emit checkpoint ngắn, không đoán state từ chat cũ |
+| **Resume** | Đọc `artifacts/business-discovery/job.yaml` + artifact có sẵn; emit checkpoint ngắn, không đoán state từ chat cũ |
 | **Chat vs disk** | Transcript = log; **`job.yaml` + artifact paths = source of truth** khi tiếp tục session |
+| **Job mới** | Khác `project_name` / brief mới — xác nhận với user (archive hoặc ghi đè artifact trong cùng folder) |
 
 Checkpoint **bắt buộc** ghi dòng disk khi đã sync:
 
-`Updated: artifacts/business-discovery/<job_id>/job.yaml`
+`Updated: artifacts/business-discovery/job.yaml`
 
 ## Path trong job
 
@@ -35,14 +38,14 @@ Trong `artifacts:` của job (và `job.yaml`):
 
 ```yaml
 artifacts:
-  job: "artifacts/business-discovery/<job_id>/job.yaml"
-  domain_context: "artifacts/business-discovery/<job_id>/domain_context.md"
-  business_overview_draft: "artifacts/business-discovery/<job_id>/business_overview_draft.md"
-  review_report: "artifacts/business-discovery/<job_id>/review_report.md"
-  business_overview: "artifacts/business-discovery/<job_id>/business_overview.md"
+  job: "artifacts/business-discovery/job.yaml"
+  domain_context: "artifacts/business-discovery/domain_context.md"
+  business_overview_draft: "artifacts/business-discovery/business_overview_draft.md"
+  review_report: "artifacts/business-discovery/review_report.md"
+  business_overview: "artifacts/business-discovery/business_overview.md"
 ```
 
-`output_dir` luôn = `artifacts/business-discovery/<job_id>`.
+`output_dir` luôn = `artifacts/business-discovery`.
 
 ## Tại sao có draft?
 
@@ -87,4 +90,4 @@ Giữ draft chỉ khi user nói rõ: `Keep draft after final` hoặc job `status
 
 ## Legacy
 
-`artifacts/brd/`, `brd_draft.md`, `BRD_*.md` — không dùng job mới.
+`artifacts/brd/`, `brd_draft.md`, `BRD_*.md`, subfolder `artifacts/business-discovery/<job_id>/` — không dùng job mới.

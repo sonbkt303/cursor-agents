@@ -215,7 +215,7 @@ domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]
 
 Form chọn đáp án: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`.
 
-Artifact: `artifacts/business-discovery/<job-id>/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
+Artifact: `artifacts/business-discovery/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
 
 ### 3. ArchitectureOnly
 

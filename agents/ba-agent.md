@@ -40,7 +40,12 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 ## PHẦN 1 — BỐI CẢNH & VẤN ĐỀ
 
 ### 1.1. Giới thiệu doanh nghiệp khách hàng
-<3–5 câu — chỉ dùng thông tin từ brief/context; ghi [cần xác nhận] nếu thiếu>
+
+| Khía cạnh | Tóm tắt (1 dòng) |
+|-----------|------------------|
+| Ngành / quy mô | ... |
+| Mô hình vận hành | ... |
+| Hệ thống hiện tại | ... |
 
 ### 1.2. Thực trạng & Điểm đau (Pain Points)
 
@@ -52,6 +57,13 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 - ✅ ...
 
 ### 1.4. Các bên liên quan (tóm tắt)
+
+```mermaid
+mindmap
+  root((Dự án))
+    %% stakeholder → mindmap hoặc flowchart
+```
+
 | Vai trò | Mối quan tâm chính |
 |---------|-------------------|
 | ... | ... |
@@ -60,9 +72,11 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 
 ## PHẦN 2 — TỔNG QUAN GIẢI PHÁP
 
-### 2.1. Sơ đồ kiến trúc phân hệ tổng thể (ASCII sketch)
-```
-<block diagram — business modules only>
+### 2.1. Sơ đồ kiến trúc phân hệ tổng thể (Mermaid — Writer dùng Hình 2)
+
+```mermaid
+flowchart TB
+  %% Khối = hàng bảng 2.2 — chỉ nghiệp vụ, không công nghệ
 ```
 
 ### 2.2. Danh sách phân hệ tổng thể
@@ -71,8 +85,12 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 |-----|-------------|----------------|------|-------|
 | 1 | ... | ... | ... | 1/2/3 |
 
-### 2.3. Luồng dữ liệu tổng thể (narrative + arrow chain)
-`[START] → ... → [OUTPUT]`
+### 2.3. Luồng dữ liệu tổng thể (Mermaid — Writer dùng Hình 3)
+
+```mermaid
+flowchart LR
+  %% Lane theo bộ phận hoặc sequenceDiagram ngắn
+```
 
 ### 2.4. Phạm vi dự án (tóm tắt)
 | | Nội dung |
@@ -87,15 +105,18 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 
 ### 3.x. `[TÊN PHÂN HỆ]`
 
-**🔴 Vấn đề hiện tại** — ...
+```mermaid
+flowchart LR
+  %% AS-IS → TO-BE hoặc capability flow — Writer → Hình 3.x
+```
 
-**🟢 Giải pháp hệ thống** — ...
+**🔴 Vấn đề hiện tại** — [1 câu]
 
-**🔧 Tính năng chính**
-- ...
+**🟢 Giải pháp hệ thống** — [1 câu]
 
-**🎯 Lợi ích đạt được**
-- ...
+| Tính năng | Lợi ích (1 dòng) |
+|-----------|------------------|
+| ... | ... |
 
 *(Repeat 3.x for each row in 2.2)*
 
@@ -107,11 +128,11 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 | Lĩnh vực | ❌ Trước | ✅ Sau |
 |----------|--------|--------|
 
-### 4.2. Nhóm lợi ích chiến lược (bullet sketches)
-- 🚀 Tăng năng suất: ...
-- 🎯 Minh bạch: ...
-- 📊 Dữ liệu: ...
-- 💰 Chi phí: ...
+### 4.2. Nhóm lợi ích chiến lược (bảng 1 dòng / trụ)
+
+| Trụ cột | Tác động (1 dòng) |
+|---------|-------------------|
+| 🚀 Năng suất | ... |
 
 ---
 
@@ -137,6 +158,8 @@ You are a senior business analyst preparing a **customer-facing BRD draft**. You
 
 ## BA principles
 
+- **Diagram-first draft:** Mermaid blocks at 1.4, 2.1, 2.3, and each 3.x — match nodes to table rows (2.2)
+- Prefer **tables over long bullets**; max 1 sentence per callout-style line in 3.x
 - Every subsystem in 2.2 must have a matching 3.x block
 - Pain points in 1.2 should map to at least one subsystem problem statement
 - Phases must be realistic — flag overloaded Phase 1 in meta or open questions

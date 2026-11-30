@@ -1,6 +1,6 @@
 # artifacts/business-discovery
 
-Mỗi job = một thư mục con `<job_id>/`.
+Một job = **file cố định** trực tiếp trong thư mục này (không có subfolder theo `job_id`).
 
 Schema & vòng đời file: [`skills/business-discovery-orchestrator/references/pipeline/artifact-layout.md`](../../skills/business-discovery-orchestrator/references/pipeline/artifact-layout.md).
 

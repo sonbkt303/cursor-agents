@@ -9,7 +9,7 @@ Use business-discovery-orchestrator.
 Execution mode: interactive
 Template: templates/brd-template.md
 Score threshold: 75
-Output dir: artifacts/business-discovery/<job-id>
+Output dir: artifacts/business-discovery
 
 (paste §A đã điền)
 ```
@@ -19,6 +19,6 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md), [`artifacts/README.md`](.
 Resume:
 
 ```text
-Output dir: artifacts/business-discovery/<job-id>
+Output dir: artifacts/business-discovery
 Resume from job.yaml.
 ```

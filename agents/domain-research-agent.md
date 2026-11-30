@@ -25,7 +25,7 @@ You are a senior business domain researcher. You turn a vague software request i
 
 ## Mandatory output template
 
-Save as **`domain_context.md`** (path from job plan, default `artifacts/business-discovery/{job-id}/domain_context.md`).
+Save as **`domain_context.md`** (path from job plan, default `artifacts/business-discovery/domain_context.md`).
 
 ```markdown
 # Domain Context

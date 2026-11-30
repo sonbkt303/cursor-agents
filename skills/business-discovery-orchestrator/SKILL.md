@@ -56,7 +56,7 @@ Alternatively: `@orchestrator` with `Pipeline: BusinessDiscovery`.
 3. **`## Checkpoint`** after every step — **update** `job.yaml` on disk (see `job-schema.md` disk sync)
 4. At user gates: **`AskQuestion`** per `user-question-pack.md`
 5. After V: wait for **Chốt và viết business overview** unless `require_user_approve` is false
-6. W: write **`business_overview.md`** (§C CSS + §D skeleton)
+6. W: write **`business_overview.md`** (§C CSS + §D skeleton, **§B.1 visual-first** — Mermaid + bảng, ít văn bản)
 7. On **completed**: delete **`business_overview_draft.md`** unless user asked to keep — regenerate draft only on **Revise BA** or new review cycle (see `artifact-layout.md`)
 
 ### Batch
@@ -74,9 +74,11 @@ Emit paths per `artifact-layout.md`; final file = `business_overview.md` only wh
 
 ## Artifact layout
 
-Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md) (`job.yaml` + fixed role filenames under `artifacts/business-discovery/<job_id>/`).
+Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md) — `output_dir` = **`artifacts/business-discovery`** (fixed filenames; no subfolders).
 
-**Resume:** `Output dir: artifacts/business-discovery/<existing-job-id>` — read `job.yaml` first.
+**Job id** (manifest field only): kebab-case from `project_name` if user omits (e.g. `balitex-garment-erp`).
+
+**Resume:** `Output dir: artifacts/business-discovery` — read `job.yaml` first.
 
 ## Orchestrator integration
 
@@ -87,8 +89,8 @@ When `orchestrator` runs `BusinessDiscovery`, emit Pipeline Status, pass full ar
 ```text
 Use business-discovery-orchestrator.
 Execution mode: interactive
-Project name: Warehouse WMS Lite
-Industry: Logistics
-Brief: Khách muốn quản lý kho nhỏ 50 SKU, hiện dùng Excel...
-Output dir: artifacts/business-discovery/wms-lite
+Project name: Balitex Garment ERP
+Industry: Garment / manufacturing
+Brief: Khách cần ERP may mặc, hiện quản lý bằng Excel và Zalo...
+Output dir: artifacts/business-discovery
 ```

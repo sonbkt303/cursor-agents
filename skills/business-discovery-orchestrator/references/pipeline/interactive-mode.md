@@ -55,7 +55,7 @@ Still emit `## Checkpoint` **above or below** the tool call so job state is visi
 
 **User UI**: AskQuestion form (see user-question-pack.md) — not free-text commands
 
-**Disk**: Updated: `artifacts/business-discovery/<job_id>/job.yaml` (and role artifact if written this turn)
+**Disk**: Updated: `artifacts/business-discovery/job.yaml` (and role artifact if written this turn)
 ```
 
 ### Legacy text replies (fallback)

@@ -8,9 +8,9 @@ Used by `review-agent` when `Artifact type: BRD Discovery`.
 |-----------|--------|----------------|
 | **D1 Domain coverage** | 20 | Industry context, sourced insights, glossary, scope signals in `domain_context.md` |
 | **D2 Problem & goals** | 25 | Pain points in customer language; goals tied to business outcomes (not tech) |
-| **D3 Solution shape** | 25 | Subsystems coherent, phased, no duplicate modules; ASCII sketch matches table |
+| **D3 Solution shape** | 25 | Subsystems coherent, phased, no duplicate modules; Mermaid/diagram sketches (2.1, 2.3, 3.x) match table 2.2 |
 | **D4 Traceability** | 15 | Draft maps to domain context; no unsupported quantitative claims |
-| **D5 Template readiness** | 15 | All BRD draft sections present; 3.x matches 2.2; open questions in 5.1 |
+| **D5 Template readiness** | 15 | All BRD draft sections present; 3.x matches 2.2; diagram blocks present for 1.4, 2.1, 2.3, each 3.x; open questions in 5.1 |
 
 ## Verdict mapping
 

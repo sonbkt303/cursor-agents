@@ -192,13 +192,21 @@ Use **only** `templates/task-breakdown-template.md` — not `document-style.md`.
 
 ### Customer BRD (phân tích nghiệp vụ)
 
-Use **only** `templates/brd-template.md` — paste **§C** CSS verbatim; fill **§D** structure (`section-header`, `report-item`, `callout`, `conclusion-panel`, `impact-table`, `diagram-panel`).
+Use **only** `templates/brd-template.md` — paste **§C** CSS verbatim; fill **§D** structure per **§B.1 visual-first** (`section-header`, `report-item`, `callout`, `conclusion-panel`, `impact-table`, `diagram-panel` + **Mermaid**).
 
 **When:** `BusinessDiscovery` pipeline phase W; input = approved `business_overview_draft.md` + job meta.
 
 **Output file:** always `business_overview.md` in job `output_dir` (see `artifact-layout.md`).
 
 After successful write, remove `business_overview_draft.md` unless the user requested keeping it.
+
+**Visual-first rules (mandatory for `business_overview.md`):**
+- ≥ **60%** diagrams + tables + panels; prose ≤ **2 sentences** per subsection
+- **≥4 Mermaid figures** document-wide; **each** `report-item` Pn includes ≥1 `diagram-panel--flow` figure (see §B.1 minimum map)
+- Wrap every Mermaid block: `diagram-caption` + `diagram-panel diagram-panel--context|flow` — no raw `<pre>` ASCII in customer file
+- Convert draft bullets into **tables** (goals, features/benefits, strategic benefits) per §D skeleton
+- Callouts in Phần 3: **one sentence** each; do not repeat diagram labels
+- Executive `conclusion-lead`: max **2 sentences**; detail lives in figures
 
 **Rules:**
 - Do not ship §A–E guide text to the customer file

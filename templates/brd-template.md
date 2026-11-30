@@ -15,7 +15,7 @@ Use business-discovery-orchestrator.
 Execution mode: interactive
 Template: templates/brd-template.md
 Score threshold: 75
-Output dir: artifacts/business-discovery/<job-id>
+Output dir: artifacts/business-discovery
 
 Project name: [Tên dự án]
 Customer: [Tên công ty khách]
@@ -50,15 +50,38 @@ Manifest: skill tạo `job.yaml` trong `output_dir` — [`artifacts/README.md`](
 |---|---|
 | **Audience** | Lãnh đạo, chủ đầu tư, trưởng nghiệp vụ — không jargon IT |
 | **Input** | `business_overview_draft.md`, `domain_context.md`, brief, BLOCKING answers |
-| **Output** | `artifacts/business-discovery/<job-id>/business_overview.md` |
+| **Output** | `artifacts/business-discovery/business_overview.md` |
+
+### B.1. Visual-first (SSoT cho `business_overview.md`)
+
+**Mục tiêu:** đọc lướt 5 phút vẫn nắm được vấn đề, phân hệ và lợi ích — **mô hình hóa trước, chữ sau**.
+
+| Nguyên tắc | Quy tắc |
+|------------|---------|
+| **Tỷ lệ** | ≥ **60%** khối nội dung là sơ đồ (`diagram-panel` + Mermaid), bảng, `stats-wrap`, `impact-table`; ≤ **40%** đoạn văn / bullet dài |
+| **Đoạn văn** | Tối đa **2 câu** mỗi subsection; không đoạn >4 dòng. Ưu tiên **bảng 1 dòng** thay bullet dài |
+| **Callout** | Mỗi `callout` trong Phần 3: **1 câu** (hoặc bảng 2 cột Trước/Sau 1 dòng) — không lặp nội dung sơ đồ |
+| **Mermaid** | Bản giao khách dùng **Mermaid** trong `diagram-panel` — không giao ASCII thuần trong `<pre>` (draft BA có thể ASCII) |
+| **Đánh số hình** | `diagram-caption`: Hình 1, Hình 2, …; Phần 3: Hình 3.1, 3.2, … theo badge Pn |
+
+**Sơ đồ tối thiểu (final):**
+
+| # | Vị trí | Loại gợi ý |
+|---|--------|------------|
+| H1 | 1.4 Các bên liên quan | `mindmap` hoặc `flowchart` stakeholder |
+| H2 | 1.2 (tuỳ chọn) | `quadrantChart` / bảng pain — hoặc heatmap bảng (đã có) |
+| H3 | 2.1 Phân hệ | `flowchart` / `graph` khối nghiệp vụ + liên kết |
+| H4 | 2.3 Luồng tổng thể | `flowchart` lane (bộ phận) hoặc `sequenceDiagram` |
+| H5+ | Mỗi `report-item` Pn | Luồng AS-IS → TO-BE hoặc capability mini-flow |
+| H* | 4.1 (tuỳ chọn) | Timeline / flow “trước–sau” nếu không đủ từ `impact-table` |
 
 **Writer:**
 
 1. Copy **toàn bộ CSS** mục **C** vào `<style>` đầu file output.
-2. Điền skeleton **D** — dùng `section-header`, `report-item`, `callout`, `conclusion-panel`, `diagram-panel`, `impact-table`.
+2. Điền skeleton **D** — ưu tiên khối trong **D.1** (mẫu Mermaid); dùng `section-header`, `report-item`, `callout`, `conclusion-panel`, `diagram-panel`, `impact-table`.
 3. Không đưa mục A/B/C/E vào bản giao khách.
 4. Thiếu số liệu → `[cần xác nhận]`.
-5. Mỗi dòng bảng phân hệ (2.2) = một `report-item` Phần 3 (`item-badge` P1, P2, …).
+5. Mỗi dòng bảng phân hệ (2.2) = một `report-item` Phần 3 (`item-badge` P1, P2, …) **kèm ít nhất một sơ đồ**.
 6. `business_overview_draft.md` traceability — **không** copy sang bản khách.
 
 ---
@@ -126,6 +149,45 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ---
 
+## D.1. Mẫu khối Mermaid (copy vào `diagram-panel`)
+
+**Cấu trúc HTML + Mermaid (trong `business_overview.md`):**
+
+1. `<p class="diagram-caption">Hình N — …</p>`
+2. `<div class="diagram-panel diagram-panel--context|flow">`
+3. Fence ` ```mermaid ` … ` ``` ` (nội dung sơ đồ)
+4. `</div>`
+
+**Ví dụ nội dung Mermaid — phân hệ (Hình 2):**
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8f0fe', 'primaryTextColor': '#1f2328', 'lineColor': '#57606a'}}}%%
+flowchart TB
+  subgraph CORE["Nghiệp vụ lõi"]
+    A[Đơn hàng]
+    B[Kho]
+  end
+  subgraph SUPPORT["Hỗ trợ"]
+    C[Báo cáo]
+  end
+  A --> B --> C
+```
+
+**Ví dụ — luồng phân hệ Pn (Hình 3.x):**
+
+```mermaid
+flowchart LR
+  subgraph ASIS["Hiện tại"]
+    x1[Thủ công] --> x2[Sai lệch]
+  end
+  subgraph TOBE["Đề xuất"]
+    y1[Tự động] --> y2[Đối soát]
+  end
+  ASIS -.-> TOBE
+```
+
+---
+
 ## D. Skeleton output (bản giao khách — có style)
 
 ```markdown
@@ -169,20 +231,24 @@ h3 { margin-top: 1.25em; color: #24292f; }
 <div class="conclusion-panel">
   <div class="conclusion-header">Đề xuất tóm tắt</div>
   <div class="conclusion-body">
-    <p class="conclusion-lead">[3–4 câu: vấn đề, hướng giải pháp, lợi ích kỳ vọng — ngôn ngữ lãnh đạo.]</p>
+    <p class="conclusion-lead">[Tối đa 2 câu — vấn đề + hướng giải pháp. Chi tiết nằm ở sơ đồ Phần 2–3.]</p>
   </div>
 </div>
 
 <div class="change-box">
 <h3>Cách đọc tài liệu</h3>
-<p>Phần 1 mô tả thực trạng; Phần 2–3 trình bày phân hệ và tính năng nghiệp vụ; Phần 4 tổng hợp lợi ích; Phần 5 ghi câu hỏi mở và thuật ngữ.</p>
+<p><strong>Sơ đồ → bảng → 1 dòng chú thích.</strong> Phần 1–2: bối cảnh & phân hệ; Phần 3: từng phân hệ (mỗi khối có hình); Phần 4–5: so sánh & phụ lục.</p>
 </div>
 
 <div class="section-header"><h2 id="phần-1--bối-cảnh--vấn-đề">Phần 1 — Bối cảnh & vấn đề</h2></div>
 
 ### 1.1. Giới thiệu doanh nghiệp khách hàng
 
-[Nội dung 3–5 câu]
+| Khía cạnh | Tóm tắt |
+|-----------|---------|
+| Ngành / quy mô | [1 dòng] |
+| Mô hình vận hành | [1 dòng] |
+| Hệ thống hiện tại | [1 dòng] |
 
 ### 1.2. Thực trạng & điểm đau
 
@@ -192,10 +258,16 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ### 1.3. Mục tiêu dự án
 
-- [Mục tiêu 1]
-- [Mục tiêu 2]
+| # | Mục tiêu | Chỉ số / kỳ vọng |
+|---|----------|------------------|
+| 1 | ... | [cần xác nhận] |
 
 ### 1.4. Các bên liên quan
+
+<p class="diagram-caption">Hình 1 — Các bên liên quan</p>
+<div class="diagram-panel diagram-panel--context">
+<!-- Mermaid mindmap hoặc flowchart — xem D.1 -->
+</div>
 
 | Vai trò | Mối quan tâm chính |
 |---------|-------------------|
@@ -205,11 +277,9 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ### 2.1. Sơ đồ phân hệ
 
-<p class="diagram-caption">Hình 1 — Tổng quan phân hệ (khung nghiệp vụ)</p>
+<p class="diagram-caption">Hình 2 — Tổng quan phân hệ (khung nghiệp vụ)</p>
 <div class="diagram-panel diagram-panel--context">
-<pre>
-[ASCII hoặc chèn hình từ draw.io]
-</pre>
+<!-- Mermaid flowchart TB — các khối = hàng bảng 2.2 -->
 </div>
 
 ### 2.2. Danh sách phân hệ
@@ -220,9 +290,9 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ### 2.3. Luồng dữ liệu tổng thể
 
-<p class="diagram-caption">Hình 2 — Luồng nghiệp vụ tổng quát</p>
+<p class="diagram-caption">Hình 3 — Luồng nghiệp vụ tổng quát</p>
 <div class="diagram-panel diagram-panel--flow">
-<pre>[Bước 1] → [Bước 2] → … → [Đầu ra / báo cáo]</pre>
+<!-- Mermaid flowchart LR hoặc sequenceDiagram — lane theo bộ phận -->
 </div>
 
 ### 2.4. Phạm vi dự án
@@ -238,25 +308,26 @@ h3 { margin-top: 1.25em; color: #24292f; }
 <div class="report-item">
 <h2 class="report-item-title"><span class="item-badge">P1</span> [TÊN PHÂN HỆ]</h2>
 
+<p class="diagram-caption">Hình 3.1 — Luồng phân hệ P1</p>
+<div class="diagram-panel diagram-panel--flow">
+<!-- Mermaid AS-IS → TO-BE hoặc capability flow -->
+</div>
+
 <div class="callout callout-warning">
 <div class="callout-title">Vấn đề hiện tại</div>
-<p>...</p>
+<p>[1 câu — không trùng nhãn trên sơ đồ]</p>
 </div>
 
 <div class="callout callout-success">
 <div class="callout-title">Giải pháp hệ thống</div>
-<p>...</p>
+<p>[1 câu]</p>
 </div>
 
-<h4>Tính năng chính</h4>
-<ul>
-<li>...</li>
-</ul>
+<h4>Tính năng & lợi ích</h4>
 
-<h4>Lợi ích đạt được</h4>
-<ul>
-<li>...</li>
-</ul>
+| Tính năng | Lợi ích (1 dòng) |
+|-----------|------------------|
+| ... | ... |
 </div>
 
 <!-- Lặp report-item P2, P3… theo bảng 2.2 -->
@@ -276,11 +347,12 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ### 4.2. Lợi ích chiến lược
 
-<div class="benefit-pillar">
-<h4>🚀 Tăng năng suất lao động</h4>
-<p>...</p>
-</div>
-<!-- Lặp: Minh bạch, Dữ liệu, Chi phí -->
+| Trụ cột | Tác động (1 dòng) |
+|---------|-------------------|
+| 🚀 Năng suất | ... |
+| 🎯 Minh bạch | ... |
+| 📊 Dữ liệu | ... |
+| 💰 Chi phí | ... |
 
 <div class="section-header"><h2 id="phần-5--phụ-lục">Phần 5 — Phụ lục</h2></div>
 
@@ -304,7 +376,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
 <p><em>Tài liệu lập bởi [CÔNG TY PHÁT TRIỂN] — Confidential.</em></p>
 ```
 
-**Draft nội bộ (`business_overview_draft.md`):** cùng **nội dung** Phần 1–5, có thể bỏ `<style>` và HTML cho dễ diff; Writer bước W **bắt buộc** áp dụng style mục D.
+**Draft nội bộ (`business_overview_draft.md`):** cùng **nội dung** Phần 1–5; ưu tiên khối ` ```mermaid ` + bảng (có thể bỏ `<style>` HTML). Writer bước W **bắt buộc** áp dụng style mục C/D và quy tắc **B.1 visual-first**.
 
 ---
 
@@ -312,7 +384,8 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 - [ ] `<style>` đầy đủ mục C
 - [ ] TOC + anchor; `section-header` cho Phần 1–5
-- [ ] Mỗi phân hệ = `report-item` + badge Pn
+- [ ] **Visual-first (B.1):** ≥4 sơ đồ Mermaid + mỗi Pn có ≥1 sơ đồ; không subsection prose >2 câu
+- [ ] Mỗi phân hệ = `report-item` + badge Pn + bảng tính năng/lợi ích
 - [ ] Bảng Trước/Sau dùng `impact-table`
 - [ ] Không còn placeholder trống (trừ chủ ý)
 - [ ] Rubric đạt & user đã chốt Writer
