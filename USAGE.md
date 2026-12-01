@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng cursor-agents
 
-Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết (dev pipeline + BRD discovery).
+Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết (dev pipeline, business discovery, technical overview).
 
 > **Chưa cài đặt?** Xem [README.md](./README.md) để clone repo, chạy `setup.sh` / `setup.ps1`, và symlink `~/.cursor/agents` → `agents/`. Sau khi setup, các agent áp dụng cho **mọi project** trên máy đó.
 >
@@ -8,6 +8,7 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 > - [templates/document-style.md](./templates/document-style.md) — architecture, spec, ADR, reports, guides
 > - [templates/task-breakdown-template.md](./templates/task-breakdown-template.md) — task breakdown & estimates (self-contained, độc lập)
 > - [templates/brd-template.md](./templates/brd-template.md) — BRD: brief §A + output có style (§C–D)
+> - [templates/technical-overview-template.md](./templates/technical-overview-template.md) — technical overview sau business overview
 >
 > Repo đích có convention mạnh hơn (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`) thì ưu tiên local cho non-breakdown docs.
 
@@ -30,6 +31,7 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 | AppSec / AI / infra security | **`@security-agent`** hoặc **`orchestrator` + SecurityReviewOnly** |
 | Nghiên cứu AppSec → KB topic(s) | **`@appsec-research-orchestrator`** (Mr P — Professional) |
 | Khách hàng / brief phần mềm → business overview | **`@business-discovery-orchestrator`** hoặc **`orchestrator` + BusinessDiscovery** |
+| Business overview đã chốt → tổng quan kỹ thuật | **`@technical-overview-orchestrator`** hoặc **`orchestrator` + TechnicalOverview** |
 
 ### Business discovery vs requirement-analyzer
 
@@ -41,6 +43,18 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 Hướng dẫn: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md)
 
 Prompt: copy **§A** từ **[`templates/brd-template.md`](./templates/brd-template.md)**.
+
+### Technical overview
+
+Chạy sau khi business discovery đã `completed`.
+
+| Tool | Khi dùng |
+|------|----------|
+| **`@technical-overview-orchestrator`** | `business_overview.md` → draft phân rã phân hệ → review → `technical_overview.md` |
+
+Hướng dẫn: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md)
+
+Prompt: copy **§A** từ **[`templates/technical-overview-template.md`](./templates/technical-overview-template.md)**. Thêm `Repo: <path>` chỉ khi cần mục prototype.
 
 ### AppSec research skill vs security-agent
 
@@ -117,7 +131,7 @@ Cần chắc hơn? → + review-agent (Tier 1)
 Đủ phức tạp?  → orchestrator chọn pipeline (Tier 2+)
 ```
 
-> **Ghi nhớ:** Bộ agents có 9 pipeline và vòng ADV/review — đó là **công cụ cho task lớn**, không phải checklist bắt buộc mỗi lần sửa code.
+> **Ghi nhớ:** Các pipeline và vòng ADV/review là **công cụ cho task lớn**, không phải checklist bắt buộc mỗi lần sửa code. Business discovery và technical overview không chạy adversarial-critic.
 
 ---
 
@@ -152,6 +166,7 @@ orchestrator ──► delegate ──► requirement-analyzer | architecture-ag
 | `orchestrator` | Điều phối pipeline, entry point | Chuyên sâu từng lĩnh vực; không tự implement code |
 | `domain-research-agent` | Research domain, glossary, câu hỏi scope | Viết BRD / chọn phân hệ |
 | `ba-agent` | Draft BRD nghiệp vụ (pain, phân hệ, lợi ích) | Kiến trúc kỹ thuật; code |
+| `solution-decomposition-agent` | Draft tổng quan kỹ thuật từ business overview đã duyệt | Chọn stack; thêm phân hệ ngoài mục 2.2; code |
 | `requirement-analyzer` | Brief mơ hồ → Requirements Spec + Acceptance Criteria | Chọn tech stack; viết code |
 | `architecture-agent` | Thiết kế kỹ thuật từ spec đã duyệt | Thay đổi scope; viết full code |
 | `adversarial-critic` | Devil's advocate, câu hỏi Socratic | Sửa artifact; chấm PASS/FAIL |
@@ -159,12 +174,15 @@ orchestrator ──► delegate ──► requirement-analyzer | architecture-ag
 | `writer-agent` | Overview, spec, ADR, guide, runbook, PR summary | Thay đổi quyết định kỹ thuật |
 | `security-agent` | AppSec Node.js + Infra + AI: review, threat model, hướng dẫn fix | Thay review-agent cho correctness/style; hỏi Socratic mở |
 
+Khung tài liệu (mục, tiêu đề, ngôn ngữ, CSS) do pipeline chọn qua `Template:` hoặc `Output contract:` trong prompt giao việc. Agent không nhúng một mẫu thứ hai. Quy tắc: [`docs/agent-role-boundary.md`](./docs/agent-role-boundary.md).
+
 ### Input / Output (hợp đồng giữa các agent)
 
 | Agent | Input | Output |
 |-------|-------|--------|
 | `domain-research-agent` | Brief phần mềm, ngành, feedback retry | `domain_context.md` |
 | `ba-agent` | `domain_context.md`, câu trả lời BLOCKING | `business_overview_draft.md` |
+| `solution-decomposition-agent` | `business_overview.md` đã chốt, `decisions.md` | `technical_overview_draft.md` |
 | `requirement-analyzer` | Brief mơ hồ, ticket, ý tưởng feature | Requirements Spec |
 | `architecture-agent` | Requirements Spec đã duyệt | Architecture Decision |
 | `adversarial-critic` | Artifact từ producer | Adversarial Challenge Report |
@@ -216,6 +234,23 @@ domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]
 Form chọn đáp án: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`.
 
 Artifact: `artifacts/business-discovery/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
+
+### 2c. TechnicalOverview
+
+Tổng quan kỹ thuật từ business overview đã `completed`. Không qua adversarial, không gọi `architecture-agent`. Skill: `@technical-overview-orchestrator`.
+
+```
+[user: AskQuestion — giả định nhà máy, đăng nhập, cấp duyệt, phạm vi dữ liệu]
+→ solution-decomposition-agent
+→ review-agent (Technical Overview + rubric /100)
+→ [user: AskQuestion — chốt Writer / góp ý]
+→ writer-agent (templates/technical-overview-template.md)
+→ deliver
+```
+
+Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý của bạn chạy lại P rồi V trước khi bạn xem tiếp. Góp ý làm đổi danh sách phân hệ thì quay về business discovery.
+
+Artifact: `artifacts/technical-overview/` — folder phẳng, không subfolder theo dự án. Rubric: `skills/technical-overview-orchestrator/references/pipeline/rubric.md`. Có `Repo:` thì mới có mục 6.
 
 ### 3. ArchitectureOnly
 
@@ -419,6 +454,7 @@ Mỗi lần `orchestrator` trả lời trong pipeline, bạn sẽ thấy block s
 |------------|----------|---------|
 | Ý tưởng feature mơ hồ → spec → design → code → docs | **FullFeature** | Entry point mặc định cho feature mới |
 | Ticket cần AC chuẩn, chưa cần arch | **RequirementsOnly** | Output: Requirements Spec |
+| Đã có business overview đã chốt, cần tổng quan kỹ thuật | **TechnicalOverview** | `@technical-overview-orchestrator`; không thêm phân hệ |
 | Đã có spec, cần thiết kế kỹ thuật | **ArchitectureOnly** | Đính kèm Requirements Spec |
 | Refactor / migration có kế hoạch | **RefactorOnly** | Nhẹ hơn FullFeature; optional migration doc |
 | Bug không trivial, cần regression ACs | **BugFixOnly** | Mini spec → fix → code review |
@@ -459,6 +495,17 @@ Input ticket JIRA-4521:
 Chuẩn hóa thành Requirements Spec có AC testable.
 Không cần architecture hay code trong pipeline này.
 ```
+
+### 2c. Business overview đã chốt → TechnicalOverview
+
+```text
+Use technical-overview-orchestrator.
+Execution mode: interactive
+Source: artifacts/business-discovery/business_overview.md
+Output dir: artifacts/technical-overview
+```
+
+Job discovery phải `completed`. Không có `Repo:` thì bản giao không có mục prototype.
 
 ### 3. Đã có spec, cần architecture → ArchitectureOnly
 
@@ -617,6 +664,15 @@ Emit Pipeline Status mỗi response.
 orchestrator + RequirementsOnly + brief: <ticket/ý tưởng>
 ```
 
+### Technical overview (đã có business overview)
+
+```text
+@technical-overview-orchestrator
+Use technical-overview-orchestrator.
+Source: artifacts/business-discovery/business_overview.md
+Output dir: artifacts/technical-overview
+```
+
 ### Chỉ cần architecture (đã có spec)
 
 ```text
@@ -734,6 +790,9 @@ Hợp lệ khi scope nhỏ và rõ:
 | `skills/appsec-research-orchestrator/SKILL.md` | AppSec KB research pipeline (Mr P — Professional) |
 | `skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md` | Hướng dẫn invoke orchestrator (tiếng Việt) |
 | `skills/kb-write-topic/SKILL.md` | Viết một KB topic nhanh, không qua multi-role pipeline |
+| `skills/technical-overview-orchestrator/SKILL.md` | Technical overview sau business overview |
+| `agents/solution-decomposition-agent.md` | Draft `technical_overview_draft.md` |
+| `templates/technical-overview-template.md` | Khung bản `technical_overview.md` |
 
 ---
 

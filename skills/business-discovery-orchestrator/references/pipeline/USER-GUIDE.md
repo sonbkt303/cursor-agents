@@ -70,3 +70,7 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 ## Setup
 
 `scripts/setup.ps1` hoặc `setup.sh`.
+
+## Bước sau
+
+Khi `business_overview.md` đã `completed`, bước tiếp theo là `@technical-overview-orchestrator` (tổng quan kỹ thuật: mã phân hệ, phụ thuộc, sơ đồ nhóm chức năng). Hướng dẫn: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](../../../technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).

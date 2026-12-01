@@ -45,6 +45,7 @@ Alternatively: `@orchestrator` with `Pipeline: BusinessDiscovery`.
 - `references/pipeline/user-question-pack.md` — AskQuestion / selectable options (SSoT)
 - `references/pipeline/rubric.md` — review scoring
 - `agents/domain-research-agent.md`, `agents/ba-agent.md`, `agents/review-agent.md`, `agents/writer-agent.md`
+- `docs/agent-role-boundary.md` — specialty stays in the agent; this skill's template and role-output-contract own the document shape
 - `templates/brd-template.md` — business overview document shape
 
 ## Response structure

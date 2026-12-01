@@ -1,0 +1,48 @@
+# Example only — copy structure when starting a job; the skill writes the real file at runtime.
+job_type: technical_overview
+job_id: "balitex-garment-erp"
+trigger: chat
+execution_mode: interactive
+customer_name: "Balitex"
+project_name: "Balitex Garment ERP"
+locale: vi
+status: draft
+output_dir: "artifacts/technical-overview"
+template_path: "templates/technical-overview-template.md"
+source:
+  business_overview: "artifacts/business-discovery/business_overview.md"
+  business_job: "artifacts/business-discovery/job.yaml"
+  content_hash: ""
+  module_index: []
+  repo_path: ""
+quality_gate:
+  score_threshold: 75
+  min_dimension_score: 60
+  require_user_approve: true
+artifacts:
+  job: "artifacts/technical-overview/job.yaml"
+  technical_overview_draft: "artifacts/technical-overview/technical_overview_draft.md"
+  review_report: "artifacts/technical-overview/review_report.md"
+  decisions: "artifacts/technical-overview/decisions.md"
+  technical_overview: "artifacts/technical-overview/technical_overview.md"
+blocking_questions:
+  count: 4
+  resolved: false
+  answers: []
+stale:
+  is_stale: false
+  changed_sections: []
+review:
+  overall_score: null
+  verdict: null
+  dimension_scores: {}
+user_gate:
+  approved_for_writer: false
+  override_threshold: false
+  feedback: ""
+retry:
+  decomposition: 0
+  max_per_role: 2
+interactive:
+  next_role: user_blocking
+  completed_roles: []

@@ -127,6 +127,7 @@ Agents available in all Cursor projects on this machine:
   - orchestrator
   - domain-research-agent
   - ba-agent
+  - solution-decomposition-agent
   - requirement-analyzer
   - architecture-agent
   - adversarial-critic
@@ -137,6 +138,7 @@ Agents available in all Cursor projects on this machine:
 Skills available in all Cursor projects on this machine:
   - appsec-research-orchestrator
   - business-discovery-orchestrator
+  - technical-overview-orchestrator
   - kb-write-topic
 
 Next steps:

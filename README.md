@@ -11,6 +11,7 @@ Personal Cursor **subagents** and **skills** synced across machines and projects
 | `orchestrator` | Multi-agent pipeline coordinator (entry point) |
 | `domain-research-agent` | Domain research, glossary, clarifying questions → `domain_context.md` |
 | `ba-agent` | Business analysis draft → `business_overview_draft.md` |
+| `solution-decomposition-agent` | Technical overview draft from an approved business overview → `technical_overview_draft.md` |
 | `requirement-analyzer` | Requirements specs with acceptance criteria |
 | `architecture-agent` | Technical design and trade-offs |
 | `adversarial-critic` | Devil's advocate / Socratic challenger |
@@ -18,12 +19,15 @@ Personal Cursor **subagents** and **skills** synced across machines and projects
 | `writer-agent` | Module overviews, specs, ADRs, guides, runbooks, PR summaries |
 | `security-agent` | AppSec for Node.js, infra (Docker/K8s/cloud/CI), and AI (LLM/RAG/MCP/agents) |
 
+Each agent keeps its specialty. The pipeline chooses the document shape (`Template:` or `Output contract:`). Rule: [`docs/agent-role-boundary.md`](./docs/agent-role-boundary.md).
+
 ## Skills
 
 | Skill | Role |
 |-------|------|
 | `appsec-research-orchestrator` | AppSec KB research pipeline (Mr P — Professional); batch, interactive, qa-only, single-role |
 | `business-discovery-orchestrator` | Business discovery: research → BA → rubric → `business_overview.md`; default interactive |
+| `technical-overview-orchestrator` | Technical overview: decomposition → rubric → `technical_overview.md`; needs a completed business overview |
 | `kb-write-topic` | Write one Knowledge Base topic quickly without multi-role pipeline |
 
 User guide (Vietnamese): [`skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md)
@@ -32,17 +36,20 @@ Invoke: `@appsec-research-orchestrator` or first line `Use appsec-research-orche
 
 Business discovery guide: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md) · artifacts: [`artifacts/README.md`](./artifacts/README.md)
 
+Technical overview guide: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md)
+
 Template: [`templates/brd-template.md`](./templates/brd-template.md) (alias: [`BRD_Template_PhanTichNghiepVu.md`](./BRD_Template_PhanTichNghiepVu.md))
 
 ## Documentation style
 
-`writer-agent` uses **three document templates** depending on deliverable type:
+`writer-agent` uses the document templates below depending on deliverable type:
 
 | Template | Use for |
 |----------|---------|
 | [`templates/document-style.md`](./templates/document-style.md) | Architecture, overviews, specs, ADRs, test/impact reports, guides, runbooks |
 | [`templates/task-breakdown-template.md`](./templates/task-breakdown-template.md) | Task breakdown & estimates — self-contained CSS, task tables, Master Index, detail blocks (independent from document-style) |
 | [`templates/brd-template.md`](./templates/brd-template.md) | Business overview — brief, CSS, skeleton (`business-discovery-orchestrator`) |
+| [`templates/technical-overview-template.md`](./templates/technical-overview-template.md) | Technical overview — rules, extra CSS, skeleton (`technical-overview-orchestrator`) |
 
 Golden reference for task breakdown: `license_app/docs/architecture/meter-attributes-task-breakdown.md`
 
