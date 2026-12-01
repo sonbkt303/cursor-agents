@@ -71,9 +71,9 @@ To add a feature to a module that already has a delivery: `Add features: <mục 
 
 ## Flow
 
-AskQuestion — [`user-question-pack.md`](user-question-pack.md).
+AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vietnamese. Technical terms (module, feature, runtime, API, auth, ER, gate) stay in English.
 
-1. Choose one module and the groups to design now.
+1. The agent shows how that module's mục 4.1 groups break into features (name, English id, nodes inside each group). You choose which features to design now. A feature you do not select is deferred.
 2. If the platform is not accepted: agent A proposes it, you accept or adjust. Feature drafts come after that.
 3. Agent A writes the overview draft and a draft for each selected feature.
 4. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
@@ -91,6 +91,19 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 | V | `review_report.md` |
 | S | `security_report.md` when a feature touches identity or access |
 | W | `module_overview.md`, `features/<id>/feature.md` |
+
+## After each step
+
+Every reply ends with **Bước tiếp theo**. It names the next step and either points at the form or gives the exact message to send. A step that needs no choice still waits for that message, because this skill does not continue on its own.
+
+```text
+@module-design-orchestrator
+Use module-design-orchestrator.
+Output dir: artifacts/03-modules/M01-auth-rbac
+Resume from job.yaml.
+```
+
+Replace the output dir with the module folder named in the checkpoint.
 
 ## Next step
 

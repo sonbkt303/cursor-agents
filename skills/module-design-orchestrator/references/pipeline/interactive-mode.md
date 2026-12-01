@@ -33,7 +33,7 @@ Emit **at most one** primary deliverable per turn:
 | Turn | Output |
 |------|--------|
 | Start | Preconditions, both hashes, module list from mục 3 |
-| Scope | `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
+| Scope | Feature breakdown in the same message, then AskQuestion, then `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
 | Platform proposal | `platform_proposal.md` only |
 | Platform accept | `platform_decisions.md` + `## Checkpoint` |
 | A | drafts + sync `job.yaml` + `## Checkpoint` |
@@ -46,9 +46,9 @@ Agents read files from disk. The host passes paths, both source hashes, the feat
 
 ## User input: AskQuestion (mandatory in Cursor)
 
-Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md).
+Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md). Prompts and option labels are Vietnamese. Technical terms stay in English. Option `id`s stay English.
 
-- Before the job file: project conflict if needed, then scope
+- Before the job file: project conflict if needed, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When platform is open: accept or adjust the proposal
 - After V (and after S when S ran): approve / feedback class / override / abort
 
@@ -78,6 +78,35 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Disk**: Updated: `artifacts/03-modules/<Mxx>-<slug>/job.yaml`
 ```
 
+## Bước tiếp theo (mandatory, after every checkpoint)
+
+Emit this heading in the same user-visible message, after the checkpoint. Write it in the job `locale` (default Vietnamese). Technical terms stay in English: module, feature, draft, overview, gate, Resume.
+
+Do not stop at `Next: A`. Say what that step produces, then say how the user starts it. One next step only.
+
+When **Awaiting** is `ask_question`, the form is the next step. Tell the user to choose on the form. Do not also ask them to type a command.
+
+When **Awaiting** is `proceed`, the host does not start the next role in this turn. Give this message, with `Output dir` filled from the job:
+
+```text
+@module-design-orchestrator
+Use module-design-orchestrator.
+Output dir: artifacts/03-modules/<Mxx>-<slug>
+Resume from job.yaml.
+```
+
+| Next | Tell the user |
+|------|----------------|
+| `user_scope` | Chọn module hoặc feature trên form. Feature không chọn là deferred. |
+| `platform` | Đọc proposal, rồi chọn Chấp nhận, Chỉnh, hoặc Dừng trên form. |
+| `A` | Architecture viết `module_overview_draft.md` và `feature_draft.md` cho từng feature in_scope. Gửi khối Resume ở trên. |
+| `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
+| `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
+| `user_review` | Chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. |
+| `done` | Job này xong. Module khác là job mới: `@module-design-orchestrator` và mã module, ví dụ M02. |
+| `blocked_on_source` | Sửa file nguồn nêu trong `upstream_change_request.md`, rồi gửi khối Resume ở trên. |
+
 ### Legacy text replies (fallback)
 
 Only if `AskQuestion` cannot run:
@@ -97,7 +126,7 @@ Only if `AskQuestion` cannot run:
 - A review FAIL and a security FAIL both increment `retry.architecture`
 - Pass `review_report.md` **Re-review Criteria**, and security findings when those caused the retry, verbatim
 - Design feedback sets `retry.architecture` back to 0, then A → V → S if required → user
-- After 2 FAILs: stop, summarize, and AskQuestion (override or abort). Do not call A again until the user chooses
+- After 2 FAILs: stop, summarize, and AskQuestion with the Vietnamese `proceed_anyway` and `abort` labels from the review gate. Do not call A again until the user chooses
 
 ## Stale source
 
@@ -106,7 +135,7 @@ When `source.business_hash` or `source.technical_hash` changes:
 1. Set `status: stale`
 2. If this module's `Mxx` disappeared from mục 3, stop and say so. Do not invent a replacement module
 3. Diff this module's 4.1 groups. List added, removed, and renamed ids in `stale.changed_features`
-4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion before deleting that folder and its `feature_draft.md`
+4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion `mod_remove_feature` before deleting that folder and its `feature_draft.md`
 5. An added group becomes `deferred` until the user puts it in scope
 6. A rewrites changed in-scope drafts and refreshes the module ER index, then V scores every draft from this run plus the module overview
 

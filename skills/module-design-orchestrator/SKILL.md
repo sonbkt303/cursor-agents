@@ -70,13 +70,13 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 
 1. Read both source jobs. Copy `locale` (default `vi`), `project_name`, and `customer_name` from the technical-overview job.
 2. Compute SHA-256 of `business_overview.md` and of `technical_overview.md`.
-3. **Scope.** Read mục 3 and the selected module's 4.1 groups. **AskQuestion** per `user-question-pack.md` unless `scope.resolved` is already true. Unselected groups are `deferred`.
+3. **Scope.** Read mục 3 and the selected module's 4.1 groups. Naming a module in the prompt skips only the module question. In the same user-visible message, before **AskQuestion**, show the feature breakdown from `user-question-pack.md`: one row per 4.1 group (name, English id, nodes inside the group, one sentence). Do not merge or split groups. Do not set `scope.resolved` until the user answers `mod_features` (or the single-group now/later question, or a legacy `Scope:` reply). A host guess is not an answer. If `scope.resolved` is true without that answer, set it back to false and ask. Unselected groups are `deferred`.
 4. **`## ModuleDesignJob`** — YAML per `job-schema.md`. **Write** `job.yaml` under `artifacts/03-modules/<Mxx>-<slug>/` and update `artifacts/03-modules/index.yaml`.
 5. **Platform.** If `platform_decisions.md` lacks an accepted row for runtime, database, api, and auth, next role is `platform`. **A** writes `platform_proposal.md` only. The user accepts or adjusts it. Accepted rows are written to `platform_decisions.md`. Do not write feature drafts in this turn.
 6. If either source hash differs from the job, set `status: stale`. Rewrite drafts only for changed in-scope features and refresh the module ER index. Keep accepted platform rows and finished feature files that are outside `stale.changed_features`.
 7. **A** writes `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature. `<id>` is the English folder name from `job-schema.md`. No folder for a `deferred` feature.
 8. **V** writes `review_report.md` with one rubric table per file and a module gate (artifact type **Module Design**).
-9. **`## Checkpoint`** after every step — **update** `job.yaml`.
+9. **`## Checkpoint`** after every step — **update** `job.yaml`. Then emit **`## Bước tiếp theo`** per `interactive-mode.md`. Name the next step in plain language and give the exact message or form action. Do not stop at `Next:` alone.
 10. Below threshold, any file FAIL, or any Critical: retry A with Re-review Criteria verbatim, max `retry.max_per_role` (2). Then escalate. User feedback that stays in this pipeline resets `retry.architecture` to 0.
 11. At or above the module gate: if any in-scope feature has `security_sensitive: true`, run **S** (Advise, App) **before** the user gate. S FAIL (Critical or High) retries A, then V, then S, and counts toward the same retry max. S PASS or PASS_WITH_NOTES continues.
 12. Wait for the user gate unless `require_user_approve` is false.

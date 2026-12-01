@@ -74,7 +74,7 @@ Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each se
 
 ## User gates (not a role)
 
-Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md).
+Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md). Prompts and option labels are Vietnamese. Technical terms stay in English.
 
 1. **Before the job**: scope, after any project-name conflict
 2. **After the proposal**: accept or adjust platform

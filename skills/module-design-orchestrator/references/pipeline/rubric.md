@@ -94,4 +94,4 @@ PASS | PASS_WITH_NOTES | FAIL
 
 Repeat the feature table once per scored feature draft.
 
-See also `agents/review-agent.md` checklist **Module Design**.
+This file is the only scoring list. `agents/review-agent.md` sends Module Design reviews here.

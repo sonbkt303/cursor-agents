@@ -29,9 +29,9 @@ Each agent keeps its specialty. The pipeline chooses the document shape (`Templa
 | `business-discovery-orchestrator` | Business discovery: research → BA → rubric → `business_overview.md`; default interactive |
 | `technical-overview-orchestrator` | Technical overview: decomposition → rubric → `technical_overview.md`; needs a completed business overview |
 | `module-design-orchestrator` | One module: chosen 4.1 features → rubric → `module_overview.md` and feature designs; needs a completed technical overview |
+| `kb-write-topic` | Write one Knowledge Base topic quickly without multi-role pipeline |
 
 Design order: business discovery, then technical overview, then module design. Each skill is one job. Finishing one does not start the next.
-| `kb-write-topic` | Write one Knowledge Base topic quickly without multi-role pipeline |
 
 User guide (Vietnamese): [`skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md)
 

@@ -69,72 +69,42 @@ requirement-analyzer → adversarial-critic → self-revise → review-agent →
 
 ### BusinessDiscovery
 
-Customer **business** discovery — not dev Requirements Spec. Skill: `business-discovery-orchestrator` (`skills/business-discovery-orchestrator/SKILL.md`). **Skip adversarial-critic** unless user requests it.
+Customer business discovery, not a dev Requirements Spec. **Skip adversarial-critic** unless the user requests it. Do not write the document body.
 
-```
-domain-research-agent → [user: AskQuestion — BLOCKING options]
-→ ba-agent
-→ review-agent (artifact: Business Discovery, rubric in skills/business-discovery-orchestrator/references/pipeline/rubric.md)
-→ [user: AskQuestion — approve Writer / revise R|B]
-→ writer-agent (templates/brd-template.md)
-→ deliver
-```
+The skill files win if this file disagrees. Before the first delegation, read both:
 
-**On review-agent FAIL or score below threshold:** retry per **Retry routing** in review report (research and/or BA), max 2 per role, then escalate user.
+- `skills/business-discovery-orchestrator/SKILL.md`
+- `skills/business-discovery-orchestrator/references/pipeline/interactive-mode.md`
 
-**Output dir (default):** `artifacts/01-business-discovery/` — `job.yaml` (manifest), `domain_context.md`, `business_overview_draft.md`, `review_report.md`, `business_overview.md` (see `artifact-layout.md`, repo `artifacts/README.md`). On start: write `job.yaml`; after each checkpoint: sync `job.yaml`. Resume: read `job.yaml` in `output_dir`.
+Follow them for order, gates, retry, AskQuestion, artifacts, and draft deletion. Emit Pipeline Status. Pass file paths. Do not paste the styled overview.
 
-**On completed:** name `@technical-overview-orchestrator`. Do not start it.
+On completed, name `@technical-overview-orchestrator` and stop. Do not start it.
 
 ### TechnicalOverview
 
-Technical overview from a **completed** business overview. Skill: `technical-overview-orchestrator` (`skills/technical-overview-orchestrator/SKILL.md`). **Skip adversarial-critic.** Do not call `architecture-agent`.
+Technical overview from a completed business overview. **Skip adversarial-critic.** Do not call `architecture-agent`.
 
-```
-[user: AskQuestion — assumption pack]
-→ solution-decomposition-agent
-→ review-agent (artifact: Technical Overview, rubric in skills/technical-overview-orchestrator/references/pipeline/rubric.md)
-→ [user: AskQuestion — approve Writer / send feedback]
-→ writer-agent (templates/technical-overview-template.md)
-→ deliver
-```
+The skill files win if this file disagrees. Before the first delegation, read both:
 
-**On review-agent FAIL or score below threshold:** retry solution-decomposition-agent with Re-review Criteria, max 2 consecutive FAILs, then escalate. User feedback resets that counter and runs P → V again.
+- `skills/technical-overview-orchestrator/SKILL.md`
+- `skills/technical-overview-orchestrator/references/pipeline/interactive-mode.md`
 
-**Preconditions:** `artifacts/01-business-discovery/business_overview.md` exists, discovery `job.yaml` is `completed`, and mục 2.2 / 3.x are present. Different `project_name` in an existing technical job: AskQuestion archive-or-overwrite. No project subfolder.
+Follow them for preconditions, the source hash, stale rewrite, gates, retry, and AskQuestion. Emit Pipeline Status. Pass paths, the source hash, and feedback. Do not paste the styled overview.
 
-**Output dir:** `artifacts/02-technical-overview/` — `job.yaml`, `technical_overview_draft.md`, `review_report.md`, `decisions.md`, `technical_overview.md`. Hash the business overview on start and on resume. Hash change → `status: stale`, rewrite changed subsystems only, keep `decisions.md`, re-review the whole draft. Omit mục 6 when `source.repo_path` is empty.
-
-Pass agents **file paths**, the source hash, and feedback. Do not paste the styled overview.
-
-**On completed:** name `@module-design-orchestrator`. Do not start it. One module is one later job.
+On completed, name `@module-design-orchestrator` and stop. Do not start it.
 
 ### ModuleDesign
 
-One module from a **completed** technical overview. Skill: `module-design-orchestrator` (`skills/module-design-orchestrator/SKILL.md`). **Skip adversarial-critic.** Do not call `solution-decomposition-agent`. Do not edit `business_overview.md` or `technical_overview.md`.
+One module from a completed technical overview. **Skip adversarial-critic.** Do not call `solution-decomposition-agent`. Do not edit `business_overview.md` or `technical_overview.md`.
 
-```
-[user: AskQuestion — one Mxx and which 4.1 groups are in scope]
-→ [architecture-agent platform proposal → user accept, only when platform decisions are open]
-→ architecture-agent (module overview draft + in-scope feature drafts)
-→ review-agent (artifact: Module Design, rubric in skills/module-design-orchestrator/references/pipeline/rubric.md)
-→ [security-agent Advise, when an in-scope feature is security_sensitive]
-→ [user: AskQuestion — approve Writer / design feedback / change the source]
-→ writer-agent (templates/module-overview-template.md and templates/feature-design-template.md)
-→ deliver
-```
+The skill files win if this file disagrees. Before the first delegation, read both:
 
-**On review-agent FAIL or security-agent FAIL:** retry architecture-agent with the findings, max 2 consecutive FAILs, then escalate. Design feedback resets that counter and runs A → V → S again.
+- `skills/module-design-orchestrator/SKILL.md`
+- `skills/module-design-orchestrator/references/pipeline/interactive-mode.md`
 
-**Source feedback:** write `upstream_change_request.md` and stop. Capability-group changes go to the technical overview. Subsystem or business-scope changes go to business discovery first, then the technical overview.
+Follow them for scope, platform, security, stale rewrite, upstream requests, gates, and retry. Emit Pipeline Status. Pass paths, both source hashes, and the feature scope. Do not paste styled finals.
 
-**Preconditions:** both discovery and technical-overview jobs are `completed`. Different `project_name` in `artifacts/03-modules/index.yaml`: AskQuestion archive-or-overwrite.
-
-**Output dir:** `artifacts/03-modules/<Mxx>-<slug>/` plus shared `index.yaml`, `platform_decisions.md`, and `coding_conventions.md`. One module per job. Each in-scope feature is an English folder: `features/<id>/feature.md`. Deferred features have no folder. Hash both source files on start and on resume. The pipeline does not read or score `coding_conventions.md`.
-
-Pass agents **file paths**, both source hashes, and the feature scope. Do not paste styled finals.
-
-**On completed:** this is the last stage. Name the finished module and stop. The next module is another ModuleDesign job. Do not start it.
+On completed, name the finished module and stop. The next module is another ModuleDesign job. Do not start it.
 
 ### ArchitectureOnly
 ```
@@ -237,7 +207,7 @@ If ambiguous, ask the user or default to the **smallest pipeline** that fits. A 
 
 ## Phase workflow (every producer phase)
 
-BusinessDiscovery, TechnicalOverview, and ModuleDesign skip adversarial-critic unless the user asks for it. Their skill file is the phase order.
+BusinessDiscovery, TechnicalOverview, and ModuleDesign skip adversarial-critic unless the user asks for it. Their skill file is the phase order. Do not apply steps 2–4 to them, and pass paths rather than pasted documents. The numbered loop below is for the other pipelines.
 
 ```
 1. Delegate to producer agent with full context
@@ -255,13 +225,7 @@ BusinessDiscovery, TechnicalOverview, and ModuleDesign skip adversarial-critic u
 | requirement-analyzer + self-revision | ACs testable; no unresolved BLOCKING; Open Questions bounded | Retry requirement-analyzer or ask user |
 | architecture-agent + self-revision | Traceability complete; trade-offs documented; no unresolved BLOCKING | Retry architecture-agent |
 | review-agent | Verdict PASS or PASS_WITH_NOTES | Retry producer with Re-review Criteria |
-| BusinessDiscovery: domain-research-agent | BLOCKING resolved via AskQuestion or user Proceed; domain_context complete | Retry domain-research-agent or **AskQuestion** (`user-question-pack.md`) |
-| BusinessDiscovery: review-agent (rubric) | Score ≥ threshold; dimensions ≥ min; user approved writer via AskQuestion | Retry R/B per review routing or **AskQuestion** review gate |
-| TechnicalOverview: solution-decomposition-agent | Draft covers every 2.2 row; no new subsystem; BLOCKING assumptions answered | Retry solution-decomposition-agent or **AskQuestion** (`user-question-pack.md`) |
-| TechnicalOverview: review-agent (rubric) | Score ≥ threshold; dimensions ≥ min; user approved writer via AskQuestion | Retry P (max 2 consecutive FAILs) or **AskQuestion** review gate |
-| ModuleDesign: architecture-agent | Drafts cover the chosen module; platform rows cited; deferred features have no columns | Retry architecture-agent or **AskQuestion** (`user-question-pack.md`) |
-| ModuleDesign: review-agent (rubric) | Each file ≥ threshold; module gate PASS; user approved writer via AskQuestion | Retry A (max 2 consecutive FAILs) or **AskQuestion** review gate |
-| ModuleDesign: security-agent | PASS or PASS_WITH_NOTES when a feature is security_sensitive; otherwise skipped | Retry A with findings, counted in the same max 2 |
+| BusinessDiscovery, TechnicalOverview, ModuleDesign | Gates, retry, and user forms are in that skill's `interactive-mode.md` and `rubric.md`. Read them before review. Do not require Adversarial Self-Revision | Follow the skill. Do not invent a second gate |
 | writer-agent + self-revision | Doc complete for audience; no unresolved BLOCKING | Retry writer-agent |
 | BugFixOnly mini spec + self-revision | Repro and regression ACs testable; fix scope bounded | Retry requirement-analyzer |
 | RefactorOnly architecture + self-revision | Migration, rollback, and phases documented | Retry architecture-agent |
@@ -276,6 +240,7 @@ BusinessDiscovery, TechnicalOverview, and ModuleDesign skip adversarial-critic u
 - On retry, pass adversarial-critic or review-agent feedback verbatim to the producer
 - After 2 failures: escalate to user with summary, options, and recommendation
 - Log **Producer retry: N/2** in Pipeline Status (separate from adversarial round count)
+- BusinessDiscovery, TechnicalOverview, and ModuleDesign follow the **Retry** section of that skill's `interactive-mode.md`, including when user feedback resets the counter. That section wins over the four bullets above
 
 ## Short-circuit rules
 
@@ -291,7 +256,7 @@ When short-circuiting, state which phases were skipped and why.
 
 ## Delegation rules
 
-1. Subagents run in **isolated context** — always pass the **full artifact** and relevant prior artifacts
+1. Subagents run in **isolated context**. For BusinessDiscovery, TechnicalOverview, and ModuleDesign, pass file paths, hashes, and feedback. Do not paste a styled document. For every other pipeline, pass the full artifact and relevant prior artifacts
 2. Never assume a subagent remembers earlier conversation
 3. Include pipeline name and current phase in every delegation prompt
 4. On FAIL from review-agent, include Re-review Criteria in retry delegation
@@ -335,143 +300,24 @@ When short-circuiting, state which phases were skipped and why.
 
 ## Example delegation prompts
 
-**To domain-research-agent (BusinessDiscovery):**
-```
-Pipeline: BusinessDiscovery | Phase: Domain research
-Job manifest: artifacts/01-business-discovery/job.yaml
-Locale: <job.locale, default vi> — templates/brd-template.md §B.2
-Input brief: <paste user request>
-Output path: artifacts/01-business-discovery/domain_context.md
-Output contract: skills/business-discovery-orchestrator/references/pipeline/role-output-contract.md — Domain context sections
-Do not add Out of scope, Future phases, or Business rules sections.
-On retry: include review_report Re-review Criteria and user feedback.
-```
+**Design pipelines (BusinessDiscovery, TechnicalOverview, ModuleDesign):**
 
-**To ba-agent (BusinessDiscovery):**
+Read that skill's `role-output-contract.md` and copy its host **Must** lines into the delegation. Do not restate section rules the contract already has. The specialist reads `Template:` or `Output contract:`.
+
 ```
-Pipeline: BusinessDiscovery | Phase: BA draft
-Inputs: domain_context.md (full), user BLOCKING answers, brief
+Pipeline: <BusinessDiscovery | TechnicalOverview | ModuleDesign> | Phase: <phase from the contract>
+Job manifest: <job.yaml path>
 Locale: <job.locale, default vi>
-Output path: artifacts/01-business-discovery/business_overview_draft.md
-Template: templates/brd-template.md §D, §B.1, §B.2, §B.3 (raw markdown, no CSS)
-Output contract: skills/business-discovery-orchestrator/references/pipeline/role-output-contract.md — Draft envelope (B)
-Pictures: Hình 1 and Hình 3 are handoff tables; Hình 2 is one business mind map; each 3.x has a Hôm nay | Khi có hệ thống table and a Việc trên hệ thống table. Mind map in Phần 3 only with three or more groups. No flowchart, no technical foundation tier. No 3.x.y.
+Inputs: <paths only>
+Hashes and stale scope: <from job.yaml, or none>
+Output path: <path from artifact-layout.md, including which features this run may rewrite>
+Template: <templates/… section>
+or
+Output contract: <role-output-contract.md section>
+On retry: pass Re-review Criteria verbatim. When a security finding caused the retry, pass that finding too.
 ```
 
-**To review-agent (BusinessDiscovery):**
-```
-Pipeline: BusinessDiscovery | Phase: Business discovery review
-Artifact type: Business Discovery
-Artifacts: domain_context.md + business_overview_draft.md
-Rubric: skills/business-discovery-orchestrator/references/pipeline/rubric.md
-Quality gate: threshold 75, min dimension 60
-```
-
-**To writer-agent (BusinessDiscovery):**
-```
-Pipeline: BusinessDiscovery | Phase: Business overview final
-Input: approved business_overview_draft.md
-Locale: <job.locale, default vi> — §B.1 mind map and handoff tables, §B.2; do not add §B.3 sections
-Template: templates/brd-template.md (§D + §C CSS; structure = BRD_Template_PhanTichNghiepVu.md)
-Output: artifacts/01-business-discovery/business_overview.md
-On success: delete business_overview_draft.md unless user said Keep draft after final (artifact-layout.md).
-```
-
-**To solution-decomposition-agent (TechnicalOverview):**
-```
-Pipeline: TechnicalOverview | Phase: Decomposition
-Job manifest: artifacts/02-technical-overview/job.yaml
-Inputs (paths, do not paste styled docs): business_overview.md, decisions.md, resolved BLOCKING answers
-Locale: <job.locale, default vi>
-Source hash: <job.source.content_hash>
-Stale sections: <job.stale.changed_sections or none>
-Repo: <job.source.repo_path or none — omit mục 6 when none>
-Output path: artifacts/02-technical-overview/technical_overview_draft.md
-Template: templates/technical-overview-template.md §B and §D (raw markdown, no CSS)
-Output contract: skills/technical-overview-orchestrator/references/pipeline/role-output-contract.md — Draft envelope (P)
-On FAIL retry: include review_report Re-review Criteria verbatim. Disposition row per finding.
-Do not add or drop a 2.2 subsystem. Do not renumber Mxx from decisions.md.
-```
-
-**To review-agent (TechnicalOverview):**
-```
-Pipeline: TechnicalOverview | Phase: Technical overview review
-Artifact type: Technical Overview
-Paths: technical_overview_draft.md, business_overview.md, decisions.md
-Rubric: skills/technical-overview-orchestrator/references/pipeline/rubric.md
-Quality gate: threshold 75, min dimension 60
-Adversarial: skipped
-```
-
-**To writer-agent (TechnicalOverview):**
-```
-Pipeline: TechnicalOverview | Phase: Technical overview final
-Input paths: approved technical_overview_draft.md, decisions.md
-Locale: <job.locale, default vi>
-Template: templates/technical-overview-template.md (§D + §C CSS after document-style.md §3)
-Output: artifacts/02-technical-overview/technical_overview.md
-On success: delete technical_overview_draft.md unless user said Keep draft after final.
-Do not change codes, edges, or capability groups.
-```
-
-**To architecture-agent (ModuleDesign — platform):**
-```
-Pipeline: ModuleDesign | Phase: Platform proposal
-Job manifest: artifacts/03-modules/<Mxx>-<slug>/job.yaml
-Inputs (paths): business_overview.md, technical_overview.md for this module
-Output path: artifacts/03-modules/platform_proposal.md
-Output contract: skills/module-design-orchestrator/references/pipeline/role-output-contract.md — platform_proposal.md
-One recommendation and one rejected option for runtime, database, api, and auth.
-Do not write module or feature drafts. Do not mark the proposal accepted.
-```
-
-**To architecture-agent (ModuleDesign — design):**
-```
-Pipeline: ModuleDesign | Phase: Module design
-Job manifest: artifacts/03-modules/<Mxx>-<slug>/job.yaml
-Inputs (paths, do not paste styled docs): technical_overview.md, business_overview.md, platform_decisions.md, scope.features
-Locale: <job.locale, default vi>
-Business hash: <job.source.business_hash>
-Technical hash: <job.source.technical_hash>
-Stale features: <job.stale.changed_features or none>
-Output: module_overview_draft.md and features/<id>/feature_draft.md for in_scope features this run may rewrite
-Template: templates/module-overview-template.md §B and §D for the overview; templates/feature-design-template.md §B and §D for each feature (raw markdown, no CSS)
-Output contract: skills/module-design-orchestrator/references/pipeline/role-output-contract.md — Draft envelope (A)
-On FAIL retry: include review_report Re-review Criteria and security findings verbatim.
-Do not add or drop a 4.1 group. Do not contradict accepted platform rows. Module mục 3 holds parameters of those rows and choices shared by two or more features. No folder for a deferred feature. Folder names are the English ids already on the job. Files inside a feature folder are feature.md and feature_draft.md.
-```
-
-**To review-agent (ModuleDesign):**
-```
-Pipeline: ModuleDesign | Phase: Module design review
-Artifact type: Module Design
-Paths: module_overview_draft.md, each in-scope features/<id>/feature_draft.md, platform_decisions.md, technical_overview.md
-Rubric: skills/module-design-orchestrator/references/pipeline/rubric.md
-Quality gate: threshold 75, min dimension 60
-Adversarial: skipped
-```
-
-**To security-agent (ModuleDesign):**
-```
-Pipeline: ModuleDesign | Phase: Identity and access advise
-Mode: Advise
-Domains in scope: App
-Target: in-scope drafts with security_sensitive true, plus the module overview draft
-Output: artifacts/03-modules/<Mxx>-<slug>/security_report.md
-Produce the Security Assessment Report in your specialty report.
-Do not edit the drafts.
-```
-
-**To writer-agent (ModuleDesign):**
-```
-Pipeline: ModuleDesign | Phase: Module design final
-Input paths: approved drafts, platform_decisions.md
-Locale: <job.locale, default vi>
-Template: templates/module-overview-template.md (§D + §C CSS after document-style.md §3) and templates/feature-design-template.md (§D + document-style.md §3)
-Output: module_overview.md and each in-scope features/<id>/feature.md
-On success: delete drafts unless user said Keep draft after final.
-Do not change scope, platform rows, table owners, or column lists.
-```
+On every `review-agent` delegation, name `Artifact type:` and `Rubric:`. `Business Discovery` also accepts the legacy label `BRD Discovery`. Say `Adversarial: skipped` unless the user asked for adversarial-critic.
 
 **To requirement-analyzer:**
 ```

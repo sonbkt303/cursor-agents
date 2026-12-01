@@ -153,7 +153,7 @@ Cần chắc hơn? → + review-agent (Tier 1)
 Đủ phức tạp?  → orchestrator chọn pipeline (Tier 2+)
 ```
 
-> **Ghi nhớ:** Các pipeline và vòng ADV/review là **công cụ cho task lớn**, không phải checklist bắt buộc mỗi lần sửa code. Business discovery và technical overview không chạy adversarial-critic.
+> **Ghi nhớ:** Các pipeline và vòng ADV/review là **công cụ cho task lớn**, không phải checklist bắt buộc mỗi lần sửa code. Business discovery, technical overview và module design không chạy adversarial-critic.
 
 ---
 
@@ -242,56 +242,21 @@ requirement-analyzer → adversarial-critic → self-revise → review-agent →
 
 ### 2b. BusinessDiscovery
 
-Phân tích nghiệp vụ khách hàng (không qua adversarial mặc định). Skill: `@business-discovery-orchestrator`. Bản `business_overview.md` theo `BRD_Template_PhanTichNghiepVu.md`, mặc định tiếng Việt (`Locale: vi` hoặc `en`). Không có mục Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ.
+Phân tích nghiệp vụ khách hàng. Skill: `@business-discovery-orchestrator`. Không qua adversarial trừ khi bạn yêu cầu. Xong thì gọi tên `@technical-overview-orchestrator` và dừng.
 
-```
-domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]
-→ ba-agent
-→ review-agent (Business Discovery + rubric /100)
-→ [user: AskQuestion — chốt Writer / sửa Research|BA]
-→ writer-agent (templates/brd-template.md)
-→ deliver
-```
-
-Form chọn đáp án: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`.
-
-Artifact: `artifacts/01-business-discovery/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
+Gate, retry, form và artifact: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md).
 
 ### 2c. TechnicalOverview
 
-Tổng quan kỹ thuật từ business overview đã `completed`. Không qua adversarial, không gọi `architecture-agent`. Skill: `@technical-overview-orchestrator`.
+Tổng quan kỹ thuật sau business overview đã `completed`. Skill: `@technical-overview-orchestrator`. Không qua adversarial, không gọi `architecture-agent`. Xong thì gọi tên `@module-design-orchestrator` và dừng.
 
-```
-[user: AskQuestion — giả định nhà máy, đăng nhập, cấp duyệt, phạm vi dữ liệu]
-→ solution-decomposition-agent
-→ review-agent (Technical Overview + rubric /100)
-→ [user: AskQuestion — chốt Writer / góp ý]
-→ writer-agent (templates/technical-overview-template.md)
-→ deliver
-```
-
-Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý của bạn chạy lại P rồi V trước khi bạn xem tiếp. Góp ý làm đổi danh sách phân hệ thì quay về business discovery.
-
-Artifact: `artifacts/02-technical-overview/` — folder phẳng, không subfolder theo dự án. Rubric: `skills/technical-overview-orchestrator/references/pipeline/rubric.md`. Có `Repo:` thì mới có mục 6.
+Gate, retry, hash nguồn và artifact: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).
 
 ### 2d. ModuleDesign
 
-Thiết kế một phân hệ từ technical overview đã `completed`. Không qua adversarial. Skill: `@module-design-orchestrator`.
+Một phân hệ sau technical overview đã `completed`. Skill: `@module-design-orchestrator`. Không qua adversarial. Phân hệ tiếp theo là một job mới. Không tự mở lại skill trước.
 
-```
-[user: AskQuestion — một Mxx và các nhóm 4.1 cần làm]
-→ [architecture-agent đề xuất nền tảng → user chốt, chỉ khi chưa có platform decisions]
-→ architecture-agent
-→ review-agent (Module Design + rubric /100 từng file)
-→ [security-agent khi feature đụng danh tính hoặc quyền]
-→ [user: AskQuestion — chốt Writer / góp ý / sửa nguồn]
-→ writer-agent
-→ deliver
-```
-
-Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý thiết kế chạy lại A rồi V. Góp ý làm đổi nhóm chức năng thì sửa technical overview. Góp ý làm đổi phân hệ hoặc nghiệp vụ thì sửa business overview trước.
-
-Artifact: `artifacts/03-modules/<Mxx>-<slug>/`. Rubric: `skills/module-design-orchestrator/references/pipeline/rubric.md`. Feature không chọn không có thư mục. Mỗi feature đang làm là một thư mục tiếng Anh (`features/auth/feature.md`).
+Gate, retry, platform, security và artifact: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md).
 
 ### 3. ArchitectureOnly
 
@@ -398,7 +363,7 @@ flowchart TD
 
 ## Vòng lặp cốt lõi (mỗi phase producer)
 
-Mỗi lần `requirement-analyzer`, `architecture-agent`, hoặc `writer-agent` tạo artifact, `orchestrator` chạy **cùng một vòng lặp**:
+Mỗi lần `requirement-analyzer`, `architecture-agent`, hoặc `writer-agent` tạo artifact trong pipeline dev, `orchestrator` chạy **cùng một vòng lặp**. Ba pipeline thiết kế không dùng vòng này. Thứ tự của chúng nằm trong USER-GUIDE của từng skill.
 
 | Bước | Hành động |
 |------|-----------|

@@ -50,4 +50,4 @@ Score `technical_overview_draft.md` against `business_overview.md` (mục 2.2 an
 - Rationale: ...
 ```
 
-See also `agents/review-agent.md` checklist **Technical Overview**.
+This file is the only scoring list. `agents/review-agent.md` sends Technical Overview reviews here.

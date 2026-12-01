@@ -1,6 +1,6 @@
 # Business Discovery Review Rubric (SSoT)
 
-Used by `review-agent` when `Artifact type: BRD Discovery`.
+Used by `review-agent` when `Artifact type: Business Discovery`. The legacy label `BRD Discovery` is the same type.
 
 **Scoring**: 100 points total. **Pass bar**: overall ≥ `quality_gate.score_threshold` (default 75) AND no dimension below `min_dimension_score` (default 60).
 
@@ -49,4 +49,4 @@ Used by `review-agent` when `Artifact type: BRD Discovery`.
 - Rationale: ...
 ```
 
-See also `agents/review-agent.md` checklist **BRD Discovery**.
+This file is the only scoring list. `agents/review-agent.md` sends Business Discovery reviews here, including the legacy label BRD Discovery.
