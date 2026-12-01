@@ -9,12 +9,20 @@ lists, and more.
 Usage:
     python convert_md_to_docx.py input.md [output.docx]
     python convert_md_to_docx.py --directory docs/threat_modeling
+
+Mermaid code blocks are rendered to images with mermaid-cli (`mmdc`). If `mmdc`
+is missing it is installed globally via npm (requires Node.js). Use
+--no-mermaid to skip rendering.
 """
 
 import argparse
+import html
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 from typing import List, Tuple
@@ -44,9 +52,95 @@ except ImportError:
 class MarkdownToDocxConverter:
     """Convert Markdown to DOCX with beautiful formatting."""
 
-    def __init__(self):
+    # Mermaid CLI needs puppeteer (peer dependency since v12) to render diagrams
+    MERMAID_NPM_PACKAGES = ["@mermaid-js/mermaid-cli", "puppeteer"]
+    MAX_IMAGE_WIDTH = Inches(6)
+    MAX_IMAGE_HEIGHT = Inches(8)
+
+    HTML_HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1>", re.IGNORECASE)
+    HTML_TAG_RE = re.compile(r"<[^>]+>")
+    INLINE_HTML_RE = re.compile(r"</?(?:span|p|div|small|sup|sub|u|mark|font)\b[^>]*>", re.IGNORECASE)
+    HTML_BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
+
+    @classmethod
+    def _strip_html(cls, text: str) -> str:
+        """Remove all HTML tags and decode entities."""
+        return html.unescape(cls.HTML_TAG_RE.sub("", text)).replace("\xa0", " ").strip()
+
+    def __init__(self, render_mermaid: bool = True):
         self.doc = Document()
+        self.render_mermaid = render_mermaid
+        self._mmdc_path = None
+        self._mmdc_checked = False
         self._setup_styles()
+
+    def _ensure_mmdc(self):
+        """Return the path to mmdc, installing mermaid-cli via npm if missing."""
+        if self._mmdc_checked:
+            return self._mmdc_path
+        self._mmdc_checked = True
+
+        self._mmdc_path = shutil.which("mmdc")
+        if self._mmdc_path:
+            return self._mmdc_path
+
+        npm = shutil.which("npm")
+        if not npm:
+            print("Warning: 'mmdc' not found and 'npm' is unavailable. Install Node.js to render Mermaid diagrams.")
+            return None
+
+        print("'mmdc' not found. Installing mermaid-cli (this may take a few minutes)...")
+        try:
+            subprocess.run([npm, "install", "-g", *self.MERMAID_NPM_PACKAGES], check=True)
+        except (subprocess.CalledProcessError, OSError) as e:
+            print(f"Warning: failed to install mermaid-cli: {e}")
+            return None
+
+        self._mmdc_path = shutil.which("mmdc")
+        if not self._mmdc_path:
+            print("Warning: mermaid-cli was installed but 'mmdc' is not on PATH. Restart the terminal and retry.")
+        return self._mmdc_path
+
+    def _render_mermaid_png(self, code: str, workdir: Path, index: int):
+        """Render Mermaid source to a PNG file. Returns the path, or None on failure."""
+        mmdc = self._ensure_mmdc()
+        if not mmdc:
+            return None
+
+        src = workdir / f"diagram_{index}.mmd"
+        out = workdir / f"diagram_{index}.png"
+        src.write_text(code, encoding="utf-8")
+
+        try:
+            result = subprocess.run(
+                [mmdc, "-i", str(src), "-o", str(out), "-b", "white", "-s", "2"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+            )
+        except (subprocess.TimeoutExpired, OSError) as e:
+            print(f"Warning: mermaid render failed for diagram {index}: {e}")
+            return None
+
+        if result.returncode != 0 or not out.exists():
+            detail = (result.stderr or result.stdout or "").strip().splitlines()
+            print(f"Warning: mermaid render failed for diagram {index}: {detail[0] if detail else 'unknown error'}")
+            return None
+        return out
+
+    def _add_image(self, image_path: Path):
+        """Add a centered picture scaled to fit the page."""
+        shape = self.doc.add_picture(str(image_path))
+        ratio = min(
+            1.0,
+            self.MAX_IMAGE_WIDTH / shape.width,
+            self.MAX_IMAGE_HEIGHT / shape.height,
+        )
+        shape.width = int(shape.width * ratio)
+        shape.height = int(shape.height * ratio)
+        self.doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
     def _setup_styles(self):
         """Set up custom styles for the document."""
@@ -206,6 +300,15 @@ class MarkdownToDocxConverter:
                 for run in paragraph.runs:
                     run.font.size = Pt(9 if small_font else 10)
 
+    def _add_html_table(self, table_html: str, small_font: bool = False):
+        """Render a raw HTML <table> as a Word table."""
+        rows = []
+        for row_html in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table_html, re.I | re.S):
+            cells = re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", row_html, re.I | re.S)
+            rows.append([self._strip_html(c) for c in cells])
+        if rows:
+            self._add_table(rows, small_font=small_font)
+
     def _parse_markdown_line(self, line: str) -> Tuple[str, str, int]:
         """Parse a markdown line and return its type, content, and level."""
         line = line.rstrip()
@@ -254,7 +357,9 @@ class MarkdownToDocxConverter:
 
     def _add_formatted_text(self, paragraph, text: str):
         """Add formatted text with inline markdown (bold, italic, code, links)."""
-        # Normalize HTML entities
+        # Drop inline HTML tags (<span>, <br>, ...) and normalize HTML entities
+        text = self.HTML_BR_RE.sub(" ", text)
+        text = self.INLINE_HTML_RE.sub("", text)
         text = text.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
         # Pattern to match inline markdown elements
         pattern = r"(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|_(.+?)_|`(.+?)`|\[(.+?)\]\((.+?)\))"
@@ -313,33 +418,91 @@ class MarkdownToDocxConverter:
 
         # Parse and convert
         in_code_block = False
+        code_lang = ""
+        mermaid_count = 0
+        workdir = tempfile.TemporaryDirectory(prefix="md2docx_")
         code_lines = []
         in_table = False
         table_rows = []
         in_center = False
         in_small_font = False
+        in_style = False
+        html_table = None
         first_heading2 = True
 
         for line_num, line in enumerate(lines, 1):
             stripped = line.strip()
 
-            # Handle HTML <div> tags — skip them but track context
-            if stripped.startswith("<div"):
-                if 'align="center"' in stripped:
-                    in_center = True
-                if "font-size" in stripped:
-                    in_small_font = True
+            # Skip <style> blocks entirely (CSS must never reach the document)
+            if in_style:
+                if "</style>" in stripped:
+                    in_style = False
                 continue
-            if stripped == "</div>":
-                in_center = False
-                in_small_font = False
+            if not in_code_block and stripped.startswith("<style"):
+                in_style = "</style>" not in stripped
                 continue
+
+            # Collect raw HTML <table> blocks and render them as Word tables
+            if html_table is None and not in_code_block and stripped.lower().startswith("<table"):
+                html_table = []
+            if html_table is not None:
+                html_table.append(stripped)
+                if "</table>" in stripped.lower():
+                    self._add_html_table(" ".join(html_table), small_font=in_small_font)
+                    html_table = None
+                continue
+
+            html_override = None
+            if not in_code_block and stripped.startswith("<"):
+                heading = self.HTML_HEADING_RE.search(stripped)
+                if heading:
+                    # <h2>/<h4> HTML headings (possibly wrapped in a <div>) become real headings
+                    html_level = int(heading.group(1))
+                    if "report-item-title" in stripped:
+                        html_level = 3
+                    html_text = self._strip_html(heading.group(2))
+                    if html_text:
+                        html_override = ("heading", html_text, html_level)
+                    else:
+                        continue
+                elif stripped.startswith("<div"):
+                    if 'align="center"' in stripped:
+                        in_center = True
+                    if "font-size" in stripped:
+                        in_small_font = True
+                    # Single-line <div>text</div> (e.g. callout titles) keeps its text
+                    if stripped.endswith("</div>"):
+                        in_center = False
+                        in_small_font = False
+                        div_text = self._strip_html(stripped)
+                        if div_text:
+                            p = self.doc.add_paragraph()
+                            run = p.add_run(div_text)
+                            if "title" in stripped:
+                                run.bold = True
+                    continue
+                elif stripped == "</div>":
+                    in_center = False
+                    in_small_font = False
+                    continue
+                elif stripped.startswith("<p"):
+                    p_text = self._strip_html(stripped)
+                    if p_text:
+                        p = self.doc.add_paragraph()
+                        run = p.add_run(p_text)
+                        if "caption" in stripped:
+                            run.italic = True
+                            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    continue
 
             # Normalize line for parsing
             line = line.replace("&nbsp;", " ")
 
             try:
-                line_type, content, level = self._parse_markdown_line(line)
+                if html_override:
+                    line_type, content, level = html_override
+                else:
+                    line_type, content, level = self._parse_markdown_line(line)
             except Exception as e:
                 print(f"Error parsing line {line_num}: {line[:50]}...")
                 print(f"Error details: {e}")
@@ -355,15 +518,25 @@ class MarkdownToDocxConverter:
 
                 if in_code_block:
                     # End of code block
-                    code_text = "\n".join(code_lines)
-                    p = self.doc.add_paragraph(code_text, style="Code")
-                    if in_center:
-                        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    image_path = None
+                    if code_lang == "mermaid" and self.render_mermaid:
+                        mermaid_count += 1
+                        image_path = self._render_mermaid_png(
+                            "\n".join(code_lines), Path(workdir.name), mermaid_count
+                        )
+                    if image_path:
+                        self._add_image(image_path)
+                    else:
+                        code_text = "\n".join(code_lines)
+                        p = self.doc.add_paragraph(code_text, style="Code")
+                        if in_center:
+                            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     code_lines = []
                     in_code_block = False
                 else:
                     # Start of code block
                     in_code_block = True
+                    code_lang = content.lower()
                 continue
 
             if in_code_block:
@@ -424,6 +597,7 @@ class MarkdownToDocxConverter:
 
         # Save the document
         self.doc.save(output_path)
+        workdir.cleanup()
         print(f"✓ Successfully created: {output_path}")
 
     def convert_directory(self, directory: str, recursive: bool = False):
@@ -444,7 +618,7 @@ class MarkdownToDocxConverter:
 
         for md_file in md_files:
             try:
-                converter = MarkdownToDocxConverter()
+                converter = MarkdownToDocxConverter(render_mermaid=self.render_mermaid)
                 converter.convert_file(md_file)
             except Exception as e:
                 print(f"✗ Error converting {md_file}: {e}")
@@ -452,6 +626,11 @@ class MarkdownToDocxConverter:
 
 def main():
     """Main entry point."""
+    # Avoid UnicodeEncodeError on consoles with legacy encodings (e.g. cp1252 on Windows)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(
         description="Convert Markdown files to beautifully formatted DOCX documents.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -490,14 +669,21 @@ Examples:
         help="Recursively process subdirectories (use with --directory)",
     )
 
+    parser.add_argument(
+        "--no-mermaid",
+        action="store_true",
+        help="Do not render Mermaid diagrams to images (keep them as code blocks)",
+    )
+
     args = parser.parse_args()
+    render_mermaid = not args.no_mermaid
 
     try:
         if args.directory:
-            converter = MarkdownToDocxConverter()
+            converter = MarkdownToDocxConverter(render_mermaid=render_mermaid)
             converter.convert_directory(args.directory, args.recursive)
         elif args.input:
-            converter = MarkdownToDocxConverter()
+            converter = MarkdownToDocxConverter(render_mermaid=render_mermaid)
             converter.convert_file(args.input, args.output)
         else:
             parser.print_help()
