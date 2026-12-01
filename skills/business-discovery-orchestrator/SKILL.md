@@ -56,12 +56,21 @@ Alternatively: `@orchestrator` with `Pipeline: BusinessDiscovery`.
 3. **`## Checkpoint`** after every step — **update** `job.yaml` on disk (see `job-schema.md` disk sync)
 4. At user gates: **`AskQuestion`** per `user-question-pack.md`
 5. After V: wait for **Chốt và viết business overview** unless `require_user_approve` is false
-6. W: write **`business_overview.md`** (§C CSS + §D skeleton, **§B.1 visual-first** — Mermaid + bảng, ít văn bản)
+6. W: write **`business_overview.md`** in job `locale` (default `vi`, §B.2) using §C CSS + §D. **§B.1:** Hình 1 and Hình 3 are handoff tables; Hình 2 is one business mind map; each subsystem has a Hôm nay | Khi có hệ thống table, and a mind map only when that area has three or more work groups. No flowchart, subgraph, or technical foundation tier. No Out of scope, Future phases, or Business rules (§B.3)
 7. On **completed**: delete **`business_overview_draft.md`** unless user asked to keep — regenerate draft only on **Revise BA** or new review cycle (see `artifact-layout.md`)
 
 ### Batch
 
 Emit paths per `artifact-layout.md`; final file = `business_overview.md` only when approved.
+
+## Customer diagrams
+
+Pure business pictures for leadership. Full rules: `templates/brd-template.md` §B.1 and §D.1. Two types only:
+
+- **Mind map** (Mermaid `mindmap` only) answers what the work consists of. Use it for Hình 2, and inside one Phần 3 card when that area has three or more groups. One center, three or four branches. Each leaf is a job or a rule, about six words. The center is a business agreement or a work area. A company-wide rules area is centered **Quy tắc chung của công ty**. Do not center the map on Nền tảng, Platform, or Module. Do not label leaves as login accounts, data scope, or audit logs — write the work: mỗi người một danh tính riêng; ai được xem số của nhà máy nào; biết ai đã duyệt, ai đã sửa.
+- **Table** answers who the work passes through. Hình 1: bước, ai, công cụ, hệ quả. Hình 3: thứ tự, bộ phận, việc bàn giao — section title **Một việc đi từ đầu đến báo cáo**. Each subsystem: **Hôm nay | Khi có hệ thống**.
+
+Do not draw a technical tier under the work areas (permissions engine, workflow, integration). `document-style.md` Mermaid rules (flowchart, `subgraph`, `classDef`, ER, foreign-key arrows) do not apply to this pipeline.
 
 ## Role workflow
 

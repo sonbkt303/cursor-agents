@@ -253,8 +253,10 @@ When short-circuiting, state which phases were skipped and why.
 ```
 Pipeline: BusinessDiscovery | Phase: Domain research
 Job manifest: artifacts/business-discovery/job.yaml
+Locale: <job.locale, default vi> — templates/brd-template.md §B.2
 Input brief: <paste user request>
 Output path: artifacts/business-discovery/domain_context.md
+Do not add Out of scope, Future phases, or Business rules sections.
 On retry: include review_report Re-review Criteria and user feedback.
 ```
 
@@ -262,8 +264,10 @@ On retry: include review_report Re-review Criteria and user feedback.
 ```
 Pipeline: BusinessDiscovery | Phase: BA draft
 Inputs: domain_context.md (full), user BLOCKING answers, brief
+Locale: <job.locale, default vi>
 Output path: artifacts/business-discovery/business_overview_draft.md
-Template target: templates/brd-template.md
+Template target: templates/brd-template.md §D, §B.1, §B.2, §B.3
+Pictures: Hình 1 and Hình 3 are handoff tables; Hình 2 is one business mind map; each 3.x has a Hôm nay | Khi có hệ thống table and a Việc trên hệ thống table. Mind map in Phần 3 only with three or more groups. No flowchart, no technical foundation tier. No 3.x.y.
 ```
 
 **To review-agent (BusinessDiscovery):**
@@ -279,7 +283,8 @@ Quality gate: threshold 75, min dimension 60
 ```
 Pipeline: BusinessDiscovery | Phase: Business overview final
 Input: approved business_overview_draft.md
-Template: templates/brd-template.md (fill §D skeleton + §C CSS, customer-facing tone)
+Locale: <job.locale, default vi> — §B.1 mind map and handoff tables, §B.2; do not add §B.3 sections
+Template: templates/brd-template.md (§D + §C CSS; structure = BRD_Template_PhanTichNghiepVu.md)
 Output: artifacts/business-discovery/business_overview.md
 On success: delete business_overview_draft.md unless user said Keep draft after final (artifact-layout.md).
 ```

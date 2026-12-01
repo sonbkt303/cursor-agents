@@ -15,15 +15,15 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Input**: User brief, optional retry feedback / `review_report.md`
 - **Output file**: `domain_context.md`
-- **Must**: Sources table, questions table, glossary (≥3 terms if specialized industry)
-- **Must not**: Subsystem table, phased delivery plan, PASS/FAIL
+- **Must**: Sources table, questions table, glossary (≥3 terms if specialized industry); job `locale` (default `vi`)
+- **Must not**: Subsystem table, Out of scope / Future phases / Business rules sections, PASS/FAIL
 
 ## B — BA (`ba-agent`)
 
 - **Input**: Brief, full `domain_context.md`, resolved BLOCKING answers
 - **Output file**: `business_overview_draft.md`
-- **Must**: Sections matching template Phần 1–5; **Mermaid** at 1.4, 2.1, 2.3, each 3.x; tables over long prose (feeds W §B.1)
-- **Must not**: Tech stack, API design, new unsourced customer facts
+- **Must**: Sections matching template §D (no 1.4, no 2.4); Hình 1 and Hình 3 are handoff tables; Hình 2 is one business `mindmap`; each 3.x has a Hôm nay | Khi có hệ thống table and a Việc trên hệ thống table; a Part 3 mind map only with three or more groups; job `locale` per §B.2
+- **Must not**: Tech stack, API design, unsourced customer facts, or §B.3 sections (Out of scope, Future phases, Business rules)
 
 ## V — Review (`review-agent`)
 
@@ -36,9 +36,9 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Input**: Approved `business_overview_draft.md`, `templates/brd-template.md`, job meta
 - **Output file**: `business_overview.md` (fixed name)
-- **Must**: Fill customer-facing template with §C CSS + **§B.1 visual-first** (Mermaid in `diagram-panel`, tables over prose)
-- **Must**: ≥4 Mermaid figures + per-subsystem figure per §B.1; checklist §E
-- **Must**: Preserve tone; mark `[cần xác nhận]`
+- **Must**: Fill §D with §C CSS, §B.1 business pictures, §B.2 locale (default `vi`), §B.3 forbidden sections
+- **Must**: Hình 1 and Hình 3 are handoff tables; Hình 2 is one `mindmap`; each subsystem has a Hôm nay | Khi có hệ thống table and a Việc trên hệ thống table; checklist §E. No flowchart or technical foundation tier
+- **Must**: Preserve tone; missing numbers use the §B.2 token
 - **Gate**: `user_gate.approved_for_writer: true` and review PASS or PASS_WITH_NOTES
 - **After write**: delete `business_overview_draft.md` unless user `Keep draft after final`; on **Revise BA**, B recreates draft
 

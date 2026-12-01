@@ -41,6 +41,7 @@ customer_name: "<optional>"
 project_name: "<required>"
 industry: "<required or TBD>"
 brief: "<user request summary>"
+locale: vi  # vi (default) | en — domain_context, draft, and business_overview
 
 status: draft  # draft | blocked | approved_for_write | completed | aborted
 

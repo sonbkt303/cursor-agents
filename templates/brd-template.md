@@ -4,6 +4,8 @@
 
 **Used by:** `writer-agent` (bước W), `ba-agent` (cấu trúc draft), `business-discovery-orchestrator`.
 
+**Cấu trúc mục:** `BRD_Template_PhanTichNghiepVu.md` — thông tin tài liệu và Phần 1–5. Ngôn ngữ và mục cấm: §B.2, §B.3.
+
 ---
 
 ## A. Khởi động pipeline — copy prompt
@@ -32,11 +34,12 @@ Pain points:
 Goals:
 - [Mục tiêu kinh doanh]
 
-In scope: [...]
-Out of scope: [...]
+Locale: vi
 Constraints: [...]
-Priority (Phase 1): [...]
+Priority: [...]
 ```
+
+`Locale`: `vi` (mặc định) hoặc `en`. Bản `.md` không có mục Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ (§B.3).
 
 User gates: form chọn đáp án — [`user-question-pack.md`](../skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md).
 
@@ -52,37 +55,129 @@ Manifest: skill tạo `job.yaml` trong `output_dir` — [`artifacts/README.md`](
 | **Input** | `business_overview_draft.md`, `domain_context.md`, brief, BLOCKING answers |
 | **Output** | `artifacts/business-discovery/business_overview.md` |
 
-### B.1. Visual-first (SSoT cho `business_overview.md`)
+### B.1. Hình cho người đọc nghiệp vụ (SSoT cho `business_overview.md`)
 
-**Mục tiêu:** đọc lướt 5 phút vẫn nắm được vấn đề, phân hệ và lợi ích — **mô hình hóa trước, chữ sau**.
+**Mục tiêu:** đọc lướt 5 phút vẫn nắm được việc đang kẹt, các mảng việc và lợi ích. Hình nói nghiệp vụ. Bản gửi khách thuần business.
+
+Hai kiểu hình, không thêm kiểu thứ ba:
+
+| Kiểu | Trả lời | Dùng ở |
+|------|---------|--------|
+| **Mind map** | Gồm những việc gì | Hình 2 tại 2.1. Thêm một map trong thẻ Phần 3 khi mảng đó có từ ba nhóm việc trở lên |
+| **Bảng** | Việc đi qua ai | Hình 1 tại 1.2, Hình 3 tại 2.3, Hình 3.n trong mỗi phân hệ |
 
 | Nguyên tắc | Quy tắc |
 |------------|---------|
-| **Tỷ lệ** | ≥ **60%** khối nội dung là sơ đồ (`diagram-panel` + Mermaid), bảng, `stats-wrap`, `impact-table`; ≤ **40%** đoạn văn / bullet dài |
-| **Đoạn văn** | Tối đa **2 câu** mỗi subsection; không đoạn >4 dòng. Ưu tiên **bảng 1 dòng** thay bullet dài |
-| **Callout** | Mỗi `callout` trong Phần 3: **1 câu** (hoặc bảng 2 cột Trước/Sau 1 dòng) — không lặp nội dung sơ đồ |
-| **Mermaid** | Bản giao khách dùng **Mermaid** trong `diagram-panel` — không giao ASCII thuần trong `<pre>` (draft BA có thể ASCII) |
-| **Đánh số hình** | `diagram-caption`: Hình 1, Hình 2, …; Phần 3: Hình 3.1, 3.2, … theo badge Pn |
+| **Tỷ lệ** | Phần lớn trang là mind map, bảng và `impact-table`. Đoạn văn ngắn |
+| **Đoạn văn** | Tối đa **2 câu** mỗi mục con. **Ngoại lệ 1.1:** 3–5 câu giới thiệu doanh nghiệp |
+| **Câu dẫn** | Một câu ngay dưới tiêu đề tài liệu: việc đang kẹt ở đâu và từng mảng việc gỡ ra sao. Không mở mục Tóm tắt điều hành |
+| **Callout** | Mỗi `callout` trong Phần 3: **1 câu**, chỉ khi bảng Hôm nay / Khi có hệ thống chưa nói hết |
+| **Mermaid** | Chỉ `mindmap`, bọc trong `diagram-panel`. Cấm `flowchart`, `subgraph`, `sequenceDiagram`, `classDef`, sơ đồ thực thể, mũi tên dữ liệu |
+| **Mind map** | Một tâm, ba hoặc bốn nhánh. Mỗi lá khoảng sáu chữ, là việc hoặc quy tắc. Tâm là thỏa thuận nghiệp vụ hoặc tên mảng việc |
+| **Nhãn** | Bộ phận, việc, công cụ đang dùng (Excel, giấy, điện thoại). Cấm nhãn cơ sở dữ liệu, API, service, màn hình, tài khoản đăng nhập, phạm vi dữ liệu, nhật ký thao tác |
+| **Không vẽ tầng kỹ thuật** | Không đặt khối phân quyền, workflow hay tích hợp nằm dưới các mảng việc. Việc "ai thuộc đâu, ai được duyệt, ai được xem số nào" là một mảng trong bảng 2.2. Tâm map của mảng đó là **Quy tắc chung của công ty** |
+| **Đánh số hình** | Hình 1 tại 1.2, Hình 2 tại 2.1, Hình 3 tại 2.3. Map trong Phần 3 đánh Hình 3.n. Bảng Hôm nay / Khi có hệ thống không đánh số hình |
 
-**Sơ đồ tối thiểu (final):**
+**Lời trên lá map — viết thành việc:**
 
-| # | Vị trí | Loại gợi ý |
-|---|--------|------------|
-| H1 | 1.4 Các bên liên quan | `mindmap` hoặc `flowchart` stakeholder |
-| H2 | 1.2 (tuỳ chọn) | `quadrantChart` / bảng pain — hoặc heatmap bảng (đã có) |
-| H3 | 2.1 Phân hệ | `flowchart` / `graph` khối nghiệp vụ + liên kết |
-| H4 | 2.3 Luồng tổng thể | `flowchart` lane (bộ phận) hoặc `sequenceDiagram` |
-| H5+ | Mỗi `report-item` Pn | Luồng AS-IS → TO-BE hoặc capability mini-flow |
-| H* | 4.1 (tuỳ chọn) | Timeline / flow “trước–sau” nếu không đủ từ `impact-table` |
+| Không ghi | Ghi |
+|-----------|-----|
+| Nền tảng (làm tâm hình) | Quy tắc chung của công ty |
+| Tài khoản đăng nhập | Mỗi người một danh tính riêng |
+| Phạm vi dữ liệu | Ai được xem số của nhà máy nào |
+| Nhật ký thao tác | Biết ai đã duyệt, ai đã sửa |
+| Vai trò | Việc từng chức danh được làm |
+
+**Hình bắt buộc:**
+
+| # | Vị trí | Hình | Nội dung |
+|---|--------|------|----------|
+| H1 | 1.2 Thực trạng | Hình 1 | Bảng: Bước, Ai, Đang làm bằng gì, Hệ quả. Đặt trước bảng điểm đau |
+| H2 | 2.1 Các mảng việc | Hình 2 | Mind map. Nhánh khớp cột Nhóm hoặc từng dòng bảng 2.2 |
+| H3 | 2.3 Một việc mẫu | Hình 3 | Bảng: Thứ tự, Bộ phận, Việc bàn giao. Cùng một việc đã kể ở Hình 1 |
+| H4 | Mỗi phân hệ | Bảng | Hai cột Hôm nay và Khi có hệ thống. Mỗi ô một câu: ai làm gì |
+| H5 | Phân hệ có từ ba nhóm | Hình 3.n | Mind map của riêng mảng đó. Không vẽ map cho từng chức năng |
+
+**Việc chính trong mỗi phân hệ:** bảng **Việc trên hệ thống** | **Ai làm, thay cho việc gì**. Khoảng 4–7 dòng; dưới 4 dòng thì ghi một câu vì sao không đủ căn cứ, không bịa thêm. Mỗi ô phải là một câu: ai làm việc gì, thay cho cách làm hiện tại. Việc thuộc đúng phân hệ đó và gắn với một điểm đau ở 1.2 khi có căn cứ. Không tạo heading `3.x.y`. Không mô tả màn hình, API hay module kỹ thuật.
 
 **Writer:**
 
 1. Copy **toàn bộ CSS** mục **C** vào `<style>` đầu file output.
-2. Điền skeleton **D** — ưu tiên khối trong **D.1** (mẫu Mermaid); dùng `section-header`, `report-item`, `callout`, `conclusion-panel`, `diagram-panel`, `impact-table`.
+2. Điền skeleton **D** theo mẫu **D.1**. Mind map nằm trong `diagram-panel`. Bảng Hình 1, Hình 3 và Hôm nay / Khi có hệ thống là bảng thường.
 3. Không đưa mục A/B/C/E vào bản giao khách.
-4. Thiếu số liệu → `[cần xác nhận]`.
-5. Mỗi dòng bảng phân hệ (2.2) = một `report-item` Phần 3 (`item-badge` P1, P2, …) **kèm ít nhất một sơ đồ**.
+4. Thiếu số liệu → token theo §B.2.
+5. Mỗi dòng bảng phân hệ (2.2) = một `report-item` Phần 3 (`item-badge` P1, P2, …) kèm bảng Hôm nay | Khi có hệ thống và bảng Việc trên hệ thống. Mind map chỉ khi mảng đó có từ ba nhóm việc.
 6. `business_overview_draft.md` traceability — **không** copy sang bản khách.
+7. Không áp quy tắc Mermaid của `document-style.md` cho tài liệu này.
+
+---
+
+### B.2. Ngôn ngữ bản giao (`locale`)
+
+| | |
+|---|---|
+| **Mặc định** | `vi` — tiếng Việt |
+| **Tuỳ chọn** | `en` — English |
+| **Nguồn** | `job.yaml` → `locale`. User không nói thì `vi` |
+| **Áp dụng** | `domain_context.md`, `business_overview_draft.md`, `business_overview.md` |
+
+**Khi `locale: vi` — văn phong tài liệu nghiệp vụ Việt Nam:**
+
+- Tiêu đề, bảng, chú thích hình và câu viết bằng tiếng Việt đủ chủ ngữ–vị ngữ, lịch sự, súc tích. Không văn nói, không câu lai.
+- Không trộn Anh–Việt trong cùng tiêu đề hoặc cùng câu. Không viết kiểu "Thực trạng & Pain Points", "In Scope", "Future phases", "Business rules".
+- Chỉ giữ ngôn ngữ gốc với **thuật ngữ chuyên môn** hoặc tên riêng không có cách nói tự nhiên (ví dụ: ERP, BOM, SKU, KPI). Mỗi từ đó có một dòng ở mục 5.3.
+- Trạng thái: `Nháp` / `Chờ xem xét` / `Đã phê duyệt`. Bảo mật: `Mật`. Thiếu số: `[cần xác nhận]`. Chú thích hình: `Hình 1`, `Hình 3.1`.
+
+**Khi `locale: en`:** cùng cây mục, toàn bộ bằng tiếng Anh. Thiếu số: `[to be confirmed]`. Chú thích hình: `Figure 1`. Thuật ngữ ngành giải thích ở 5.3.
+
+| Tiếng Việt | English |
+|---|---|
+| TÀI LIỆU PHÂN TÍCH NGHIỆP VỤ | BUSINESS ANALYSIS DOCUMENT |
+| THÔNG TIN TÀI LIỆU | DOCUMENT INFORMATION |
+| Phần 1 — Bối cảnh và vấn đề | Part 1 — Context and problem |
+| 1.1. Giới thiệu doanh nghiệp khách hàng | 1.1. Customer overview |
+| 1.2. Thực trạng và điểm đau | 1.2. Current state and pain points |
+| 1.3. Mục tiêu dự án | 1.3. Project goals |
+| Phần 2 — Tổng quan giải pháp | Part 2 — Solution overview |
+| 2.1. Các mảng việc | 2.1. Work map |
+| 2.2. Danh sách phân hệ tổng thể | 2.2. Subsystem list |
+| 2.3. Một việc đi từ đầu đến báo cáo | 2.3. One job from start to the report |
+| Phần 3 — Chi tiết từng phân hệ | Part 3 — Subsystem detail |
+| Vấn đề hiện tại | Current problem |
+| Cách xử lý | How the work changes |
+| Việc chính | Main work |
+| Việc trên hệ thống | Work on the system |
+| Ai làm, thay cho việc gì | Who does it, instead of what |
+| Hôm nay | Today |
+| Khi có hệ thống | With the system |
+| Lợi ích đạt được | Benefits |
+| Phần 4 — Lợi ích tổng thể khi triển khai | Part 4 — Overall benefits |
+| 4.1. So sánh trước và sau | 4.1. Before and after |
+| 4.2. Nhóm lợi ích chiến lược | 4.2. Strategic benefits |
+| Tăng năng suất lao động | Higher labor productivity |
+| Minh bạch và kiểm soát | Transparency and control |
+| Ra quyết định dựa trên dữ liệu | Decisions based on data |
+| Tối ưu chi phí vận hành | Lower operating cost |
+| Phần 5 — Phụ lục | Part 5 — Appendix |
+| 5.1. Danh sách câu hỏi cần làm rõ | 5.1. Open questions |
+| 5.2. Lịch sử thay đổi tài liệu | 5.2. Change log |
+| 5.3. Giải thích thuật ngữ | 5.3. Glossary |
+
+### B.3. Mục không đưa vào tài liệu khảo sát
+
+Cây mục bắt buộc là `BRD_Template_PhanTichNghiepVu.md`: thông tin tài liệu và Phần 1–5. Không thêm Tóm tắt điều hành, mục 1.4 Các bên liên quan, mục 2.4 Phạm vi.
+
+Không tạo các mục sau trong bản nháp lẫn bản gửi khách:
+
+| Cấm | Vì sao |
+|-----|--------|
+| Ngoài phạm vi / Out of scope | Tài liệu khảo sát này không chốt phần loại trừ |
+| Giai đoạn sau / Future phases | Không cam kết giai đoạn tương lai |
+| Quy tắc nghiệp vụ / Business rules | Không thuộc khung phân tích này |
+
+Cột **Giai đoạn** ở bảng 2.2 vẫn có theo template. Chỉ điền khi brief hoặc câu trả lời khách đã cho căn cứ. Không mở mục riêng kể giai đoạn sau, và không ghi chú "không cam kết".
+
+Bên liên quan giữ ở `domain_context.md` (nội bộ). Không sao sang bản khách.
 
 ---
 
@@ -149,243 +244,285 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 ---
 
-## D.1. Mẫu khối Mermaid (copy vào `diagram-panel`)
+## D.1. Mẫu hình (copy vào bản giao)
 
-**Cấu trúc HTML + Mermaid (trong `business_overview.md`):**
+Mind map bọc như sau. Bảng thì ghi thẳng, không bọc `diagram-panel`.
 
 1. `<p class="diagram-caption">Hình N — …</p>`
-2. `<div class="diagram-panel diagram-panel--context|flow">`
-3. Fence ` ```mermaid ` … ` ``` ` (nội dung sơ đồ)
+2. `<div class="diagram-panel diagram-panel--context">`
+3. Fence mermaid, chỉ cú pháp `mindmap`
 4. `</div>`
 
-**Ví dụ nội dung Mermaid — phân hệ (Hình 2):**
+**Hình 1 — mục 1.2, bảng:**
+
+| Bước | Ai | Đang làm bằng gì | Hệ quả |
+|------|----|------------------|--------|
+| 1 | Kinh doanh | Excel | Kho không thấy đơn ngay |
+| 2 | Kho | Sổ giấy | Kế toán chờ chứng từ |
+| 3 | Kế toán | Chờ giấy | Lãnh đạo chờ báo cáo |
+
+**Hình 2 — mục 2.1, mind map.** Nhánh và lá lấy từ bảng 2.2 của chính dự án. Mẫu:
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8f0fe', 'primaryTextColor': '#1f2328', 'lineColor': '#57606a'}}}%%
-flowchart TB
-  subgraph CORE["Nghiệp vụ lõi"]
-    A[Đơn hàng]
-    B[Kho]
-  end
-  subgraph SUPPORT["Hỗ trợ"]
-    C[Báo cáo]
-  end
-  A --> B --> C
+mindmap
+  root((Điều hành công ty))
+    Bán hàng
+      Nhận đơn
+      Theo dõi giao hàng
+    Kho và sản xuất
+      Xuất vật tư
+      Theo dõi sản lượng
+    Tiền và báo cáo
+      Ghi nhận chi phí
+      Lãnh đạo xem số
+    Quy tắc chung
+      Ai thuộc phòng nào
+      Ai được duyệt
+      Ai được xem số nào
 ```
 
-**Ví dụ — luồng phân hệ Pn (Hình 3.x):**
+**Hình 3 — mục 2.3, bảng.** Cùng việc đã kể ở Hình 1:
+
+| Thứ tự | Bộ phận | Việc bàn giao |
+|--------|---------|---------------|
+| 1 | Kinh doanh | Nhận đơn của khách |
+| 2 | Kho | Xuất hàng theo đơn |
+| 3 | Kế toán | Ghi nhận tiền |
+| 4 | Lãnh đạo | Xem báo cáo trong ngày |
+
+**Mỗi phân hệ — bảng, không phải sơ đồ hai hộp:**
+
+| Hôm nay | Khi có hệ thống |
+|---------|-----------------|
+| Kinh doanh ghi đơn trên Excel, kho đối chiếu tay | Kinh doanh tạo đơn, kho thấy hàng còn ngay |
+
+**Map trong Phần 3 — chỉ khi mảng có từ ba nhóm.** Tâm là tên mảng việc. Mảng quy tắc chung dùng tâm dưới đây, không dùng chữ Nền tảng:
 
 ```mermaid
-flowchart LR
-  subgraph ASIS["Hiện tại"]
-    x1[Thủ công] --> x2[Sai lệch]
-  end
-  subgraph TOBE["Đề xuất"]
-    y1[Tự động] --> y2[Đối soát]
-  end
-  ASIS -.-> TOBE
+mindmap
+  root((Quy tắc chung của công ty))
+    Sơ đồ tổ chức
+      Công ty, nhà máy
+      Phòng ban
+      Tổ, chuyền
+      Chức danh
+    Phê duyệt và nhắc việc
+      Duyệt nhiều cấp
+      Ủy quyền khi vắng
+      Nhắc người đang giữ việc
+    Ai được làm gì
+      Mỗi người một danh tính riêng
+      Ai được xem số của nhà máy nào
+      Biết ai đã duyệt, ai đã sửa
+      Việc từng chức danh được làm
 ```
+
 
 ---
 
 ## D. Skeleton output (bản giao khách — có style)
 
+Skeleton này là **`locale: vi`**. Khi `locale: en`, dịch mọi tiêu đề và câu theo bảng §B.2. Không giữ tiêu đề song ngữ.
+
 ```markdown
-# Tài liệu phân tích nghiệp vụ (BRD)
+# TÀI LIỆU PHÂN TÍCH NGHIỆP VỤ
+
+Tài liệu này nói việc đang kẹt ở đâu và từng mảng việc gỡ việc đó ra sao.
 
 <style>
 /* Paste full CSS from section C */
 </style>
 
-<p class="brd-subtitle">Business Requirements Document</p>
+## THÔNG TIN TÀI LIỆU
 
-<p class="report-meta">
-  <strong>Dự án:</strong> [TÊN DỰ ÁN] &nbsp;|&nbsp;
-  <strong>Khách hàng:</strong> [TÊN CÔNG TY] &nbsp;|&nbsp;
-  <strong>Phiên bản:</strong> v1.0 &nbsp;|&nbsp;
-  <strong>Trạng thái:</strong> Draft &nbsp;|&nbsp;
-  <strong>Ngày lập:</strong> DD/MM/YYYY &nbsp;|&nbsp;
-  <strong>Bảo mật:</strong> Confidential
-</p>
+| Thông tin | Nội dung |
+|---|---|
+| Tên dự án | [TÊN DỰ ÁN] |
+| Khách hàng | [TÊN CÔNG TY] |
+| Lĩnh vực | [NGÀNH] |
+| Phiên bản | v1.0 |
+| Ngày lập | [DD/MM/YYYY] |
+| Người lập | [TÊN NGƯỜI LẬP] |
+| Trạng thái | Nháp |
+| Mức độ bảo mật | Mật |
 
 ## Mục lục
 
-- [Tóm tắt điều hành](#tóm-tắt-điều-hành)
-- [Phần 1 — Bối cảnh & vấn đề](#phần-1--bối-cảnh--vấn-đề)
+- [Phần 1 — Bối cảnh và vấn đề](#phần-1--bối-cảnh-và-vấn-đề)
 - [Phần 2 — Tổng quan giải pháp](#phần-2--tổng-quan-giải-pháp)
-- [Phần 3 — Chi tiết phân hệ](#phần-3--chi-tiết-phân-hệ)
-- [Phần 4 — Lợi ích tổng thể](#phần-4--lợi-ích-tổng-thể)
+- [Phần 3 — Chi tiết từng phân hệ](#phần-3--chi-tiết-từng-phân-hệ)
+- [Phần 4 — Lợi ích tổng thể khi triển khai](#phần-4--lợi-ích-tổng-thể-khi-triển-khai)
 - [Phần 5 — Phụ lục](#phần-5--phụ-lục)
 
-## Tóm tắt điều hành
-
-<div class="stats-wrap">
-<table class="stats-table">
-<tr><th>Chỉ số</th><th>Giá trị</th></tr>
-<tr><td>Số phân hệ đề xuất</td><td>[n]</td></tr>
-<tr><td>Phase 1 (MVP)</td><td>[tóm tắt]</td></tr>
-<tr><td>Pain point chính</td><td>[1 dòng]</td></tr>
-</table>
-</div>
-
-<div class="conclusion-panel">
-  <div class="conclusion-header">Đề xuất tóm tắt</div>
-  <div class="conclusion-body">
-    <p class="conclusion-lead">[Tối đa 2 câu — vấn đề + hướng giải pháp. Chi tiết nằm ở sơ đồ Phần 2–3.]</p>
-  </div>
-</div>
-
-<div class="change-box">
-<h3>Cách đọc tài liệu</h3>
-<p><strong>Sơ đồ → bảng → 1 dòng chú thích.</strong> Phần 1–2: bối cảnh & phân hệ; Phần 3: từng phân hệ (mỗi khối có hình); Phần 4–5: so sánh & phụ lục.</p>
-</div>
-
-<div class="section-header"><h2 id="phần-1--bối-cảnh--vấn-đề">Phần 1 — Bối cảnh & vấn đề</h2></div>
+<div class="section-header"><h2 id="phần-1--bối-cảnh-và-vấn-đề">Phần 1 — Bối cảnh và vấn đề</h2></div>
 
 ### 1.1. Giới thiệu doanh nghiệp khách hàng
 
-| Khía cạnh | Tóm tắt |
-|-----------|---------|
-| Ngành / quy mô | [1 dòng] |
-| Mô hình vận hành | [1 dòng] |
-| Hệ thống hiện tại | [1 dòng] |
+[3–5 câu: tên, ngành, quy mô, thị trường, địa bàn. Viết như đã hiểu khách trước khi đề xuất.]
 
-### 1.2. Thực trạng & điểm đau
+### 1.2. Thực trạng và điểm đau
+
+<p class="diagram-caption">Hình 1 — Ai đang làm gì, bằng công cụ gì</p>
+
+| Bước | Ai | Đang làm bằng gì | Hệ quả |
+|------|----|------------------|--------|
+| 1 | [Kinh doanh] | [Excel] | [Kho không thấy đơn ngay] |
 
 | # | Lĩnh vực | Vấn đề hiện tại |
 |---|----------|-----------------|
-| 1 | ... | ... |
+| 1 | [Nhân sự] | [Vấn đề bằng lời khách, không thuật ngữ tin học] |
 
 ### 1.3. Mục tiêu dự án
 
-| # | Mục tiêu | Chỉ số / kỳ vọng |
-|---|----------|------------------|
-| 1 | ... | [cần xác nhận] |
-
-### 1.4. Các bên liên quan
-
-<p class="diagram-caption">Hình 1 — Các bên liên quan</p>
-<div class="diagram-panel diagram-panel--context">
-<!-- Mermaid mindmap hoặc flowchart — xem D.1 -->
-</div>
-
-| Vai trò | Mối quan tâm chính |
-|---------|-------------------|
-| ... | ... |
+- [Mục tiêu kinh doanh 1]
+- [Mục tiêu kinh doanh 2]
+- [Mục tiêu kinh doanh 3]
 
 <div class="section-header"><h2 id="phần-2--tổng-quan-giải-pháp">Phần 2 — Tổng quan giải pháp</h2></div>
 
-### 2.1. Sơ đồ phân hệ
+### 2.1. Các mảng việc
 
-<p class="diagram-caption">Hình 2 — Tổng quan phân hệ (khung nghiệp vụ)</p>
+<p class="diagram-caption">Hình 2 — Các mảng việc của công ty</p>
 <div class="diagram-panel diagram-panel--context">
-<!-- Mermaid flowchart TB — các khối = hàng bảng 2.2 -->
+
+```mermaid
+mindmap
+  root((Điều hành công ty))
+    [Nhóm việc]
+      [Việc ngắn]
+```
+
 </div>
 
-### 2.2. Danh sách phân hệ
+### 2.2. Danh sách phân hệ tổng thể
 
-| STT | Tên phân hệ | Mô tả | Nhóm | Phase |
-|-----|-------------|-------|------|-------|
-| 1 | ... | ... | ... | 1 |
+| STT | Tên phân hệ | Mô tả một dòng | Nhóm | Giai đoạn |
+|-----|-------------|----------------|------|-----------|
+| 1 | [Tên] | [Mô tả] | [Nhóm] | [1 khi đã có căn cứ] |
 
-### 2.3. Luồng dữ liệu tổng thể
+Không thêm mục phạm vi, giai đoạn sau, hay quy tắc nghiệp vụ sau bảng này.
 
-<p class="diagram-caption">Hình 3 — Luồng nghiệp vụ tổng quát</p>
-<div class="diagram-panel diagram-panel--flow">
-<!-- Mermaid flowchart LR hoặc sequenceDiagram — lane theo bộ phận -->
-</div>
+### 2.3. Một việc đi từ đầu đến báo cáo
 
-### 2.4. Phạm vi dự án
+<p class="diagram-caption">Hình 3 — Cùng việc ở Hình 1, đi qua từng bộ phận</p>
 
-| | Nội dung |
-|---|---|
-| **In Scope** | ... |
-| **Out of Scope** | ... |
-| **Giả định** | ... |
+| Thứ tự | Bộ phận | Việc bàn giao |
+|--------|---------|---------------|
+| 1 | [Kinh doanh] | [Nhận đơn] |
 
-<div class="section-header"><h2 id="phần-3--chi-tiết-phân-hệ">Phần 3 — Chi tiết từng phân hệ</h2></div>
+<div class="section-header"><h2 id="phần-3--chi-tiết-từng-phân-hệ">Phần 3 — Chi tiết từng phân hệ</h2></div>
 
 <div class="report-item">
 <h2 class="report-item-title"><span class="item-badge">P1</span> [TÊN PHÂN HỆ]</h2>
 
-<p class="diagram-caption">Hình 3.1 — Luồng phân hệ P1</p>
-<div class="diagram-panel diagram-panel--flow">
-<!-- Mermaid AS-IS → TO-BE hoặc capability flow -->
-</div>
+<p class="diagram-caption">Hôm nay và khi có hệ thống</p>
+
+| Hôm nay | Khi có hệ thống |
+|---------|-----------------|
+| [Ai đang làm gì, bằng công cụ gì] | [Ai làm gì trên hệ thống] |
 
 <div class="callout callout-warning">
 <div class="callout-title">Vấn đề hiện tại</div>
-<p>[1 câu — không trùng nhãn trên sơ đồ]</p>
+<p>[1 câu, chỉ khi bảng chưa nói hết]</p>
 </div>
 
 <div class="callout callout-success">
-<div class="callout-title">Giải pháp hệ thống</div>
+<div class="callout-title">Cách xử lý</div>
 <p>[1 câu]</p>
 </div>
 
-<h4>Tính năng & lợi ích</h4>
+<h4>Việc chính</h4>
 
-| Tính năng | Lợi ích (1 dòng) |
-|-----------|------------------|
-| ... | ... |
+| Việc trên hệ thống | Ai làm, thay cho việc gì |
+|---|---|
+| [Tạo đơn bán] | [Nhân viên lập đơn từ báo giá đã duyệt, không nhập lại trên Excel] |
+| [Việc 2] | [Một câu: ai làm việc gì] |
+| [Việc 3] | [Một câu: ai làm việc gì] |
+| [Việc 4] | [Một câu: ai làm việc gì] |
+
+<h4>Lợi ích đạt được</h4>
+
+- [Lợi ích 1 — định lượng nếu có căn cứ, không thì cần xác nhận]
+- [Lợi ích 2]
 </div>
 
-<!-- Lặp report-item P2, P3… theo bảng 2.2 -->
+<!-- Lặp report-item P2, P3… đúng từng dòng bảng 2.2. Mỗi mục: bảng Hôm nay / Khi có hệ thống, việc chính, lợi ích. Mind map chỉ khi mảng có từ ba nhóm. Không heading 3.x.y. -->
 
-<div class="section-header"><h2 id="phần-4--lợi-ích-tổng-thể">Phần 4 — Lợi ích tổng thể khi triển khai</h2></div>
+<div class="section-header"><h2 id="phần-4--lợi-ích-tổng-thể-khi-triển-khai">Phần 4 — Lợi ích tổng thể khi triển khai</h2></div>
 
-### 4.1. So sánh Trước / Sau
+### 4.1. So sánh trước và sau
 
 <table class="impact-table">
 <thead>
-<tr><th>Lĩnh vực</th><th>Trước</th><th>Sau</th></tr>
+<tr><th>Lĩnh vực</th><th>Trước khi có hệ thống</th><th>Sau khi có hệ thống</th></tr>
 </thead>
 <tbody>
-<tr><td>...</td><td>...</td><td>...</td></tr>
+<tr><td>[Lĩnh vực]</td><td>[Thực trạng]</td><td>[Cải thiện]</td></tr>
 </tbody>
 </table>
 
-### 4.2. Lợi ích chiến lược
+### 4.2. Nhóm lợi ích chiến lược
 
-| Trụ cột | Tác động (1 dòng) |
-|---------|-------------------|
-| 🚀 Năng suất | ... |
-| 🎯 Minh bạch | ... |
-| 📊 Dữ liệu | ... |
-| 💰 Chi phí | ... |
+<div class="benefit-pillar">
+<h4>Tăng năng suất lao động</h4>
+<p>[Tối đa 2 câu: việc thủ công nào được thay, tiết kiệm ở đâu.]</p>
+</div>
+
+<div class="benefit-pillar">
+<h4>Minh bạch và kiểm soát</h4>
+<p>[Tối đa 2 câu.]</p>
+</div>
+
+<div class="benefit-pillar">
+<h4>Ra quyết định dựa trên dữ liệu</h4>
+<p>[Tối đa 2 câu.]</p>
+</div>
+
+<div class="benefit-pillar">
+<h4>Tối ưu chi phí vận hành</h4>
+<p>[Tối đa 2 câu.]</p>
+</div>
 
 <div class="section-header"><h2 id="phần-5--phụ-lục">Phần 5 — Phụ lục</h2></div>
 
-### 5.1. Câu hỏi cần làm rõ
+### 5.1. Danh sách câu hỏi cần làm rõ
 
-| # | Câu hỏi | Người trả lời | Deadline |
-|---|---------|---------------|----------|
+| # | Câu hỏi | Người trả lời | Hạn trả lời |
+|---|---------|---------------|-------------|
+| 1 | [Câu hỏi] | [Bộ phận khách] | [Ngày] |
 
-### 5.2. Lịch sử thay đổi
+### 5.2. Lịch sử thay đổi tài liệu
 
-| Phiên bản | Ngày | Người thay đổi | Nội dung |
-|-----------|------|------------------|----------|
+| Phiên bản | Ngày | Người thay đổi | Nội dung thay đổi |
+|-----------|------|----------------|-------------------|
+| v1.0 | [DD/MM/YYYY] | [Tên] | Tạo mới tài liệu |
 
-### 5.3. Glossary
+### 5.3. Giải thích thuật ngữ
 
 | Thuật ngữ | Giải thích |
 |-----------|------------|
+| [BOM] | [Danh mục nguyên vật liệu của một sản phẩm] |
+
+Chỉ đưa thuật ngữ chuyên môn thực sự xuất hiện trong tài liệu, khi không có cách nói tiếng Việt tự nhiên. Trong thân bài viết "báo cáo trong ngày", "màn hình tổng quan". Không đưa In Scope, Out of Scope, Go-live, Phase, Realtime, Dashboard vào bảng này.
 
 ---
 
-<p><em>Tài liệu lập bởi [CÔNG TY PHÁT TRIỂN] — Confidential.</em></p>
+<p><em>Tài liệu do [CÔNG TY PHÁT TRIỂN] lập từ thông tin thu thập với khách hàng. Nội dung mật — không chia sẻ ra ngoài.</em></p>
 ```
 
-**Draft nội bộ (`business_overview_draft.md`):** cùng **nội dung** Phần 1–5; ưu tiên khối ` ```mermaid ` + bảng (có thể bỏ `<style>` HTML). Writer bước W **bắt buộc** áp dụng style mục C/D và quy tắc **B.1 visual-first**.
+**Bản nháp nội bộ (`business_overview_draft.md`):** cùng cây mục Phần 1–5 và cùng `locale`; có thể bỏ `<style>`. Thêm ở cuối, không gửi khách: ma trận truy vết và ghi chú khi làm lại. Writer bước W áp dụng mục C/D, §B.1, §B.2, §B.3.
 
 ---
 
 ## E. Checklist giao khách
 
 - [ ] `<style>` đầy đủ mục C
-- [ ] TOC + anchor; `section-header` cho Phần 1–5
-- [ ] **Visual-first (B.1):** ≥4 sơ đồ Mermaid + mỗi Pn có ≥1 sơ đồ; không subsection prose >2 câu
-- [ ] Mỗi phân hệ = `report-item` + badge Pn + bảng tính năng/lợi ích
-- [ ] Bảng Trước/Sau dùng `impact-table`
-- [ ] Không còn placeholder trống (trừ chủ ý)
-- [ ] Rubric đạt & user đã chốt Writer
+- [ ] Mục lục và `section-header` cho Phần 1–5
+- [ ] Đúng cây Phần 1–5: thông tin tài liệu, 1.1–1.3, 2.1–2.3, 3.x (bảng Hôm nay / Khi có hệ thống và bảng việc chính), 4.1–4.2, 5.1–5.3
+- [ ] Không có Tóm tắt điều hành, 1.4 Các bên liên quan, 2.4 Phạm vi
+- [ ] Không có Ngoài phạm vi / Out of scope, Giai đoạn sau / Future phases, Quy tắc nghiệp vụ / Business rules
+- [ ] **Hình (B.1):** Hình 1 và Hình 3 là bảng bàn giao; Hình 2 là một `mindmap`; mỗi phân hệ có bảng Hôm nay | Khi có hệ thống; mind map Phần 3 chỉ khi có từ ba nhóm. Không flowchart, subgraph, tầng nền tảng kỹ thuật. Đoạn văn ≤2 câu (trừ 1.1: 3–5 câu)
+- [ ] Mỗi phân hệ có bảng Việc trên hệ thống | Ai làm, thay cho việc gì (khoảng 4–7 dòng, một câu mỗi dòng). Không mục con 3.x.y. Không mô tả màn hình, API hay module kỹ thuật
+- [ ] `locale: vi` — không câu trộn Anh–Việt; thuật ngữ chuyên môn có ở 5.3. `locale: en` — toàn văn tiếng Anh
+- [ ] Bảng trước/sau dùng `impact-table`
+- [ ] Không còn chỗ trống vô tình

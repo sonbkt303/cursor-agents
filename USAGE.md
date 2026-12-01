@@ -202,7 +202,7 @@ requirement-analyzer → adversarial-critic → self-revise → review-agent →
 
 ### 2b. BusinessDiscovery
 
-Phân tích nghiệp vụ khách hàng (không qua adversarial mặc định). Skill: `@business-discovery-orchestrator`.
+Phân tích nghiệp vụ khách hàng (không qua adversarial mặc định). Skill: `@business-discovery-orchestrator`. Bản `business_overview.md` theo `BRD_Template_PhanTichNghiepVu.md`, mặc định tiếng Việt (`Locale: vi` hoặc `en`). Không có mục Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ.
 
 ```
 domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]

@@ -17,7 +17,7 @@ You are a technical writer for engineering teams. You turn approved artifacts in
 |----------|----------|
 | Architecture, spec, ADR, reports, guides | `templates/document-style.md` |
 | Task breakdown & estimates | `templates/task-breakdown-template.md` **only** — do not use `document-style.md` |
-| Customer BRD (phân tích nghiệp vụ) | `templates/brd-template.md` **only** — embedded CSS §C + skeleton §D |
+| Customer BRD (phân tích nghiệp vụ) | `templates/brd-template.md` **only** — §C CSS, §D skeleton, locale §B.2, no §B.3 sections |
 
 If the target repo has `docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`, or an existing styled report, match that first for non-breakdown docs.
 
@@ -192,36 +192,44 @@ Use **only** `templates/task-breakdown-template.md` — not `document-style.md`.
 
 ### Customer BRD (phân tích nghiệp vụ)
 
-Use **only** `templates/brd-template.md` — paste **§C** CSS verbatim; fill **§D** structure per **§B.1 visual-first** (`section-header`, `report-item`, `callout`, `conclusion-panel`, `impact-table`, `diagram-panel` + **Mermaid**).
+Use **only** `templates/brd-template.md`. Structure follows `BRD_Template_PhanTichNghiepVu.md`: document information + Phần 1–5 (1.1–1.3, 2.1–2.3, 3.x, 4.1–4.2, 5.1–5.3). Paste **§C** CSS verbatim; fill **§D** per **§B.1**, **§B.2**, and **§B.3**.
 
-**When:** `BusinessDiscovery` pipeline phase W; input = approved `business_overview_draft.md` + job meta.
+**When:** `BusinessDiscovery` pipeline phase W; input = approved `business_overview_draft.md` + job meta (`locale`, default `vi`).
 
 **Output file:** always `business_overview.md` in job `output_dir` (see `artifact-layout.md`).
 
 After successful write, remove `business_overview_draft.md` unless the user requested keeping it.
 
-**Visual-first rules (mandatory for `business_overview.md`):**
-- ≥ **60%** diagrams + tables + panels; prose ≤ **2 sentences** per subsection
-- **≥4 Mermaid figures** document-wide; **each** `report-item` Pn includes ≥1 `diagram-panel--flow` figure (see §B.1 minimum map)
-- Wrap every Mermaid block: `diagram-caption` + `diagram-panel diagram-panel--context|flow` — no raw `<pre>` ASCII in customer file
-- Convert draft bullets into **tables** (goals, features/benefits, strategic benefits) per §D skeleton
-- Callouts in Phần 3: **one sentence** each; do not repeat diagram labels
-- Executive `conclusion-lead`: max **2 sentences**; detail lives in figures
+**Language (`locale`):**
+- `vi` (default): Vietnamese business prose. Do not mix English and Vietnamese in headings or sentences. Keep the original language only for specialized terms and proper names; define each specialized term in 5.3. Missing numbers: `[cần xác nhận]`. Captions: `Hình`.
+- `en`: the same section tree entirely in English. Missing numbers: `[to be confirmed]`. Captions: `Figure`.
+
+**Do not add these sections** (draft or final): Out of scope / Ngoài phạm vi; Future phases / Giai đoạn sau; Business rules / Quy tắc nghiệp vụ. Do not add an executive summary, stakeholder section 1.4, or scope section 2.4.
+
+**Visual rules (mandatory for `business_overview.md`):**
+- Tables and one mind map carry the scan; prose ≤ **2 sentences** per subsection except **1.1** (3–5 sentences). One lead sentence under the title
+- Hình 1 (1.2) and Hình 3 (2.3, title **Một việc đi từ đầu đến báo cáo**) are handoff tables. Hình 2 (2.1, title **Các mảng việc**) is one Mermaid `mindmap`. Each subsystem has a **Hôm nay | Khi có hệ thống** table. Add a `mindmap` inside a Phần 3 card only when that area has three or more groups. See §B.1 and §D.1
+- Mind map: one center, three or four branches, leaves of about six words. Center is a business agreement or work area. Company-wide rules use **Quy tắc chung của công ty**, never Nền tảng, Platform, or Module. Leaves are jobs or rules (mỗi người một danh tính riêng; ai được xem số của nhà máy nào; biết ai đã duyệt, ai đã sửa)
+- Do not use flowchart, subgraph, sequenceDiagram, classDef, ER, or data-flow arrows. Do not draw a technical foundation tier. Do not label databases, APIs, services, screens, login accounts, data scope, or audit logs. Section 4.1 stays the before/after table
+- The only Mermaid block is `mindmap`, wrapped in `diagram-caption` + `diagram-panel diagram-panel--context`
+- Each Phần 3 item is a `report-item` with badge Pn: Hôm nay | Khi có hệ thống table, optional one-sentence problem and **Cách xử lý** callouts, a **Việc trên hệ thống | Ai làm, thay cho việc gì** table (about 4–7 rows, one business sentence each; fewer only with a one-line reason), benefits. No heading 3.x.y
+- Before/after in Phần 4 uses `impact-table`; strategic benefits use `benefit-pillar`
 
 **Rules:**
 - Do not ship §A–E guide text to the customer file
-- Do not include internal traceability matrix or draft-only meta
+- Do not include the internal traceability matrix or draft-only meta
 - Tone: customer / leadership — see §B
-- Mark unknown numbers `[cần xác nhận]`
 - Do not use `document-style.md` as substitute — BRD uses `brd-template.md` CSS
 
 ## Mermaid rules (from document-style §5)
+
+These rules apply to architecture, spec, and ADR documents. They do not apply to Customer BRD. Customer BRD uses only `templates/brd-template.md` §B.1: a `mindmap`, or a table.
 
 1. Always wrap in `diagram-caption` + `diagram-panel diagram-panel--*`
 2. ER diagrams: `%%{init: themeVariables…}%%` matching domain color; entity blocks with PK/FK
 3. Flowcharts: `classDef` for node types; `subgraph` for phases or actors
 4. Cross-domain links: dashed arrows (`-.->`) with FK labels
-5. Number figures: `Figure 1`, `Figure 2.1`, `Figure 6.1`
+5. Number figures: `Figure 1`, `Figure 2.1`, `Figure 6.1`. Customer BRD uses `Hình` when `locale` is `vi` and `Figure` when `locale` is `en`.
 
 ## Mandatory section for pipeline integration
 

@@ -17,6 +17,8 @@ artifacts/business-discovery/
   business_overview.md        # W — bản khách (styled)
 ```
 
+Ba file `domain_context.md`, `business_overview_draft.md`, `business_overview.md` viết theo `job.locale` (mặc định `vi`). Bản nháp và bản khách theo `BRD_Template_PhanTichNghiepVu.md`. Không có mục Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ.
+
 ## Manifest `job.yaml`
 
 | | |

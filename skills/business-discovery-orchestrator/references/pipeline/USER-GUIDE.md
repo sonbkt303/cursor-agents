@@ -6,7 +6,10 @@ Brief phần mềm mơ hồ → phân tích nghiệp vụ → review → **busin
 
 ## Template & artifact
 
-- Brief + style: [`templates/brd-template.md`](../../../../templates/brd-template.md) (§A prompt, **§B.1 visual-first**, §D output)
+- Brief + style: [`templates/brd-template.md`](../../../../templates/brd-template.md) (§A, **§B.1**, §B.2 ngôn ngữ, §B.3 mục cấm, §D)
+- Cấu trúc bản giao: [`BRD_Template_PhanTichNghiepVu.md`](../../../../BRD_Template_PhanTichNghiepVu.md)
+- Ngôn ngữ mặc định **tiếng Việt** (`locale: vi`). Bản tiếng Anh: `Locale: en`. Tiếng Việt là văn phong tài liệu nghiệp vụ, không trộn câu Anh–Việt; từ chuyên môn giữ nguyên và giải thích ở mục thuật ngữ.
+- Không có mục **Ngoài phạm vi**, **Giai đoạn sau**, **Quy tắc nghiệp vụ**.
 - Tên file cố định: [`artifact-layout.md`](artifact-layout.md)
 
 ## Cách gọi
@@ -21,7 +24,7 @@ Copy **§A** từ `templates/brd-template.md`. Hoặc `@orchestrator` + `Pipelin
 ## Draft vs final
 
 - **`business_overview_draft.md`**: chỉ lúc đang phân tích / chờ review / trước khi viết final — để rubric và Writer làm việc, không gửi khách.
-- **`business_overview.md` (gửi khách)**: ưu tiên **sơ đồ Mermaid + bảng**, văn bản ngắn — xem template **§B.1**.
+- **`business_overview.md` (gửi khách)**: mind map các mảng việc, bảng ai đang làm gì, bảng một việc đi từ đầu đến báo cáo, và với mỗi mảng một bảng Hôm nay / Khi có hệ thống. Thuần nghiệp vụ — xem template **§B.1**.
 - Sau khi có **`business_overview.md`**: skill **xóa draft** (mặc định). Muốn giữ: nói `Keep draft after final`.
 - Đánh giá lại: `Revise BA` → tạo lại draft → V → W.
 

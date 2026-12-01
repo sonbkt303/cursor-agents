@@ -78,11 +78,14 @@ Pair: `domain_context.md` + `business_overview_draft.md`. Rubric (SSoT): `skills
 
 - [ ] Domain context has sourced insights or explicit research gaps
 - [ ] Glossary and BLOCKING/non-blocking questions are present
-- [ ] Pain points use customer language; goals are business outcomes
-- [ ] Subsystems in 2.2 each have 3.x detail; phases assigned
-- [ ] No unsupported quantitative claims without `[cần xác nhận]`
-- [ ] Traceability matrix links pain points to domain sources
-- [ ] Template readiness: Phần 1–5 draft sections present for Writer
+- [ ] Pain points and goals use job `locale` (default Vietnamese business prose; no mixed EN/VI sentences; specialized terms only)
+- [ ] Structure matches `BRD_Template_PhanTichNghiepVu.md`: 1.1–1.3, 2.1–2.3, a 3.x block per 2.2 row (problem, solution, function table, benefits), 4.1–4.2, 5.1–5.3
+- [ ] No Out of scope, Future phases, or Business rules sections; no stakeholder section 1.4 or scope section 2.4 in the draft
+- [ ] No unsupported quantitative claims without the locale confirmation token
+- [ ] Traceability matrix links pain points to domain sources (internal; not for the customer file)
+- [ ] Pictures: Hình 1 at 1.2 and Hình 3 at 2.3 are handoff tables. Hình 2 at 2.1 is one business `mindmap` matching table 2.2. Every subsystem has a Hôm nay | Khi có hệ thống table. A Part 3 mind map only when that area has three or more groups. No flowchart, subgraph, or technical foundation tier. Labels are jobs and rules
+- [ ] Each 3.x has a Việc trên hệ thống | Ai làm, thay cho việc gì table (about 4–7 one-sentence rows). No 3.x.y headings. No screen, API, or technical-module descriptions
+- [ ] Score D2 below the minimum if 1.2 has no current-state table. Score D3 below the minimum if Hình 2 is technical, or any subsystem lacks the Hôm nay | Khi có hệ thống table or the work table
 - [ ] Rubric scores table and **Retry routing** filled (mandatory for this type)
 
 **Scoring**: Include `### Rubric scores` and **Overall /100** in Review Report. FAIL if overall below job threshold or any dimension below `min_dimension_score`.
