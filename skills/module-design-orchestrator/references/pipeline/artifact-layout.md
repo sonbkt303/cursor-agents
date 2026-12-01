@@ -2,14 +2,14 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-One job is **one module**. Platform decisions and the index are shared by every module of the same `project_name`.
+The pipeline folder is **`03-modules`** (step 3 of 3). One job is **one module**. Platform decisions and the index are shared by every module of the same `project_name`.
 
 Project identity lives in `project_name`, `customer_name`, and `job_id` **inside** `job.yaml` and `index.yaml`.
 
 ## Canonical tree
 
 ```text
-artifacts/modules/
+artifacts/03-modules/
   index.yaml                         # module list
   platform_decisions.md              # shared contract — accepted
   coding_conventions.md              # code style. This pipeline does not read or score it
@@ -32,7 +32,7 @@ artifacts/modules/
 
 `<id>` is a short English capability name (`auth`, `permission`), per [`job-schema.md`](job-schema.md) section Feature id. One folder per feature. The files inside are always `feature.md` and `feature_draft.md`. Do not write `features/auth.md` and do not transliterate the mục 4.1 label (`features/xac-thuc/`).
 
-A `deferred` feature has no folder. Sources live outside this folder: `artifacts/business-discovery/business_overview.md`, `artifacts/technical-overview/technical_overview.md`.
+A `deferred` feature has no folder. Sources live outside this folder: `artifacts/01-business-discovery/business_overview.md`, `artifacts/02-technical-overview/technical_overview.md`.
 
 ## Manifest
 
@@ -42,15 +42,15 @@ A `deferred` feature has no folder. Sources live outside this folder: `artifacts
 | **Created** | After the user locks the module and its features |
 | **Updated** | After **every** checkpoint, including the `status` row on `index.yaml` |
 | **Resume** | Read `job.yaml` in `Output dir` plus fresh hashes of both sources |
-| **Other project** | `index.yaml` has a different `project_name` — ask archive or overwrite of all of `artifacts/modules/` |
+| **Other project** | `index.yaml` has a different `project_name` — ask archive or overwrite of all of `artifacts/03-modules/` |
 
 After the disk sync, the checkpoint includes:
 
-`Updated: artifacts/modules/<Mxx>-<slug>/job.yaml`
+`Updated: artifacts/03-modules/<Mxx>-<slug>/job.yaml`
 
 ## Paths in the job
 
-`output_dir` = `artifacts/modules/<Mxx>-<slug>`. `<Mxx>` and `<slug>` come from mục 3 of the technical overview. Do not invent a new code.
+`output_dir` = `artifacts/03-modules/<Mxx>-<slug>`. `<Mxx>` and `<slug>` come from mục 3 of the technical overview. Do not invent a new code.
 
 ## Why a draft exists
 
@@ -79,9 +79,9 @@ After the disk sync, the checkpoint includes:
 
 ## Files that stay
 
-- `artifacts/modules/index.yaml`
-- `artifacts/modules/platform_decisions.md` once it has an accepted row
-- `artifacts/modules/coding_conventions.md` — this pipeline does not recreate or delete it
+- `artifacts/03-modules/index.yaml`
+- `artifacts/03-modules/platform_decisions.md` once it has an accepted row
+- `artifacts/03-modules/coding_conventions.md` — this pipeline does not recreate or delete it
 - The module `job.yaml`
 - `review_report.md` — the last review
 - `module_overview.md` and `features/<id>/feature.md` — after W

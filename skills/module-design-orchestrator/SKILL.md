@@ -5,7 +5,7 @@ description: >-
   architecture-agent, review-agent (rubric), security-agent when a feature
   touches identity or access, and writer-agent. One module per job. The user
   picks which mục 4.1 groups to design. Locks platform stack once, then writes
-  a module overview and in-scope feature designs under artifacts/modules/.
+  a module overview and in-scope feature designs under artifacts/03-modules/.
 disable-model-invocation: true
 ---
 
@@ -20,6 +20,10 @@ A **module** is one `Mxx`. A **feature** is one capability group in that module'
 Pipeline: **[user: scope] → [platform, if open] → A → V → [S, if required] → [user] → W**
 
 Do **not** call `solution-decomposition-agent` or `adversarial-critic`. Do **not** edit `business_overview.md` or `technical_overview.md`.
+
+## Place in the design flow
+
+Step 3 of 3. Run only after business discovery and the technical overview are both `completed`. On `status: completed`, stop. Another module is a new job of this skill. Do not reopen the technical overview or the business overview unless the user asks to change the source.
 
 ## How to invoke
 
@@ -43,7 +47,7 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 ## Canonical references
 
 - `references/pipeline/job-schema.md` — `ModuleDesignJob`
-- `references/pipeline/artifact-layout.md` — paths under `artifacts/modules/`
+- `references/pipeline/artifact-layout.md` — paths under `artifacts/03-modules/`
 - `references/pipeline/role-glossary.md` — A, V, S, W
 - `references/pipeline/role-output-contract.md` — per-role I/O
 - `references/pipeline/interactive-mode.md` — checkpoints (SSoT)
@@ -55,10 +59,10 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 
 ## Preconditions (stop if any fail)
 
-1. `artifacts/business-discovery/business_overview.md` exists and discovery `job.yaml` is `status: completed`.
-2. `artifacts/technical-overview/technical_overview.md` exists and its `job.yaml` is `status: completed`.
+1. `artifacts/01-business-discovery/business_overview.md` exists and discovery `job.yaml` is `status: completed`.
+2. `artifacts/02-technical-overview/technical_overview.md` exists and its `job.yaml` is `status: completed`.
 3. The technical overview has mục 3 (module catalog) and a mục 4.1 block for every mục 3 row.
-4. If `artifacts/modules/index.yaml` exists and `project_name` differs, **AskQuestion** archive-or-overwrite before writing. Archiving is the user's copy of `artifacts/modules/` aside.
+4. If `artifacts/03-modules/index.yaml` exists and `project_name` differs, **AskQuestion** archive-or-overwrite before writing. Archiving is the user's copy of `artifacts/03-modules/` aside.
 
 ## Response structure
 
@@ -67,7 +71,7 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 1. Read both source jobs. Copy `locale` (default `vi`), `project_name`, and `customer_name` from the technical-overview job.
 2. Compute SHA-256 of `business_overview.md` and of `technical_overview.md`.
 3. **Scope.** Read mục 3 and the selected module's 4.1 groups. **AskQuestion** per `user-question-pack.md` unless `scope.resolved` is already true. Unselected groups are `deferred`.
-4. **`## ModuleDesignJob`** — YAML per `job-schema.md`. **Write** `job.yaml` under `artifacts/modules/<Mxx>-<slug>/` and update `artifacts/modules/index.yaml`.
+4. **`## ModuleDesignJob`** — YAML per `job-schema.md`. **Write** `job.yaml` under `artifacts/03-modules/<Mxx>-<slug>/` and update `artifacts/03-modules/index.yaml`.
 5. **Platform.** If `platform_decisions.md` lacks an accepted row for runtime, database, api, and auth, next role is `platform`. **A** writes `platform_proposal.md` only. The user accepts or adjusts it. Accepted rows are written to `platform_decisions.md`. Do not write feature drafts in this turn.
 6. If either source hash differs from the job, set `status: stale`. Rewrite drafts only for changed in-scope features and refresh the module ER index. Keep accepted platform rows and finished feature files that are outside `stale.changed_features`.
 7. **A** writes `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature. `<id>` is the English folder name from `job-schema.md`. No folder for a `deferred` feature.
@@ -78,7 +82,7 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 12. Wait for the user gate unless `require_user_approve` is false.
 13. User feedback class `design`: revise drafts, then V again. Class `technical_source` or `business_source`: write `upstream_change_request.md`, set `status: blocked_on_source`, and stop. Do not edit the source files.
 14. **W** writes `module_overview.md` and each in-scope `features/<id>/feature.md` only when the module gate is PASS or PASS_WITH_NOTES (or `override_threshold`) and `user_gate.approved_for_writer: true`.
-15. On **completed**: delete drafts unless the user asked to keep them. Leave `deferred` features with no folder.
+15. On **completed**: delete drafts unless the user asked to keep them. Leave `deferred` features with no folder. This is the last stage. Another module is a new job of this skill. Stop.
 
 ### Batch
 
@@ -90,8 +94,8 @@ Same gates. Emit paths per `artifact-layout.md`. Final files exist only when app
 |---------|--------|------------|
 | Goals, process, roles, pain, subsystem list | `business_overview.md` | Link. Do not copy paragraphs |
 | `Mxx`, slug, dependency, 4.1 groups | `technical_overview.md` + `decisions.md` | Do not add, drop, or rename a group |
-| Runtime, database, API style, auth mechanism, plus an accepted integration row (id type, time, error envelope, pagination) | `artifacts/modules/platform_decisions.md` | Cited, not reopened. `platform.ready` needs only the four required rows |
-| Coding conventions | `artifacts/modules/coding_conventions.md` | Not read or scored by this pipeline |
+| Runtime, database, API style, auth mechanism, plus an accepted integration row (id type, time, error envelope, pagination) | `artifacts/03-modules/platform_decisions.md` | Cited, not reopened. `platform.ready` needs only the four required rows |
+| Coding conventions | `artifacts/03-modules/coding_conventions.md` | Not read or scored by this pipeline |
 | How this module applies the platform, and a choice shared by two or more of its features | Module overview, mục 3 | One rejected option. A single-feature choice is not written here |
 | Logical ER and table ownership | Module overview | Entity names for every 4.1 group. Columns are not written here |
 | Columns, keys, indexes, and a choice only that feature needs | The owning feature file | Only `in_scope` features. One table, one owner. Path `features/<id>/feature.md` |
@@ -114,7 +118,7 @@ Set `security_sensitive: true` when the 4.1 group name is about identity or acce
 
 Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md).
 
-**Resume:** `Output dir: artifacts/modules/<Mxx>-<slug>` — read that `job.yaml` first. Recompute both source hashes. If either changed, `status: stale` before A. `blocked_on_source` stays blocked until a hash changes and the user says to resume.
+**Resume:** `Output dir: artifacts/03-modules/<Mxx>-<slug>` — read that `job.yaml` first. Recompute both source hashes. If either changed, `status: stale` before A. `blocked_on_source` stays blocked until a hash changes and the user says to resume.
 
 ## Orchestrator integration
 
@@ -125,6 +129,6 @@ When `orchestrator` runs `ModuleDesign`, emit Pipeline Status, pass artifact **p
 ```text
 Use module-design-orchestrator.
 Execution mode: interactive
-Technical overview: artifacts/technical-overview/technical_overview.md
-Output dir: artifacts/modules
+Technical overview: artifacts/02-technical-overview/technical_overview.md
+Output dir: artifacts/03-modules
 ```

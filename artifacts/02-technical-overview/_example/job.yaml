@@ -7,11 +7,11 @@ customer_name: "Balitex"
 project_name: "Balitex Garment ERP"
 locale: en
 status: draft
-output_dir: "artifacts/technical-overview"
+output_dir: "artifacts/02-technical-overview"
 template_path: "templates/technical-overview-template.md"
 source:
-  business_overview: "artifacts/business-discovery/business_overview.md"
-  business_job: "artifacts/business-discovery/job.yaml"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
   content_hash: ""
   module_index: []
   repo_path: ""
@@ -20,11 +20,11 @@ quality_gate:
   min_dimension_score: 60
   require_user_approve: true
 artifacts:
-  job: "artifacts/technical-overview/job.yaml"
-  technical_overview_draft: "artifacts/technical-overview/technical_overview_draft.md"
-  review_report: "artifacts/technical-overview/review_report.md"
-  decisions: "artifacts/technical-overview/decisions.md"
-  technical_overview: "artifacts/technical-overview/technical_overview.md"
+  job: "artifacts/02-technical-overview/job.yaml"
+  technical_overview_draft: "artifacts/02-technical-overview/technical_overview_draft.md"
+  review_report: "artifacts/02-technical-overview/review_report.md"
+  decisions: "artifacts/02-technical-overview/decisions.md"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
 blocking_questions:
   count: 4
   resolved: false

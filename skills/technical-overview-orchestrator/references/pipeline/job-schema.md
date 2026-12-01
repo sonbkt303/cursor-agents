@@ -27,7 +27,7 @@ After **every** `## Checkpoint`, rewrite `job.yaml` (full job, not a one-field p
 | W done | `status: completed`, `interactive.next_role: done` |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** Read `artifacts/technical-overview/job.yaml`. Recompute the business-overview hash. Do not reset the manifest unless the user starts a new job.
+**Resume:** Read `artifacts/02-technical-overview/job.yaml`. Recompute the business-overview hash. Do not reset the manifest unless the user starts a new job.
 
 **New project:** Different `project_name` → AskQuestion (archive or overwrite) before replacing files. No `<project-slug>` directory.
 
@@ -46,12 +46,12 @@ locale: vi  # copied from business discovery; vi | en
 
 status: draft  # draft | blocked | stale | approved_for_write | completed | aborted
 
-output_dir: "artifacts/technical-overview"
+output_dir: "artifacts/02-technical-overview"
 template_path: "templates/technical-overview-template.md"
 
 source:
-  business_overview: "artifacts/business-discovery/business_overview.md"
-  business_job: "artifacts/business-discovery/job.yaml"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
   content_hash: "<sha256 hex>"
   module_index: []  # { id: "2.2-1", name: "<subsystem name>" }
   repo_path: ""  # empty → do not write mục 6
@@ -62,11 +62,11 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: "artifacts/technical-overview/job.yaml"
-  technical_overview_draft: "artifacts/technical-overview/technical_overview_draft.md"
-  review_report: "artifacts/technical-overview/review_report.md"
-  decisions: "artifacts/technical-overview/decisions.md"
-  technical_overview: "artifacts/technical-overview/technical_overview.md"
+  job: "artifacts/02-technical-overview/job.yaml"
+  technical_overview_draft: "artifacts/02-technical-overview/technical_overview_draft.md"
+  review_report: "artifacts/02-technical-overview/review_report.md"
+  decisions: "artifacts/02-technical-overview/decisions.md"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
 
 blocking_questions:
   count: 0

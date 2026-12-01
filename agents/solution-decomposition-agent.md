@@ -25,8 +25,8 @@ This file is your specialty: module codes, one-way dependencies, and the capabil
 
 ## When invoked
 
-1. Read `artifacts/business-discovery/business_overview.md` (mục 2.2 and every 3.x) and the discovery `job.yaml` for `locale`
-2. Read `artifacts/technical-overview/job.yaml`, `decisions.md` if it exists, and resolved `blocking_questions`
+1. Read `artifacts/01-business-discovery/business_overview.md` (mục 2.2 and every 3.x) and the discovery `job.yaml` for `locale`
+2. Read `artifacts/02-technical-overview/job.yaml`, `decisions.md` if it exists, and resolved `blocking_questions`
 3. Read the template sections and the draft envelope named above before writing
 4. On a FAIL retry, read `review_report.md` and apply **Re-review Criteria** verbatim
 5. On stale, rewrite only subsystems listed in `stale.changed_sections`; leave other 4.1 sections and existing `Mxx` codes in place

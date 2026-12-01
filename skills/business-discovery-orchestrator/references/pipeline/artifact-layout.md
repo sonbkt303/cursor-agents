@@ -2,14 +2,14 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-The pipeline folder is **`business-discovery`** and the **file names are fixed**. Do not add a subfolder per project or `job_id`.
+The pipeline folder is **`01-business-discovery`** (step 1 of 3) and the **file names are fixed**. Do not add a subfolder per project or `job_id`.
 
 Project identity (`project_name`, `customer_name`, `job_id`) lives **only** in `job.yaml` (the manifest).
 
 ## Canonical tree
 
 ```text
-artifacts/business-discovery/
+artifacts/01-business-discovery/
   job.yaml                    # manifest — BusinessDiscoveryJob (SSoT on disk)
   domain_context.md           # R — research (kept)
   business_overview_draft.md  # B — only while drafting or revising
@@ -24,15 +24,15 @@ artifacts/business-discovery/
 | | |
 |---|---|
 | **Contents** | Same schema as the chat block `## BusinessDiscoveryJob` ([`job-schema.md`](job-schema.md)) |
-| **Created** | Right after intake — `output_dir` = `artifacts/business-discovery`, write `job.yaml` **before** role R |
+| **Created** | Right after intake — `output_dir` = `artifacts/01-business-discovery`, write `job.yaml` **before** role R |
 | **Updated** | After **every** checkpoint: `status`, `blocking_questions`, `review`, `user_gate`, `retry`, `interactive` |
-| **Resume** | Read `artifacts/business-discovery/job.yaml` plus the artifacts already on disk; emit a short checkpoint. Do not guess state from an old chat |
+| **Resume** | Read `artifacts/01-business-discovery/job.yaml` plus the artifacts already on disk; emit a short checkpoint. Do not guess state from an old chat |
 | **Chat vs disk** | The transcript is a log. **`job.yaml` and artifact paths are the source of truth** when a session continues |
 | **New job** | A different `project_name` or a new brief — confirm with the user (archive or overwrite artifacts in the same folder) |
 
 The checkpoint **must** include this line after the disk sync:
 
-`Updated: artifacts/business-discovery/job.yaml`
+`Updated: artifacts/01-business-discovery/job.yaml`
 
 ## Paths in the job
 
@@ -40,14 +40,14 @@ Inside `artifacts:` of the job (and of `job.yaml`):
 
 ```yaml
 artifacts:
-  job: "artifacts/business-discovery/job.yaml"
-  domain_context: "artifacts/business-discovery/domain_context.md"
-  business_overview_draft: "artifacts/business-discovery/business_overview_draft.md"
-  review_report: "artifacts/business-discovery/review_report.md"
-  business_overview: "artifacts/business-discovery/business_overview.md"
+  job: "artifacts/01-business-discovery/job.yaml"
+  domain_context: "artifacts/01-business-discovery/domain_context.md"
+  business_overview_draft: "artifacts/01-business-discovery/business_overview_draft.md"
+  review_report: "artifacts/01-business-discovery/review_report.md"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
 ```
 
-`output_dir` is always `artifacts/business-discovery`.
+`output_dir` is always `artifacts/01-business-discovery`.
 
 ## Why a draft exists
 
@@ -92,4 +92,4 @@ Keep the draft only when the user says `Keep draft after final`, or while job `s
 
 ## Legacy
 
-`artifacts/brd/`, `brd_draft.md`, `BRD_*.md`, and a subfolder `artifacts/business-discovery/<job_id>/` are not used for a new job.
+`artifacts/brd/`, `brd_draft.md`, `BRD_*.md`, and a subfolder `artifacts/01-business-discovery/<job_id>/` are not used for a new job.

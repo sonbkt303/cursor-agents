@@ -17,7 +17,7 @@ Use business-discovery-orchestrator.
 Execution mode: interactive
 Template: templates/brd-template.md
 Score threshold: 75
-Output dir: artifacts/business-discovery
+Output dir: artifacts/01-business-discovery
 
 Project name: [Tên dự án]
 Customer: [Tên công ty khách]
@@ -53,7 +53,7 @@ Manifest: skill tạo `job.yaml` trong `output_dir` — [`artifacts/README.md`](
 |---|---|
 | **Audience** | Lãnh đạo, chủ đầu tư, trưởng nghiệp vụ — không jargon IT |
 | **Input** | `business_overview_draft.md`, `domain_context.md`, brief, BLOCKING answers |
-| **Output** | `artifacts/business-discovery/business_overview.md` |
+| **Output** | `artifacts/01-business-discovery/business_overview.md` |
 
 ### B.1. Hình cho người đọc nghiệp vụ (SSoT cho `business_overview.md`)
 

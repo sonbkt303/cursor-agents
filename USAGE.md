@@ -35,6 +35,14 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 | Business overview đã chốt → tổng quan kỹ thuật | **`@technical-overview-orchestrator`** hoặc **`orchestrator` + TechnicalOverview** |
 | Technical overview đã chốt → thiết kế một phân hệ | **`@module-design-orchestrator`** hoặc **`orchestrator` + ModuleDesign** |
 
+### Thứ tự thiết kế
+
+```text
+business discovery → technical overview → module design
+```
+
+Ba skill chạy lần lượt, mỗi skill một job. Skill trước `completed` mới mở skill sau. Xong một skill thì dừng và nói skill kế tiếp. Không gộp ba skill trong một lượt. Module design mỗi lần một phân hệ. Phân hệ tiếp theo là một job ModuleDesign mới.
+
 ### Business discovery vs requirement-analyzer
 
 | Tool | Khi dùng |
@@ -64,7 +72,7 @@ Chạy sau khi technical overview đã `completed`. Một lần chạy thiết k
 
 | Tool | Khi dùng |
 |------|----------|
-| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/modules/<Mxx>-<slug>/` |
+| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/03-modules/<Mxx>-<slug>/` |
 
 Hướng dẫn: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md)
 
@@ -247,7 +255,7 @@ domain-research-agent → [user: AskQuestion — chọn đáp án BLOCKING]
 
 Form chọn đáp án: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`.
 
-Artifact: `artifacts/business-discovery/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
+Artifact: `artifacts/01-business-discovery/` — `job.yaml` + role files; xem `artifacts/README.md` và `artifact-layout.md`. Rubric: `skills/business-discovery-orchestrator/references/pipeline/rubric.md`.
 
 ### 2c. TechnicalOverview
 
@@ -264,7 +272,7 @@ Tổng quan kỹ thuật từ business overview đã `completed`. Không qua adv
 
 Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý của bạn chạy lại P rồi V trước khi bạn xem tiếp. Góp ý làm đổi danh sách phân hệ thì quay về business discovery.
 
-Artifact: `artifacts/technical-overview/` — folder phẳng, không subfolder theo dự án. Rubric: `skills/technical-overview-orchestrator/references/pipeline/rubric.md`. Có `Repo:` thì mới có mục 6.
+Artifact: `artifacts/02-technical-overview/` — folder phẳng, không subfolder theo dự án. Rubric: `skills/technical-overview-orchestrator/references/pipeline/rubric.md`. Có `Repo:` thì mới có mục 6.
 
 ### 2d. ModuleDesign
 
@@ -283,7 +291,7 @@ Thiết kế một phân hệ từ technical overview đã `completed`. Không q
 
 Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý thiết kế chạy lại A rồi V. Góp ý làm đổi nhóm chức năng thì sửa technical overview. Góp ý làm đổi phân hệ hoặc nghiệp vụ thì sửa business overview trước.
 
-Artifact: `artifacts/modules/<Mxx>-<slug>/`. Rubric: `skills/module-design-orchestrator/references/pipeline/rubric.md`. Feature không chọn không có thư mục. Mỗi feature đang làm là một thư mục tiếng Anh (`features/auth/feature.md`).
+Artifact: `artifacts/03-modules/<Mxx>-<slug>/`. Rubric: `skills/module-design-orchestrator/references/pipeline/rubric.md`. Feature không chọn không có thư mục. Mỗi feature đang làm là một thư mục tiếng Anh (`features/auth/feature.md`).
 
 ### 3. ArchitectureOnly
 
@@ -535,8 +543,8 @@ Không cần architecture hay code trong pipeline này.
 ```text
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 ```
 
 Job discovery phải `completed`. Không có `Repo:` thì bản giao không có mục prototype.
@@ -546,8 +554,8 @@ Job discovery phải `completed`. Không có `Repo:` thì bản giao không có 
 ```text
 Use module-design-orchestrator.
 Execution mode: interactive
-Technical overview: artifacts/technical-overview/technical_overview.md
-Output dir: artifacts/modules
+Technical overview: artifacts/02-technical-overview/technical_overview.md
+Output dir: artifacts/03-modules
 ```
 
 Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay.
@@ -714,8 +722,8 @@ orchestrator + RequirementsOnly + brief: <ticket/ý tưởng>
 ```text
 @technical-overview-orchestrator
 Use technical-overview-orchestrator.
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 ```
 
 ### Module design (đã có technical overview)
@@ -723,8 +731,8 @@ Output dir: artifacts/technical-overview
 ```text
 @module-design-orchestrator
 Use module-design-orchestrator.
-Technical overview: artifacts/technical-overview/technical_overview.md
-Output dir: artifacts/modules
+Technical overview: artifacts/02-technical-overview/technical_overview.md
+Output dir: artifacts/03-modules
 ```
 
 ### Chỉ cần architecture (đã có spec)

@@ -19,9 +19,9 @@ When `job.yaml` exists and `project_name` ≠ the business-discovery project:
 
 | id | prompt | options |
 |----|--------|---------|
-| `tov_project_conflict` | Folder `artifacts/technical-overview/` already holds another job. What do you want to do? | `overwrite` (I copied the old folder aside — overwrite), `abort` (Stop) |
+| `tov_project_conflict` | Folder `artifacts/02-technical-overview/` already holds another job. What do you want to do? | `overwrite` (I copied the old folder aside — overwrite), `abort` (Stop) |
 
-This skill does not create `artifacts/technical-overview/<project-slug>/`.
+This skill does not create `artifacts/02-technical-overview/<project-slug>/`.
 
 ## Assumption pack (before P)
 

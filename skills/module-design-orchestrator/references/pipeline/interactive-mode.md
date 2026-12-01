@@ -20,6 +20,8 @@ preconditions + hashes
   → W (finals) → Checkpoint [done]
 ```
 
+This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, stop. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
+
 Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0.
 
 Source feedback writes `upstream_change_request.md` and stops. It does not call A.
@@ -73,7 +75,7 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 
 **User UI**: AskQuestion form (see user-question-pack.md)
 
-**Disk**: Updated: `artifacts/modules/<Mxx>-<slug>/job.yaml`
+**Disk**: Updated: `artifacts/03-modules/<Mxx>-<slug>/job.yaml`
 ```
 
 ### Legacy text replies (fallback)

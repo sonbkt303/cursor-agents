@@ -2,12 +2,12 @@
 
 Illustration of the folder tree. Not a running job. Do not run the pipeline against `_example`.
 
-Real deliverables live in `artifacts/modules/`, not in this folder. `coding_conventions.md` here is a filled sample. The blank file for implementers is `artifacts/modules/coding_conventions.md`.
+Real deliverables live in `artifacts/03-modules/`, not in this folder. `coding_conventions.md` here is a filled sample. The blank file for implementers is `artifacts/03-modules/coding_conventions.md`.
 
 ## Tree
 
 ```text
-artifacts/modules/_example/
+artifacts/03-modules/_example/
   index.yaml
   platform_decisions.md          # keep — project-wide contract
   coding_conventions.md          # keep — the pipeline does not read it

@@ -41,8 +41,8 @@ Platform, quoted from [`platform_decisions.md`](../platform_decisions.md): Node.
 | Authorization | `permission` | in progress | yes | [`features/permission/feature.md`](features/permission/feature.md) |
 | Monitoring | `audit` | deferred | yes | — |
 
-- Business: `artifacts/business-discovery/business_overview.md` section 3.1
-- Technical: `artifacts/technical-overview/technical_overview.md` section 4.1 of M01
+- Business: `artifacts/01-business-discovery/business_overview.md` section 3.1
+- Technical: `artifacts/02-technical-overview/technical_overview.md` section 4.1 of M01
 - Platform: [`platform_decisions.md`](../platform_decisions.md)
 
 ## 2. Boundary

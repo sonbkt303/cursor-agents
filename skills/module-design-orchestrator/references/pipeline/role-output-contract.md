@@ -4,7 +4,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 ## O — Host (`module-design-orchestrator` / `orchestrator`)
 
-- **Output dir**: `artifacts/modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
+- **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
 - **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for scope, platform accept, and the review gate
 - **Must**: Pass paths, both hashes, `platform_decisions.md`, and `scope.features` to delegated agents. Do not paste a styled final
@@ -16,7 +16,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 ### Platform turn
 
 - **When**: `platform.ready` is false
-- **Output file**: `artifacts/modules/platform_proposal.md` only
+- **Output file**: `artifacts/03-modules/platform_proposal.md` only
 - **Must**: One recommendation and one rejected option for runtime, database, api, and auth. Match a fact the business overview already states. Label a conflict instead of overriding it
 - **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted
 

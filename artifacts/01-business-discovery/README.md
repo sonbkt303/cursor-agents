@@ -1,4 +1,6 @@
-# artifacts/business-discovery
+# artifacts/01-business-discovery
+
+Step 1 of 3. The next folder is `artifacts/02-technical-overview/`, and only after this job is `completed`.
 
 One job = **fixed files** directly in this folder (no subfolder per `job_id`).
 

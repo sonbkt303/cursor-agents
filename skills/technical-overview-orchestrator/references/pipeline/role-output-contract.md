@@ -4,7 +4,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 ## O — Host (`technical-overview-orchestrator` / `orchestrator`)
 
-- **Output dir**: `artifacts/technical-overview/` per [`artifacts/README.md`](../../../../artifacts/README.md)
+- **Output dir**: `artifacts/02-technical-overview/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `TechnicalOverviewJob` per [`job-schema.md`](job-schema.md)
 - **Must**: Check preconditions in `SKILL.md` before P. Hash the business overview. Write then update `job.yaml` on every checkpoint
 - **Must**: Pass paths, the source hash, and `decisions.md` to delegated agents. Do not paste the styled overview

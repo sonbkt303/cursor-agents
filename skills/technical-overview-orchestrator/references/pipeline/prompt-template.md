@@ -5,8 +5,8 @@
 ```text
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 ```
 
 ## Start with a repository (section 6)
@@ -14,8 +14,8 @@ Output dir: artifacts/technical-overview
 ```text
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 Repo: <absolute path to the product repo>
 ```
 
@@ -23,7 +23,7 @@ Repo: <absolute path to the product repo>
 
 ```text
 Use technical-overview-orchestrator.
-Output dir: artifacts/technical-overview
+Output dir: artifacts/02-technical-overview
 Resume from job.yaml.
 ```
 
@@ -32,7 +32,7 @@ Resume from job.yaml.
 ```text
 Use orchestrator.
 Pipeline: TechnicalOverview
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 Emit Pipeline Status after each step.
 ```

@@ -16,6 +16,12 @@ Turn a **vague customer software request** into reviewed business analysis and a
 
 Pipeline: **R → [user] → B → V → [user] → W**
 
+## Place in the design flow
+
+Step 1 of 3. The design flow is business discovery, then technical overview, then module design. Each step is its own skill and its own job.
+
+On `status: completed`, name `@technical-overview-orchestrator` as the next step and stop. Do not start it.
+
 ## How to invoke
 
 Because `disable-model-invocation: true`, invoke explicitly:
@@ -58,7 +64,7 @@ Alternatively: `@orchestrator` with `Pipeline: BusinessDiscovery`.
 4. At user gates: **`AskQuestion`** per `user-question-pack.md`
 5. After V: wait for **Approve and write the business overview** unless `require_user_approve` is false
 6. W: write **`business_overview.md`** in job `locale` (default `vi`, §B.2) using §C CSS + §D. **§B.1:** Hình 1 and Hình 3 are handoff tables; Hình 2 is one business mind map; each subsystem has a Hôm nay | Khi có hệ thống table, and a mind map only when that area has three or more work groups. No flowchart, subgraph, or technical foundation tier. No Out of scope, Future phases, or Business rules (§B.3)
-7. On **completed**: delete **`business_overview_draft.md`** unless user asked to keep — regenerate draft only on **Revise BA** or new review cycle (see `artifact-layout.md`)
+7. On **completed**: delete **`business_overview_draft.md`** unless user asked to keep — regenerate draft only on **Revise BA** or new review cycle (see `artifact-layout.md`). Name `@technical-overview-orchestrator` and stop
 
 ### Batch
 
@@ -84,11 +90,11 @@ Do not draw a technical tier under the work areas (permissions engine, workflow,
 
 ## Artifact layout
 
-Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md) — `output_dir` = **`artifacts/business-discovery`** (fixed filenames; no subfolders).
+Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md) — `output_dir` = **`artifacts/01-business-discovery`** (fixed filenames; no subfolders).
 
 **Job id** (manifest field only): kebab-case from `project_name` if user omits (e.g. `balitex-garment-erp`).
 
-**Resume:** `Output dir: artifacts/business-discovery` — read `job.yaml` first.
+**Resume:** `Output dir: artifacts/01-business-discovery` — read `job.yaml` first.
 
 ## Orchestrator integration
 
@@ -102,5 +108,5 @@ Execution mode: interactive
 Project name: Balitex Garment ERP
 Industry: Garment / manufacturing
 Brief: The customer needs a garment ERP. Today they run the work in Excel and Zalo...
-Output dir: artifacts/business-discovery
+Output dir: artifacts/01-business-discovery
 ```

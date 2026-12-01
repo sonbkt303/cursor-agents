@@ -4,11 +4,11 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 ## O — Host (`business-discovery-orchestrator` / `orchestrator`)
 
-- **Output dir**: `artifacts/business-discovery/` per [`artifacts/README.md`](../../../../artifacts/README.md)
+- **Output dir**: `artifacts/01-business-discovery/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `BusinessDiscoveryJob` per [`job-schema.md`](job-schema.md)
 - **Must**: Create `output_dir` on job start; write then update `job.yaml` on every checkpoint
 - **Must**: Pass absolute/relative paths from `job.artifacts.*` to delegated agents
-- **Resume**: Read existing `artifacts/business-discovery/job.yaml`; reset artifacts only when user starts a new job
+- **Resume**: Read existing `artifacts/01-business-discovery/job.yaml`; reset artifacts only when user starts a new job
 - **Must not**: Store pipeline state only in chat (disk is SSoT for resume)
 
 ## R — Research (`domain-research-agent`)

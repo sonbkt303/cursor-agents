@@ -7,15 +7,15 @@ customer_name: "Balitex"
 project_name: "Balitex Garment ERP"
 locale: en
 status: completed
-output_dir: "artifacts/modules/_example/M01-auth-rbac"
+output_dir: "artifacts/03-modules/_example/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
 template_feature: "templates/feature-design-template.md"
 source:
-  business_overview: "artifacts/business-discovery/business_overview.md"
-  business_job: "artifacts/business-discovery/job.yaml"
-  technical_overview: "artifacts/technical-overview/technical_overview.md"
-  technical_job: "artifacts/technical-overview/job.yaml"
-  technical_decisions: "artifacts/technical-overview/decisions.md"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
+  technical_job: "artifacts/02-technical-overview/job.yaml"
+  technical_decisions: "artifacts/02-technical-overview/decisions.md"
   business_hash: "example"
   technical_hash: "example"
   module:
@@ -46,22 +46,22 @@ quality_gate:
   min_dimension_score: 60
   require_user_approve: true
 artifacts:
-  job: "artifacts/modules/_example/M01-auth-rbac/job.yaml"
-  index: "artifacts/modules/_example/index.yaml"
-  platform_decisions: "artifacts/modules/_example/platform_decisions.md"
-  platform_proposal: "artifacts/modules/_example/platform_proposal.md"
-  module_overview_draft: "artifacts/modules/_example/M01-auth-rbac/module_overview_draft.md"
-  module_overview: "artifacts/modules/_example/M01-auth-rbac/module_overview.md"
-  review_report: "artifacts/modules/_example/M01-auth-rbac/review_report.md"
-  security_report: "artifacts/modules/_example/M01-auth-rbac/security_report.md"
-  upstream_change_request: "artifacts/modules/_example/M01-auth-rbac/upstream_change_request.md"
+  job: "artifacts/03-modules/_example/M01-auth-rbac/job.yaml"
+  index: "artifacts/03-modules/_example/index.yaml"
+  platform_decisions: "artifacts/03-modules/_example/platform_decisions.md"
+  platform_proposal: "artifacts/03-modules/_example/platform_proposal.md"
+  module_overview_draft: "artifacts/03-modules/_example/M01-auth-rbac/module_overview_draft.md"
+  module_overview: "artifacts/03-modules/_example/M01-auth-rbac/module_overview.md"
+  review_report: "artifacts/03-modules/_example/M01-auth-rbac/review_report.md"
+  security_report: "artifacts/03-modules/_example/M01-auth-rbac/security_report.md"
+  upstream_change_request: "artifacts/03-modules/_example/M01-auth-rbac/upstream_change_request.md"
   features:
     - id: auth
-      draft: "artifacts/modules/_example/M01-auth-rbac/features/auth/feature_draft.md"
-      final: "artifacts/modules/_example/M01-auth-rbac/features/auth/feature.md"
+      draft: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature_draft.md"
+      final: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature.md"
     - id: permission
-      draft: "artifacts/modules/_example/M01-auth-rbac/features/permission/feature_draft.md"
-      final: "artifacts/modules/_example/M01-auth-rbac/features/permission/feature.md"
+      draft: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature_draft.md"
+      final: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature.md"
 stale:
   is_stale: false
   changed_features: []

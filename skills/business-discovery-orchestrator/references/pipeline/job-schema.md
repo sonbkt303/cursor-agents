@@ -26,7 +26,7 @@ After **every** step that emits `## Checkpoint`, update `job.yaml` on disk (rewr
 | W done | `status: completed`, `interactive.next_role: done` |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** If `artifacts/business-discovery/job.yaml` exists, read that file as the job. Echo a short `## BusinessDiscoveryJob` or a diff against the transcript when useful. Do not reset the manifest unless the user starts a new job.
+**Resume:** If `artifacts/01-business-discovery/job.yaml` exists, read that file as the job. Echo a short `## BusinessDiscoveryJob` or a diff against the transcript when useful. Do not reset the manifest unless the user starts a new job.
 
 ## Fields
 
@@ -45,7 +45,7 @@ locale: vi  # vi (default) | en — domain_context, draft, and business_overview
 
 status: draft  # draft | blocked | approved_for_write | completed | aborted
 
-output_dir: "artifacts/business-discovery"
+output_dir: "artifacts/01-business-discovery"
 template_path: "templates/brd-template.md"
 
 quality_gate:
@@ -54,11 +54,11 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: "artifacts/business-discovery/job.yaml"
-  domain_context: "artifacts/business-discovery/domain_context.md"
-  business_overview_draft: "artifacts/business-discovery/business_overview_draft.md"
-  review_report: "artifacts/business-discovery/review_report.md"
-  business_overview: "artifacts/business-discovery/business_overview.md"
+  job: "artifacts/01-business-discovery/job.yaml"
+  domain_context: "artifacts/01-business-discovery/domain_context.md"
+  business_overview_draft: "artifacts/01-business-discovery/business_overview_draft.md"
+  review_report: "artifacts/01-business-discovery/review_report.md"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
 
 blocking_questions:
   count: 0
@@ -101,7 +101,7 @@ approved_for_write → completed (business_overview.md delivered)
 |--------|-------------|
 | `BrdDiscoveryJob` | `BusinessDiscoveryJob` |
 | `job_type: brd_discovery` | `business_discovery` |
-| `artifacts/brd/` | `artifacts/business-discovery/` |
+| `artifacts/brd/` | `artifacts/01-business-discovery/` |
 | `brd_draft.md` | `business_overview_draft.md` |
 | `BRD_<slug>.md` | `business_overview.md` |
-| Subfolder `artifacts/business-discovery/<job_id>/` or `…/<engagement>/…` | Flat: `artifacts/business-discovery/` plus the fixed file names |
+| Subfolder `artifacts/01-business-discovery/<job_id>/` or `…/<engagement>/…` | Flat: `artifacts/01-business-discovery/` plus the fixed file names |

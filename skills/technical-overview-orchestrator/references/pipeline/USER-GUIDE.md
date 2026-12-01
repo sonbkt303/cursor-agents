@@ -20,8 +20,8 @@ If the business overview does not exist yet, run `@business-discovery-orchestrat
 @technical-overview-orchestrator
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 ```
 
 To write mục 6 (prototype, routes, models), add `Repo: <path>`. With no `Repo` line, the delivery has no mục 6.
@@ -38,7 +38,7 @@ Or `@orchestrator` + `Pipeline: TechnicalOverview`.
 ## Output
 
 ```text
-artifacts/technical-overview/
+artifacts/02-technical-overview/
   job.yaml
   technical_overview_draft.md
   review_report.md
@@ -51,7 +51,7 @@ artifacts/technical-overview/
 ```text
 @technical-overview-orchestrator
 Use technical-overview-orchestrator.
-Output dir: artifacts/technical-overview
+Output dir: artifacts/02-technical-overview
 Resume from job.yaml.
 ```
 
@@ -76,6 +76,12 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 | P | `technical_overview_draft.md` |
 | V | `review_report.md` |
 | W | `technical_overview.md` |
+
+## Next step
+
+This skill is step 2 of 3. It runs only after business discovery is `completed`. When `technical_overview.md` is `completed`, the next step is `@module-design-orchestrator` (one module per job). The skill names that step and stops. It does not start it.
+
+Guide: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](../../../module-design-orchestrator/references/pipeline/USER-GUIDE.md).
 
 ## Setup
 

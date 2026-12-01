@@ -22,8 +22,8 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 @module-design-orchestrator
 Use module-design-orchestrator.
 Execution mode: interactive
-Technical overview: artifacts/technical-overview/technical_overview.md
-Output dir: artifacts/modules
+Technical overview: artifacts/02-technical-overview/technical_overview.md
+Output dir: artifacts/03-modules
 ```
 
 Or `@orchestrator` + `Pipeline: ModuleDesign`.
@@ -40,7 +40,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 ## Output
 
 ```text
-artifacts/modules/
+artifacts/03-modules/
   index.yaml
   platform_decisions.md
   coding_conventions.md
@@ -61,7 +61,7 @@ artifacts/modules/
 ```text
 @module-design-orchestrator
 Use module-design-orchestrator.
-Output dir: artifacts/modules/M01-auth-rbac
+Output dir: artifacts/03-modules/M01-auth-rbac
 Resume from job.yaml.
 ```
 
@@ -91,6 +91,10 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 | V | `review_report.md` |
 | S | `security_report.md` when a feature touches identity or access |
 | W | `module_overview.md`, `features/<id>/feature.md` |
+
+## Next step
+
+This skill is step 3 of 3. It runs only after business discovery and the technical overview are both `completed`. When the module delivery is `completed`, the skill stops. The next module is a new job of this same skill. An earlier stage reopens only when you ask to change that source.
 
 ## Setup
 

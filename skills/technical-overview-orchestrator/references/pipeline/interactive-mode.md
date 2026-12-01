@@ -16,6 +16,8 @@ TechnicalOverviewJob
   → W (technical_overview) → Checkpoint [done]
 ```
 
+This skill is step 2 of 3. It starts only after business discovery is `completed`. When **Next** is `done`, name `@module-design-orchestrator` and stop. Do not start it.
+
 User feedback after V returns to P, then V, then the user again. That path resets `retry.decomposition` to 0.
 
 ## Per-turn rules
@@ -61,7 +63,7 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 
 **User UI**: AskQuestion form (see user-question-pack.md)
 
-**Disk**: Updated: `artifacts/technical-overview/job.yaml`
+**Disk**: Updated: `artifacts/02-technical-overview/job.yaml`
 ```
 
 ### Legacy text replies (fallback)

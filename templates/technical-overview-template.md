@@ -13,8 +13,8 @@ Bản đã điền để xem hình thức: `example/technical-overview.md`. Danh
 ```text
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 ```
 
 Thêm `Repo: <path>` khi cần mục 6. Không có `Repo` thì bản giao không có mục 6.

@@ -15,11 +15,11 @@ Related: [`interactive-mode.md`](interactive-mode.md) | [`job-schema.md`](job-sc
 
 ## Project conflict (before any write)
 
-When `artifacts/modules/index.yaml` exists and `project_name` ≠ the technical-overview project:
+When `artifacts/03-modules/index.yaml` exists and `project_name` ≠ the technical-overview project:
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_project_conflict` | Folder `artifacts/modules/` already holds another project. What do you want to do? | `overwrite` (I copied the old folder aside — overwrite), `abort` (Stop) |
+| `mod_project_conflict` | Folder `artifacts/03-modules/` already holds another project. What do you want to do? | `overwrite` (I copied the old folder aside — overwrite), `abort` (Stop) |
 
 ## Scope (before the job file)
 

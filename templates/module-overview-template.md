@@ -13,8 +13,8 @@ Một file cho một `Mxx`. Danh mục feature lấy từ mục 4.1 của phân 
 ```text
 Use module-design-orchestrator.
 Execution mode: interactive
-Technical overview: artifacts/technical-overview/technical_overview.md
-Output dir: artifacts/modules
+Technical overview: artifacts/02-technical-overview/technical_overview.md
+Output dir: artifacts/03-modules
 ```
 
 ---

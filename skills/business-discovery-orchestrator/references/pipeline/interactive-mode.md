@@ -16,6 +16,8 @@ BusinessDiscoveryJob
   → W (business_overview) → Checkpoint [done]
 ```
 
+This skill is step 1 of 3. When **Next** is `done`, name `@technical-overview-orchestrator` and stop. Do not start it.
+
 ## Per-turn rules
 
 Emit **at most one** primary deliverable per turn:
@@ -55,7 +57,7 @@ Still emit `## Checkpoint` **above or below** the tool call so job state is visi
 
 **User UI**: AskQuestion form (see user-question-pack.md) — not free-text commands
 
-**Disk**: Updated: `artifacts/business-discovery/job.yaml` (and role artifact if written this turn)
+**Disk**: Updated: `artifacts/01-business-discovery/job.yaml` (and role artifact if written this turn)
 ```
 
 ### Legacy text replies (fallback)

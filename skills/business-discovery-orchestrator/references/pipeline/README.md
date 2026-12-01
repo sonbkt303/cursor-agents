@@ -1,6 +1,6 @@
 # Business Discovery Pipeline
 
-domain research → BA draft → review (rubric) → **business_overview.md**
+Step 1 of 3. domain research → BA draft → review (rubric) → **business_overview.md** → stop, then technical overview.
 
 - Runtime: [`../../SKILL.md`](../../SKILL.md)
 - Artifacts: [`artifact-layout.md`](artifact-layout.md) · repo [`artifacts/README.md`](../../../../artifacts/README.md)

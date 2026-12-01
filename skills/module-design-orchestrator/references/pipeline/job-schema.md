@@ -8,7 +8,7 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md). Interactive protocol: [`i
 
 1. **When**: After the scope gate, except `single-role` (the job already exists).
 2. **Where (chat)**: Fenced YAML under heading `## ModuleDesignJob`.
-3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update `artifacts/modules/index.yaml` in the same turn.
+3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update `artifacts/03-modules/index.yaml` in the same turn.
 4. **Gate**: No design body in chat until the job is emitted, `scope.resolved` is true, and platform rows are accepted (or this turn is only the platform proposal).
 
 ## Disk sync contract
@@ -31,7 +31,7 @@ After **every** `## Checkpoint`, rewrite `job.yaml` (full job, not a one-field p
 
 **Resume:** Read `output_dir/job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job.
 
-**Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/modules/`.
+**Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
 ## Fields
 
@@ -48,16 +48,16 @@ locale: vi  # vi | en
 
 status: draft  # draft | blocked | stale | platform | approved_for_write | completed | aborted | blocked_on_source
 
-output_dir: "artifacts/modules/M01-auth-rbac"
+output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
 template_feature: "templates/feature-design-template.md"
 
 source:
-  business_overview: "artifacts/business-discovery/business_overview.md"
-  business_job: "artifacts/business-discovery/job.yaml"
-  technical_overview: "artifacts/technical-overview/technical_overview.md"
-  technical_job: "artifacts/technical-overview/job.yaml"
-  technical_decisions: "artifacts/technical-overview/decisions.md"
+  business_overview: "artifacts/01-business-discovery/business_overview.md"
+  business_job: "artifacts/01-business-discovery/job.yaml"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
+  technical_job: "artifacts/02-technical-overview/job.yaml"
+  technical_decisions: "artifacts/02-technical-overview/decisions.md"
   business_hash: "<sha256 hex>"
   technical_hash: "<sha256 hex>"
   module:
@@ -84,19 +84,19 @@ quality_gate:
   require_user_approve: true
 
 artifacts:
-  job: "artifacts/modules/M01-auth-rbac/job.yaml"
-  index: "artifacts/modules/index.yaml"
-  platform_decisions: "artifacts/modules/platform_decisions.md"
-  platform_proposal: "artifacts/modules/platform_proposal.md"
-  module_overview_draft: "artifacts/modules/M01-auth-rbac/module_overview_draft.md"
-  module_overview: "artifacts/modules/M01-auth-rbac/module_overview.md"
-  review_report: "artifacts/modules/M01-auth-rbac/review_report.md"
-  security_report: "artifacts/modules/M01-auth-rbac/security_report.md"
-  upstream_change_request: "artifacts/modules/M01-auth-rbac/upstream_change_request.md"
+  job: "artifacts/03-modules/M01-auth-rbac/job.yaml"
+  index: "artifacts/03-modules/index.yaml"
+  platform_decisions: "artifacts/03-modules/platform_decisions.md"
+  platform_proposal: "artifacts/03-modules/platform_proposal.md"
+  module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
+  module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
+  review_report: "artifacts/03-modules/M01-auth-rbac/review_report.md"
+  security_report: "artifacts/03-modules/M01-auth-rbac/security_report.md"
+  upstream_change_request: "artifacts/03-modules/M01-auth-rbac/upstream_change_request.md"
   features:
     - id: auth
-      draft: "artifacts/modules/M01-auth-rbac/features/auth/feature_draft.md"
-      final: "artifacts/modules/M01-auth-rbac/features/auth/feature.md"
+      draft: "artifacts/03-modules/M01-auth-rbac/features/auth/feature_draft.md"
+      final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
 
 stale:
   is_stale: false
@@ -153,7 +153,7 @@ modules:
   - id: M01
     slug: auth-rbac
     name: "Người dùng và Phân quyền"
-    path: artifacts/modules/M01-auth-rbac
+    path: artifacts/03-modules/M01-auth-rbac
     status: draft
 ```
 
@@ -183,7 +183,7 @@ Optional integration rows, one at a time, only after the user accepts that row. 
 | P-error | error | Every API uses the same error envelope |
 | P-pagination | pagination | Every list API paginates the same way |
 
-Coding conventions are not rows here. They live in `artifacts/modules/coding_conventions.md`. This pipeline does not read, write, or score that file.
+Coding conventions are not rows here. They live in `artifacts/03-modules/coding_conventions.md`. This pipeline does not read, write, or score that file.
 
 ## Feature id
 

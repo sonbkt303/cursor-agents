@@ -35,7 +35,7 @@ Detail: [`artifact-layout.md`](artifact-layout.md).
 Repo layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
 ```
-artifacts/business-discovery/
+artifacts/01-business-discovery/
   job.yaml
   domain_context.md
   business_overview_draft.md
@@ -43,14 +43,14 @@ artifacts/business-discovery/
   business_overview.md
 ```
 
-**`job.yaml`** is the manifest (`BusinessDiscoveryJob`). It is updated after every checkpoint and is how you **resume** (`Output dir: artifacts/business-discovery`).
+**`job.yaml`** is the manifest (`BusinessDiscoveryJob`). It is updated after every checkpoint and is how you **resume** (`Output dir: artifacts/01-business-discovery`).
 
 ## Resume a job
 
 ```text
 @business-discovery-orchestrator
 Use business-discovery-orchestrator.
-Output dir: artifacts/business-discovery
+Output dir: artifacts/01-business-discovery
 Resume from job.yaml.
 ```
 
@@ -73,4 +73,6 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 
 ## Next step
 
-When `business_overview.md` is `completed`, the next step is `@technical-overview-orchestrator` (technical overview: module codes, dependencies, capability diagrams). Guide: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](../../../technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).
+This skill is step 1 of 3: business discovery, then technical overview, then module design. When `business_overview.md` is `completed`, the next step is `@technical-overview-orchestrator` (module codes, dependencies, capability diagrams). The skill names that step and stops. It does not start it.
+
+Guide: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](../../../technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).

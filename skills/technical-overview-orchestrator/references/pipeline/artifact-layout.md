@@ -2,14 +2,14 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-The pipeline folder is **`technical-overview`** and the **file names are fixed**. Do not add a subfolder per project or `job_id`.
+The pipeline folder is **`02-technical-overview`** (step 2 of 3) and the **file names are fixed**. Do not add a subfolder per project or `job_id`.
 
 Project identity (`project_name`, `customer_name`, `job_id`) lives **only** in `job.yaml`.
 
 ## Canonical tree
 
 ```text
-artifacts/technical-overview/
+artifacts/02-technical-overview/
   job.yaml                      # manifest — TechnicalOverviewJob
   technical_overview_draft.md   # P — only while drafting or revising
   review_report.md              # V — latest score
@@ -17,7 +17,7 @@ artifacts/technical-overview/
   technical_overview.md         # W — delivery
 ```
 
-The business source lives outside this folder: `artifacts/business-discovery/business_overview.md`.
+The business source lives outside this folder: `artifacts/01-business-discovery/business_overview.md`.
 
 ## Manifest `job.yaml`
 
@@ -27,24 +27,24 @@ The business source lives outside this folder: `artifacts/business-discovery/bus
 | **Created** | After preconditions — write `job.yaml` **before** role P |
 | **Updated** | After **every** checkpoint |
 | **Resume** | Read `job.yaml` plus a fresh hash of the business overview |
-| **New job** | A different `project_name` — ask archive or overwrite. Archiving is the user copying the folder aside. This skill does not create `artifacts/technical-overview/<slug>/` |
+| **New job** | A different `project_name` — ask archive or overwrite. Archiving is the user copying the folder aside. This skill does not create `artifacts/02-technical-overview/<slug>/` |
 
 After the disk sync, the checkpoint includes:
 
-`Updated: artifacts/technical-overview/job.yaml`
+`Updated: artifacts/02-technical-overview/job.yaml`
 
 ## Paths in the job
 
 ```yaml
 artifacts:
-  job: "artifacts/technical-overview/job.yaml"
-  technical_overview_draft: "artifacts/technical-overview/technical_overview_draft.md"
-  review_report: "artifacts/technical-overview/review_report.md"
-  decisions: "artifacts/technical-overview/decisions.md"
-  technical_overview: "artifacts/technical-overview/technical_overview.md"
+  job: "artifacts/02-technical-overview/job.yaml"
+  technical_overview_draft: "artifacts/02-technical-overview/technical_overview_draft.md"
+  review_report: "artifacts/02-technical-overview/review_report.md"
+  decisions: "artifacts/02-technical-overview/decisions.md"
+  technical_overview: "artifacts/02-technical-overview/technical_overview.md"
 ```
 
-`output_dir` is always `artifacts/technical-overview`.
+`output_dir` is always `artifacts/02-technical-overview`.
 
 ## Why a draft exists
 

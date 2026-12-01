@@ -5,5 +5,5 @@ modules:
   - id: M01
     slug: auth-rbac
     name: "Users and access control"
-    path: artifacts/modules/_example/M01-auth-rbac
+    path: artifacts/03-modules/_example/M01-auth-rbac
     status: completed

@@ -1,6 +1,6 @@
 # Technical Overview Pipeline
 
-Approved business overview → capability decomposition → review (rubric) → **technical_overview.md**
+Step 2 of 3. Approved business overview → capability decomposition → review (rubric) → **technical_overview.md** → stop, then one module.
 
 - Runtime: [`../../SKILL.md`](../../SKILL.md)
 - Artifacts: [`artifact-layout.md`](artifact-layout.md) · repo [`artifacts/README.md`](../../../../artifacts/README.md)

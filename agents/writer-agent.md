@@ -252,7 +252,7 @@ Use `templates/document-style.md` §3 CSS, then the extra CSS in `templates/tech
 
 **When:** `TechnicalOverview` pipeline phase W. Input = approved `technical_overview_draft.md` + `decisions.md` + job meta (`locale`, default `vi`).
 
-**Output file:** always `technical_overview.md` in `artifacts/technical-overview/` (see that pipeline's `artifact-layout.md`).
+**Output file:** always `technical_overview.md` in `artifacts/02-technical-overview/` (see that pipeline's `artifact-layout.md`).
 
 After a successful write, remove `technical_overview_draft.md` unless the user asked to keep it.
 

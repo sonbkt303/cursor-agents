@@ -5,7 +5,7 @@ description: >-
   solution-decomposition-agent, review-agent (rubric), and writer-agent to
   produce technical_overview.md. Business overview is the source of truth for
   scope. Default interactive mode with score threshold and user approval
-  before final write. Flat output folder artifacts/technical-overview/.
+  before final write. Flat output folder artifacts/02-technical-overview/.
 disable-model-invocation: true
 ---
 
@@ -18,6 +18,10 @@ Turn a **completed** `business_overview.md` into a reviewed technical overview: 
 Pipeline: **[user] → P → V → [user] → W**
 
 Do **not** call `architecture-agent` or `adversarial-critic`. Do **not** invent subsystems that mục 2.2 does not list.
+
+## Place in the design flow
+
+Step 2 of 3. Run only after business discovery is `completed`. On `status: completed`, name `@module-design-orchestrator` as the next step and stop. Do not start it. One module is one later job.
 
 ## How to invoke
 
@@ -53,10 +57,10 @@ Alternatively: `@orchestrator` with `Pipeline: TechnicalOverview`.
 
 ## Preconditions (stop if any fail)
 
-1. `artifacts/business-discovery/business_overview.md` exists.
-2. `artifacts/business-discovery/job.yaml` exists and `status: completed`.
+1. `artifacts/01-business-discovery/business_overview.md` exists.
+2. `artifacts/01-business-discovery/job.yaml` exists and `status: completed`.
 3. The overview has mục **2.2** (subsystem table) and one **3.x** block per 2.2 row.
-4. If `artifacts/technical-overview/job.yaml` exists and `project_name` differs, **AskQuestion** archive-or-overwrite before writing. Archiving is the user's copy of the folder aside. This skill does not create a project subfolder.
+4. If `artifacts/02-technical-overview/job.yaml` exists and `project_name` differs, **AskQuestion** archive-or-overwrite before writing. Archiving is the user's copy of the folder aside. This skill does not create a project subfolder.
 
 ## Response structure
 
@@ -74,7 +78,7 @@ Alternatively: `@orchestrator` with `Pipeline: TechnicalOverview`.
 10. At or above threshold: wait for **Approve and write the technical overview** unless `require_user_approve` is false.
 11. User feedback that adds, removes, or renames a subsystem, or contradicts the business overview: do **not** edit the draft. Stop and send the user back to business discovery.
 12. **W** writes **`technical_overview.md`** only when review is PASS or PASS_WITH_NOTES (or `override_threshold`) and `user_gate.approved_for_writer: true`.
-13. On **completed**: delete **`technical_overview_draft.md`** unless the user asked to keep it.
+13. On **completed**: delete **`technical_overview_draft.md`** unless the user asked to keep it. Name `@module-design-orchestrator` and stop.
 
 ### Batch
 
@@ -99,9 +103,9 @@ This pipeline uses Mermaid `flowchart` and `subgraph` per `templates/document-st
 
 Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md).
 
-`output_dir` = **`artifacts/technical-overview`** (fixed filenames; no project subfolder).
+`output_dir` = **`artifacts/02-technical-overview`** (fixed filenames; no project subfolder).
 
-**Resume:** `Output dir: artifacts/technical-overview` — read `job.yaml` first. Recompute the business-overview hash. If it changed, `status: stale` before P.
+**Resume:** `Output dir: artifacts/02-technical-overview` — read `job.yaml` first. Recompute the business-overview hash. If it changed, `status: stale` before P.
 
 ## Orchestrator integration
 
@@ -112,7 +116,7 @@ When `orchestrator` runs `TechnicalOverview`, emit Pipeline Status, pass artifac
 ```text
 Use technical-overview-orchestrator.
 Execution mode: interactive
-Source: artifacts/business-discovery/business_overview.md
-Output dir: artifacts/technical-overview
+Source: artifacts/01-business-discovery/business_overview.md
+Output dir: artifacts/02-technical-overview
 Repo: <optional path; omit to skip mục 6>
 ```
