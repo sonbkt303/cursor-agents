@@ -73,6 +73,7 @@ artifacts/03-modules/
   platform_proposal.md             # only while the platform is not accepted
   M01-auth-rbac/
     job.yaml
+    choice_proposal.md             # open parameters; kept after delivery
     module_overview_draft.md       # ephemeral — deleted after W (default)
     review_report.md
     security_report.md             # when a feature touches identity or access

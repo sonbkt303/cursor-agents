@@ -27,7 +27,7 @@ Output dir: artifacts/03-modules
 |----------|--------|---------|
 | Mục tiêu, quy trình, vai trò | `business_overview.md` | Liên kết. Không chép đoạn |
 | Mã `Mxx`, slug, phụ thuộc, nhóm 4.1 | `technical_overview.md` + `decisions.md` | Giữ nguyên. Không thêm bớt nhóm |
-| Runtime, database, kiểu API, xác thực, và dòng hợp đồng đã accepted | `platform_decisions.md` | Trích dòng đã `accepted`. Không chọn lại |
+| Runtime, database, kiểu API, xác thực, và dòng hợp đồng đã accepted | `platform_decisions.md` | Trích ID dòng đã `accepted`. Không chép giá trị đã chọn. Không chọn lại |
 | Quyết định dùng chung trong phân hệ | Draft đã duyệt | Mục 3. Tham số của dòng platform, hoặc lựa chọn mà từ hai feature cùng dùng |
 | Cột, khóa, chỉ mục | `features/<id>/feature.md` | Không chép. Mục lục chỉ ghi tên bảng và feature sở hữu |
 | Thực thể của feature hoãn | Draft đã duyệt | Tên và quan hệ. Không có cột, không có quyết định |
@@ -111,7 +111,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
     Bảng đếm: số nhóm 4.1, số đang làm, số hoãn, số thực thể.
     Một conclusion-panel: phân hệ này sở hữu gì và gọi gì từ láng giềng.
-    Dòng nền tảng: runtime, database, API, xác thực — trích từ platform decisions.
+    Dòng nền tảng: trích ID `P-runtime`, `P-database`, `P-api`, `P-auth`. Không chép giá trị đã chọn và không chọn lại.
 
     ## Mục 1 — Phạm vi
 
@@ -128,8 +128,8 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
     Bảng: ID, quyết định, đã chọn, phương án loại, vì sao.
     Mỗi dòng là cách phân hệ này áp dụng một dòng platform đã chốt, hoặc một lựa chọn mà từ hai feature trong phân hệ cùng dùng.
     Ví dụ khi platform đã chốt JWT: thuật toán ký, thời hạn access, thời hạn refresh, nơi giữ khóa. Ví dụ băm mật khẩu khi hai feature cùng dùng một thuật toán.
-    Không chọn lại runtime, database, kiểu API, hoặc cơ chế xác thực.
-    Quyết định chỉ một feature dùng thì nằm ở `features/<id>/feature.md`.
+    Không chọn lại runtime, database, kiểu API, hoặc cơ chế xác thực. Không chép giá trị của dòng `P-*` vào bảng này.
+    Quyết định chỉ một feature dùng thì nằm ở `features/<id>/feature.md`. Feature đó trích ID dòng này, không chép giá trị đã chọn.
     Feature hoãn không có dòng ở bảng này.
 
     ## Mục 4 — Dữ liệu logic
@@ -149,7 +149,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
 - [ ] Mỗi nhóm 4.1 của phân hệ này có một dòng mục 1
 - [ ] Không có nhóm ngoài mục 4.1
-- [ ] Nền tảng trích đúng dòng accepted
+- [ ] Nền tảng trích ID các dòng accepted, không chép giá trị đã chọn vào mục 3
 - [ ] Mục 3 chỉ có tham số của dòng platform, hoặc quyết định dùng từ hai feature trở lên, mỗi dòng có một phương án loại
 - [ ] ER có thực thể hoãn và thực thể đó không có cột
 - [ ] Mục lục bảng khớp schema các file feature đang làm

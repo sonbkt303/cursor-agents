@@ -14,6 +14,7 @@ artifacts/03-modules/_example/
   platform_proposal.md           # temporary — delete after the user accepts the four rows
   M01-auth-rbac/
     job.yaml
+    choice_proposal.md           # keep — parameters the user picked before the drafts
     module_overview.md           # keep — module technology
     module_overview_draft.md     # temporary — delete after Writer
     review_report.md             # keep — latest score

@@ -16,6 +16,7 @@ artifacts/03-modules/
   platform_proposal.md               # only while the four required rows are not accepted
   M01-auth-rbac/
     job.yaml
+    choice_proposal.md               # A — open parameters; kept after delivery
     module_overview_draft.md         # A — delete after the final is written
     module_overview.md               # W — technology for this module
     review_report.md                 # V — latest score
@@ -84,6 +85,7 @@ After the disk sync, the checkpoint includes:
 - `artifacts/03-modules/coding_conventions.md` — this pipeline does not recreate or delete it
 - The module `job.yaml`
 - `review_report.md` — the last review
+- `choice_proposal.md` — the last parameter proposal
 - `module_overview.md` and `features/<id>/feature.md` — after W
 - `security_report.md` if S ran
 - `upstream_change_request.md` if it was issued

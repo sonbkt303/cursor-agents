@@ -9,7 +9,7 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md). Interactive protocol: [`i
 1. **When**: After the scope gate, except `single-role` (the job already exists).
 2. **Where (chat)**: Fenced YAML under heading `## ModuleDesignJob`.
 3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update `artifacts/03-modules/index.yaml` in the same turn.
-4. **Gate**: No design body in chat until the job is emitted, `scope.resolved` is true, and platform rows are accepted (or this turn is only the platform proposal).
+4. **Gate**: No design body in chat until the job is emitted, `scope.resolved` is true, platform rows are accepted, and `choices.resolved` is true. A platform turn emits only `platform_proposal.md`. A choices turn emits only `choice_proposal.md`.
 
 ## Disk sync contract
 
@@ -19,6 +19,8 @@ After **every** `## Checkpoint`, rewrite `job.yaml` (full job, not a one-field p
 |-------|----------------|
 | Scope answered | Full job + `source.*` hashes + `scope.features` |
 | Platform accepted | `platform.ready: true` |
+| Choice proposal written | `interactive.next_role` → `user_choices`, or `A` when `Open: none` |
+| Choices answered | `choices.resolved: true`, `choices.accepted`, `choices.for_features` |
 | Hash mismatch | `status: stale`, `stale.changed_features`, `stale.is_stale: true` |
 | A done | `interactive.*` |
 | V done | `review.*`, `interactive.next_role` → `S` or `user_review` |
@@ -70,6 +72,12 @@ platform:
   ready: false  # true when P-runtime, P-database, P-api, P-auth are accepted
   proposal_rounds: 0  # max 2
 
+choices:
+  resolved: false  # true after the user answers, or when the proposal says Open: none
+  for_features: []  # in_scope ids this gate already covered
+  proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
+  accepted: []  # { id, layer, feature_id, decision, chosen, rejected, status }
+
 scope:
   resolved: false
   features:
@@ -88,6 +96,7 @@ artifacts:
   index: "artifacts/03-modules/index.yaml"
   platform_decisions: "artifacts/03-modules/platform_decisions.md"
   platform_proposal: "artifacts/03-modules/platform_proposal.md"
+  choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
   module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
   review_report: "artifacts/03-modules/M01-auth-rbac/review_report.md"
@@ -123,7 +132,7 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_scope  # user_scope | platform | A | V | S | user_review | W | done | blocked_on_source
+  next_role: user_scope  # user_scope | platform | user_choices | A | V | S | user_review | W | done | blocked_on_source
   completed_roles: []
 ```
 
@@ -133,6 +142,7 @@ interactive:
 (no job) → draft (scope resolved)
 draft → platform (four platform rows are not all accepted)
 platform → draft (user accepted the proposal)
+draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
@@ -172,7 +182,7 @@ System-wide. Survives every module job. A and W read it. Only the host appends a
 | P-auth | auth | | | accepted | YYYY-MM-DD |
 ```
 
-`platform.ready` is true only when those four IDs exist and each Status is `accepted`. Later jobs reuse them. A new engine is a new proposal the user must accept; it replaces the row instead of adding a second accepted engine.
+`platform.ready` is true only when those four IDs exist and each Status is `accepted`. Later jobs reuse them. A new engine is a new proposal the user must accept; it replaces the row instead of adding a second accepted engine. `Adjust platform` clears `choices.accepted` and sets `choices.resolved` false, because those parameters hang off the mechanism.
 
 Optional integration rows, one at a time, only after the user accepts that row. They do not change `platform.ready`.
 
@@ -184,6 +194,24 @@ Optional integration rows, one at a time, only after the user accepts that row. 
 | P-pagination | pagination | Every list API paginates the same way |
 
 Coding conventions are not rows here. They live in `artifacts/03-modules/coding_conventions.md`. This pipeline does not read, write, or score that file.
+
+## choice_proposal.md
+
+One module. Not a styled document. A writes it only when `platform.ready` is true and `choices.resolved` is false. The host stores answers in `choices.accepted`.
+
+```markdown
+# Choice proposal
+
+Open: <count or none>
+
+## Module
+| ID | Decision | Recommended | Rejected | Why | Features |
+
+## Feature: login
+| ID | Decision | Recommended | Rejected | Why |
+```
+
+`Open: none` omits both tables. A module row is a parameter of an accepted platform row, or a choice shared by two or more `in_scope` features. A feature row is a choice only that feature needs. No row repeats `P-runtime`, `P-database`, `P-api`, or `P-auth`. A later proposal for a newly added feature lists only new IDs.
 
 ## Feature id
 

@@ -18,7 +18,7 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, scope, platform accept, review gate |
+| Skill host (`@module-design-orchestrator`) | Project conflict, scope, platform accept, open choices, review gate |
 | `orchestrator` (ModuleDesign) | Same gates |
 
 ## Project conflict (before any write)
@@ -78,7 +78,7 @@ Skip when `platform.ready` is true. Show this after `platform_proposal.md` exist
 |----|--------|---------|
 | `mod_platform` | Chấp nhận platform proposal (runtime, database, API, auth)? | `accept` (Chấp nhận và dùng lại cho mọi module), `adjust` (Chỉnh proposal), `abort` (Dừng) |
 
-`accept`: host writes the four accepted rows into `platform_decisions.md` from the proposal. Set `platform.ready: true`. Next is A.
+`accept`: host writes the four accepted rows into `platform_decisions.md` from the proposal. Set `platform.ready: true`. Next is the choice proposal, not the design drafts.
 
 `adjust`: increment `platform.proposal_rounds`. A rewrites the proposal. After round 2, only `accept` and `abort` remain.
 
@@ -94,7 +94,54 @@ When a 4.1 group was removed from the technical overview but `features/<id>/feat
 
 `delete`: remove `features/<id>/` and continue the stale path. `keep` or `abort`: stop. Do not delete the folder.
 
+## Open choices (after platform is ready, before drafts)
+
+Skip when `choices.resolved` is true and every current `in_scope` id is in `choices.for_features`.
+
+A writes `choice_proposal.md` only. The host does not invent rows. No module draft and no feature draft in this turn.
+
+Each row is a parameter the accepted platform rows did not set:
+
+| Who uses it | Section in the proposal | Stored later in |
+|-------------|-------------------------|-----------------|
+| Two or more `in_scope` features | `## Module` | Module overview, mục 3 |
+| One `in_scope` feature | `## Feature: <id>` | That feature, mục 5 |
+
+Do not propose runtime, database, API style, or the auth mechanism. Those are the accepted `P-runtime`, `P-database`, `P-api`, and `P-auth` rows. A login feature does not ask JWT or server session again. It may ask a parameter those rows left open, such as access lifetime, and only in the section that owns it.
+
+A deferred feature adds no row. One recommended value and one rejected value per row. When nothing is open, the file is `Open: none` and the tables are omitted. The host then sets `choices.resolved: true`, sets `choices.for_features` to the current `in_scope` ids, and does not call AskQuestion.
+
+When `Open` is a count, one `AskQuestion` call contains one question per row. `allow_multiple: false` on each. Question `id` is `mod_choice_` plus the row id in snake_case (`M-access-ttl` → `mod_choice_m_access_ttl`).
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất: {recommended} |
+| `alternative` | Phương án kia: {rejected} |
+| `undecided` | Để chưa chốt |
+
+The prompt names the decision, the layer, and where it will be written. Module example: `Access token hết hạn sau bao lâu? Ghi một dòng ở module overview, mục 3.` Feature example: `Khóa đăng nhập sau bao nhiêu lần sai? Ghi ở feature login, mục 5.`
+
+On answer, append one `choices.accepted` row (`id`, `layer`, `feature_id`, `decision`, `chosen`, `rejected`, `status`). `recommended` stores the recommended value with `status: accepted`. `alternative` stores the rejected value as `chosen`, and the recommended value as `rejected`, with `status: accepted`. `undecided` stores `chosen: chưa chốt` when `locale` is `vi` (`not decided` when `en`) and `status: undecided`. Then set `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. Next is the design turn.
+
+The design turn writes each `accepted` row into the one layer above, with the rejected value kept. An `undecided` row stays in that same section and in the assumptions table. Every other file cites the ID and does not copy `chosen`. Platform rows are cited as `P-runtime`, `P-database`, `P-api`, and `P-auth` with no chosen value copied down.
+
+A later proposal, after a new `in_scope` feature, lists only new rows. It does not ask an ID already in `choices.accepted`.
+
+To change runtime, database, API style, or the auth mechanism, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal.
+
 ## Review gate (after V, and after S when S ran)
+
+### Tóm tắt (same message, before the form)
+
+Emit `## Tóm tắt` in the job `locale` (default Vietnamese). Technical terms stay in English. This block is chat only. Do not write a file and do not paste a styled draft.
+
+1. Module gate and the overview score.
+2. One line per scored file: id, score, verdict.
+3. Security verdict, or `Security: skipped`.
+4. Each Critical or High finding in one line, or `Không có finding Critical hoặc High`.
+5. Stored decisions by ID and home. Platform lines are `P-runtime`, `P-database`, `P-api`, `P-auth`, plus any accepted integration ID, each with its chosen value so the user can react. Module mục 3 and feature mục 5 lines show the ID, the home, and the chosen value. Do not add a second menu for a platform mechanism.
+
+Then the form. The form is the answer. Changing a platform mechanism is `Adjust platform`, not `revise_design`.
 
 One `AskQuestion` — **allow_multiple: false**:
 
@@ -129,7 +176,7 @@ retry:
   architecture: 0
 ```
 
-Next is A → V → S if required → this gate again.
+Next is A → V → S if required → this gate again. A edits the row that owns the decision. It does not copy `chosen` into a second file and does not reopen the choices form.
 
 On `revise_technical` or `revise_business`: write `upstream_change_request.md`, set `feedback_class` to `technical_source` or `business_source`, set `status: blocked_on_source`, and do not call A.
 

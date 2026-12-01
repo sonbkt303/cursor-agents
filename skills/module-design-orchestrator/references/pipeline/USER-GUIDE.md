@@ -74,20 +74,21 @@ To add a feature to a module that already has a delivery: `Add features: <mục 
 AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vietnamese. Technical terms (module, feature, runtime, API, auth, ER, gate) stay in English.
 
 1. The agent shows how that module's mục 4.1 groups break into features (name, English id, nodes inside each group). You choose which features to design now. A feature you do not select is deferred.
-2. If the platform is not accepted: agent A proposes it, you accept or adjust. Feature drafts come after that.
-3. Agent A writes the overview draft and a draft for each selected feature.
-4. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
-5. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
-6. You approve, send design feedback, or ask for a source change.
-7. Design feedback sends A back to revise and V to score again.
-8. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first.
-9. When you approve, Writer writes the finals.
+2. If the platform is not accepted: agent A proposes runtime, database, API style, and the auth mechanism. You accept or adjust. Those four are not asked again inside a feature.
+3. Agent A lists parameters those rows left open (for example access lifetime, or how many failed logins lock the account). You pick the recommendation, the other option, or leave it undecided. A value shared by two features is stored once on the module overview. A value only one feature uses is stored in that feature. Drafts cite the ID and do not copy the value. If nothing is open, this step is skipped.
+4. Agent A writes the overview draft and a draft for each selected feature.
+5. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
+6. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
+7. You read a short summary (scores, findings, decisions already stored), then approve, send design feedback, or ask for a source change.
+8. Design feedback sends A back to revise the row that owns the decision, then V scores again. It does not copy that value into a second file.
+9. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first. A different runtime, database, API style, or auth mechanism is `Adjust platform`, which asks the platform again and clears the parameter choices that hung off it.
+10. When you approve, Writer writes the finals.
 
 ## Roles
 
 | Role | Output |
 |------|--------|
-| A | `platform_proposal.md` or the drafts |
+| A | `platform_proposal.md`, `choice_proposal.md`, or the drafts |
 | V | `review_report.md` |
 | S | `security_report.md` when a feature touches identity or access |
 | W | `module_overview.md`, `features/<id>/feature.md` |

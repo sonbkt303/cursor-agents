@@ -13,16 +13,17 @@ preconditions + hashes
   → [user: scope]
   → ModuleDesignJob
   → [platform proposal → user accept]   # only when platform.ready is false
+  → [choice proposal → user answers]    # only when choices.resolved is false
   → A (drafts) → Checkpoint
   → V (review_report + per-file scores + module gate) → Checkpoint
   → [S when security.required and the gate would pass] → Checkpoint
-  → [user: approve / feedback] → Checkpoint
+  → [summary + user: approve / feedback] → Checkpoint
   → W (finals) → Checkpoint [done]
 ```
 
 This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, stop. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
 
-Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0.
+Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0. It edits the row that owns the decision. It does not open the choices form again and does not copy the value into a second file.
 
 Source feedback writes `upstream_change_request.md` and stops. It does not call A.
 
@@ -36,6 +37,8 @@ Emit **at most one** primary deliverable per turn:
 | Scope | Feature breakdown in the same message, then AskQuestion, then `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
 | Platform proposal | `platform_proposal.md` only |
 | Platform accept | `platform_decisions.md` + `## Checkpoint` |
+| Choice proposal | `choice_proposal.md` only |
+| Choices answered | `job.yaml` `choices.*` + `## Checkpoint` |
 | A | drafts + sync `job.yaml` + `## Checkpoint` |
 | V | `review_report.md` + sync `job.yaml` (`review.*`) + `## Checkpoint` |
 | S | `security_report.md` + `## Checkpoint` |
@@ -50,7 +53,8 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 
 - Before the job file: project conflict if needed, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When platform is open: accept or adjust the proposal
-- After V (and after S when S ran): approve / feedback class / override / abort
+- When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
+- After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -63,9 +67,10 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Job**: `<job_id>`
 **Module**: `<Mxx> <slug>`
 **Completed**: scope | platform | A | V | S | ...
-**Next**: user_scope | platform | A | V | S | user_review | W | done | blocked_on_source
+**Next**: user_scope | platform | user_choices | A | V | S | user_review | W | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids>
 **Platform**: ready | open
+**Choices**: resolved | open
 **Source hashes**: business `<sha256>` · technical `<sha256>`
 **Stale**: yes `<feature ids>` | no
 **Review**: module `<n>` / 100 — gate `<PASS|FAIL|N/A>`
@@ -99,10 +104,11 @@ Resume from job.yaml.
 |------|----------------|
 | `user_scope` | Chọn module hoặc feature trên form. Feature không chọn là deferred. |
 | `platform` | Đọc proposal, rồi chọn Chấp nhận, Chỉnh, hoặc Dừng trên form. |
+| `user_choices` | Đọc từng dòng còn mở. Chọn đề xuất, phương án kia, hoặc Để chưa chốt. Không hỏi lại runtime, database, API, hoặc cơ chế auth. |
 | `A` | Architecture viết `module_overview_draft.md` và `feature_draft.md` cho từng feature in_scope. Gửi khối Resume ở trên. |
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
-| `user_review` | Chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
+| `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
 | `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. |
 | `done` | Job này xong. Module khác là job mới: `@module-design-orchestrator` và mã module, ví dụ M02. |
 | `blocked_on_source` | Sửa file nguồn nêu trong `upstream_change_request.md`, rồi gửi khối Resume ở trên. |
@@ -113,12 +119,24 @@ Only if `AskQuestion` cannot run:
 
 - `Scope: M01 features: auth, permission` — resolve scope. Ids are the English file names
 - `Accept platform` — copy the current proposal into accepted rows
+- `Accept recommended choices` — copy every choice-proposal row as recommended
+- `Adjust platform` — set `platform.ready` false, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change runtime, database, API style, or the auth mechanism
 - `Approve writer` — gate OK and proceed to W
 - `Revise design: <feedback>` — retry A (does not increment `retry.architecture`)
 - `Revise technical overview: <feedback>` — write the upstream request and stop
 - `Revise business overview: <feedback>` — write the upstream request and stop
 - `Proceed anyway` — set `override_threshold: true` and go to W
 - `Abort` — stop; preserve the job
+
+## Choices
+
+When `platform.ready` is true and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
+
+`Open: none` sets `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. No form. Next is the design turn.
+
+Adding an `in_scope` feature that is missing from `choices.for_features` sets `choices.resolved` false. The next proposal lists only the new rows. Rows already in `choices.accepted` stay and are not asked again.
+
+`Adjust platform` clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal.
 
 ## Retry
 
@@ -145,4 +163,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for unresolved scope, an open platform decision, required security, or `require_user_approve` before W.
+Same order. Still **pause** for unresolved scope, an open platform decision, unresolved choices, required security, or `require_user_approve` before W.
