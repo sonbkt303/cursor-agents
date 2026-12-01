@@ -1,27 +1,27 @@
-# M01 — Phân quyền (draft)
+# M01 — Authorization (draft)
 
-File tạm. Review chấm file này. Writer xóa sau khi ghi `features/permission/feature.md`.
+Temporary file. Review scores this file. Writer deletes it after writing `features/permission/feature.md`.
 
-## Thông tin bản nháp
+## Draft info
 
-Lần viết: 1. Feature `permission`, nhóm 4.1 «Phân quyền».
+Write pass: 1. Feature `permission`, section 4.1 group “Authorization”.
 
-## Mâu thuẫn nguồn
+## Source conflict
 
 None
 
-## Giả định
+## Assumptions
 
-| ID | Nội dung | Nguồn | Trạng thái |
-|----|----------|-------|------------|
-| — | Không còn giả định mở | — | — |
+| ID | Statement | Source | Status |
+|----|-----------|--------|--------|
+| — | No open assumptions | — | — |
 
-## Thân
+## Body
 
-Cùng Mục 1–6 của [`feature.md`](feature.md), chưa gắn CSS.
+Same sections 1–6 as [`feature.md`](feature.md), without CSS.
 
-## Xử lý feedback
+## Feedback disposition
 
-| Finding | Cách xử lý | Sửa ở đâu | Trích nguồn |
-|---------|------------|-----------|-------------|
-| — | — | — | Lần đầu |
+| Finding | Disposition | Where changed | Source citation |
+|---------|-------------|---------------|-----------------|
+| — | — | — | First pass |

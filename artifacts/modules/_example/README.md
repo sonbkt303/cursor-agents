@@ -1,40 +1,40 @@
-# Ví dụ output — thiết kế phân hệ
+# Sample output — module design
 
-Bản minh họa để nhìn cây thư mục. Không phải job đang chạy. Không chạy pipeline trên `_example`.
+Illustration of the folder tree. Not a running job. Do not run the pipeline against `_example`.
 
-Bản giao thật nằm ở `artifacts/modules/`, không nằm trong thư mục này. `coding_conventions.md` ở đây là bản điền mẫu. File trống để người implement điền là `artifacts/modules/coding_conventions.md`.
+Real deliverables live in `artifacts/modules/`, not in this folder. `coding_conventions.md` here is a filled sample. The blank file for implementers is `artifacts/modules/coding_conventions.md`.
 
-## Cây
+## Tree
 
 ```text
 artifacts/modules/_example/
   index.yaml
-  platform_decisions.md          # giữ — hợp đồng cả dự án
-  coding_conventions.md          # giữ — pipeline không đọc
-  platform_proposal.md           # tạm — xóa sau khi user chấp nhận bốn dòng
+  platform_decisions.md          # keep — project-wide contract
+  coding_conventions.md          # keep — the pipeline does not read it
+  platform_proposal.md           # temporary — delete after the user accepts the four rows
   M01-auth-rbac/
     job.yaml
-    module_overview.md           # giữ — công nghệ của phân hệ
-    module_overview_draft.md     # tạm — xóa sau Writer
-    review_report.md             # giữ — lần chấm cuối
-    security_report.md           # giữ — vì feature đụng danh tính hoặc quyền
-    upstream_change_request.md   # chỉ khi feedback đòi sửa nguồn
+    module_overview.md           # keep — module technology
+    module_overview_draft.md     # temporary — delete after Writer
+    review_report.md             # keep — latest score
+    security_report.md           # keep — a feature touches identity or access
+    upstream_change_request.md   # only when feedback asks to change a source
     features/
       auth/
-        feature.md               # giữ
-        feature_draft.md         # tạm — xóa sau Writer
+        feature.md               # keep
+        feature_draft.md         # temporary — delete after Writer
       permission/
-        feature.md               # giữ
-        feature_draft.md         # tạm — xóa sau Writer
+        feature.md               # keep
+        feature_draft.md         # temporary — delete after Writer
 ```
 
-`audit` (Giám sát) là feature hoãn trên job. Không có thư mục `features/audit/`.
+`audit` (Monitoring) is deferred on this job. There is no `features/audit/` folder.
 
-## Đọc theo tầng quyết định
+## Where a decision lives
 
-| Câu hỏi | File |
-|---------|------|
-| Runtime, database, kiểu API, cơ chế xác thực, id, giờ, lỗi, phân trang | `platform_decisions.md` |
-| Tham số JWT và claim dùng chung cho Xác thực lẫn Phân quyền | `M01-auth-rbac/module_overview.md` mục 3 |
-| Khóa mật khẩu, khóa phiên, thời hạn cache quyền | `features/auth/feature.md` hoặc `features/permission/feature.md` mục 5 |
-| Cách đặt tên file mã nguồn, lint, log | `coding_conventions.md` |
+| Question | File |
+|----------|------|
+| Runtime, database, API style, auth mechanism, id, time, errors, pagination | `platform_decisions.md` |
+| JWT parameters and claims shared by Authentication and Authorization | `M01-auth-rbac/module_overview.md` section 3 |
+| Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
+| Source file names, lint, logging | `coding_conventions.md` |

@@ -1,11 +1,11 @@
 # artifacts/technical-overview
 
-Một job = **file cố định** trực tiếp trong thư mục này (không có subfolder theo `job_id` hay tên dự án).
+One job = **fixed files** directly in this folder (no subfolder per `job_id` or project name).
 
-Schema và vòng đời file: [`skills/technical-overview-orchestrator/references/pipeline/artifact-layout.md`](../../skills/technical-overview-orchestrator/references/pipeline/artifact-layout.md).
+Schema and file lifecycle: [`skills/technical-overview-orchestrator/references/pipeline/artifact-layout.md`](../../skills/technical-overview-orchestrator/references/pipeline/artifact-layout.md).
 
-Manifest: **`job.yaml`** — đồng bộ sau mỗi checkpoint (xem [`job-schema.md`](../../skills/technical-overview-orchestrator/references/pipeline/job-schema.md)).
+Manifest: **`job.yaml`**, synced after every checkpoint (see [`job-schema.md`](../../skills/technical-overview-orchestrator/references/pipeline/job-schema.md)).
 
-Ví dụ schema: [`_example/job.yaml`](./_example/job.yaml) (không chạy pipeline trên thư mục `_example`).
+Schema sample: [`_example/job.yaml`](./_example/job.yaml). Do not run the pipeline against `_example`.
 
-Nguồn nghiệp vụ: `artifacts/business-discovery/business_overview.md` (job discovery đã `completed`).
+Business source: `artifacts/business-discovery/business_overview.md` (discovery job `completed`).

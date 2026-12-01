@@ -5,7 +5,7 @@ trigger: chat
 execution_mode: interactive
 customer_name: "Balitex"
 project_name: "Balitex Garment ERP"
-locale: vi
+locale: en
 status: draft
 output_dir: "artifacts/technical-overview"
 template_path: "templates/technical-overview-template.md"

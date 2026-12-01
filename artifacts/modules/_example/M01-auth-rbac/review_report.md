@@ -1,6 +1,6 @@
-# Review — M01 Người dùng và Phân quyền
+# Review — M01 Users and access control
 
-Lần chấm gần nhất. Chấm draft, không chấm bản đã gắn CSS.
+Latest score. The score is against the draft, not the CSS-styled final.
 
 **Artifact type:** Module Design
 **Verdict:** PASS_WITH_NOTES
@@ -10,37 +10,37 @@ Lần chấm gần nhất. Chấm draft, không chấm bản đã gắn CSS.
 
 | Dimension | Score (0–max) | Max | Notes |
 |-----------|---------------|-----|-------|
-| D1 Traceability | 23 | 25 | Đủ ba nhóm 4.1. `audit` hoãn, không có thư mục |
-| D2 Platform fit | 18 | 20 | JWT lấy từ P-auth. Tham số ký nằm ở mục 3 |
-| D3 Data ownership | 23 | 25 | `AUDIT_EVENT` không có cột. Mỗi bảng một chủ |
-| D4 Scope | 14 | 15 | Láng giềng đúng mục 4 |
-| D5 Template readiness | 14 | 15 | Đủ mục 1–5 |
+| D1 Traceability | 23 | 25 | All three section 4.1 groups are present. `audit` is deferred and has no folder |
+| D2 Platform fit | 18 | 20 | JWT comes from P-auth. Signing parameters are in section 3 |
+| D3 Data ownership | 23 | 25 | `AUDIT_EVENT` has no columns. Each table has one owner |
+| D4 Scope | 14 | 15 | Neighbors match section 4 |
+| D5 Template readiness | 14 | 15 | Sections 1–5 are present |
 | **Overall** | **92** | **100** | |
 
 ### Rubric scores — auth
 
 | Dimension | Score (0–max) | Max | Notes |
 |-----------|---------------|-----|-------|
-| D1 Traceability | 18 | 20 | Đúng `features/auth/feature_draft.md` |
-| D2 Stack | 18 | 20 | Argon2id chỉ ở feature này |
-| D3 Physical data | 23 | 25 | Khóa ngoại ngược được khai bên permission |
-| D4 Behavior | 18 | 20 | Có ranh giới tin cậy |
-| D5 Template readiness | 14 | 15 | Đủ mục 1–6 |
+| D1 Traceability | 18 | 20 | Matches `features/auth/feature_draft.md` |
+| D2 Stack | 18 | 20 | Argon2id appears only in this feature |
+| D3 Physical data | 23 | 25 | The reverse foreign key is declared on the permission side |
+| D4 Behavior | 18 | 20 | A trust boundary is present |
+| D5 Template readiness | 14 | 15 | Sections 1–6 are present |
 | **Overall** | **91** | **100** | |
 
 ### Rubric scores — permission
 
 | Dimension | Score (0–max) | Max | Notes |
 |-----------|---------------|-----|-------|
-| D1 Traceability | 18 | 20 | Đúng `features/permission/feature_draft.md` |
-| D2 Stack | 17 | 20 | Không chọn lại claim |
-| D3 Physical data | 22 | 25 | `user_roles.user_id` trỏ `users` |
-| D4 Behavior | 17 | 20 | Từ chối khi hết hạn, không cấp token |
-| D5 Template readiness | 14 | 15 | Đủ mục 1–6 |
+| D1 Traceability | 18 | 20 | Matches `features/permission/feature_draft.md` |
+| D2 Stack | 17 | 20 | Claims are not chosen again |
+| D3 Physical data | 22 | 25 | `user_roles.user_id` points at `users` |
+| D4 Behavior | 17 | 20 | Expiry is a denial, not a new token |
+| D5 Template readiness | 14 | 15 | Sections 1–6 are present |
 | **Overall** | **88** | **100** | |
 
 ## Module gate
 
-PASS_WITH_NOTES. Không có Critical. Một gợi ý: khi mở lại Giám sát, thêm bảng vào mục lục overview trước khi tạo `features/audit/feature.md`.
+PASS_WITH_NOTES. No Critical findings. One suggestion: when Monitoring is reopened, add its table to the overview index before creating `features/audit/feature.md`.
 
-Writer được phép sau khi user chốt và security không FAIL.
+Writer may run after the user accepts and security is not FAIL.

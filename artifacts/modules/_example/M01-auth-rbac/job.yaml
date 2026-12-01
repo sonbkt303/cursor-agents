@@ -1,11 +1,11 @@
-# Example only — hình cây output. Không phải job đang chạy.
+# Example only — sample output tree. Not a running job.
 job_type: module_design
 job_id: "m01-auth-rbac"
 trigger: chat
 execution_mode: interactive
 customer_name: "Balitex"
 project_name: "Balitex Garment ERP"
-locale: vi
+locale: en
 status: completed
 output_dir: "artifacts/modules/_example/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -20,7 +20,7 @@ source:
   technical_hash: "example"
   module:
     id: M01
-    name: "Người dùng và Phân quyền"
+    name: "Users and access control"
     slug: auth-rbac
     section: "4.1.1"
 platform:
@@ -30,15 +30,15 @@ scope:
   resolved: true
   features:
     - id: auth
-      name: "Xác thực"
+      name: "Authentication"
       status: in_scope
       security_sensitive: true
     - id: permission
-      name: "Phân quyền"
+      name: "Authorization"
       status: in_scope
       security_sensitive: true
     - id: audit
-      name: "Giám sát"
+      name: "Monitoring"
       status: deferred
       security_sensitive: true
 quality_gate:

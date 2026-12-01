@@ -1,11 +1,11 @@
-# Quy ước code
+# Coding conventions
 
-Cẩm nang cho người implement. Pipeline thiết kế phân hệ không đọc, không viết, và không chấm file này.
+Guide for implementers. The module-design pipeline does not read, write, or score this file.
 
-Hợp đồng ghép nối nằm ở [`platform_decisions.md`](platform_decisions.md): runtime, database, kiểu API, cơ chế xác thực, và dòng đã chốt thêm (kiểu id, giờ, envelope lỗi, phân trang). File này chỉ mô tả cách viết code.
+The integration contract is [`platform_decisions.md`](platform_decisions.md): runtime, database, API style, auth mechanism, and any extra accepted rows (id type, time, error envelope, pagination). This file only describes how to write code.
 
-## Đặt tên
+## Naming
 
-## Cây thư mục mã nguồn
+## Source tree
 
-## Lỗi, log, test
+## Errors, logs, tests

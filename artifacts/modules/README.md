@@ -1,13 +1,13 @@
 # artifacts/modules
 
-Một job = **một phân hệ** trong thư mục `Mxx-slug`. Index và quyết định nền tảng dùng chung.
+One job = **one module** in an `Mxx-slug` folder. The index and platform decisions are shared.
 
-Mỗi feature đang làm là một thư mục tiếng Anh: `features/auth/feature.md`, bản nháp `features/auth/feature_draft.md`. Feature hoãn không có thư mục. `coding_conventions.md` là quy ước code của cả dự án. Pipeline thiết kế phân hệ không đọc và không chấm file đó.
+Each feature in progress is an English folder: `features/auth/feature.md`, with a draft at `features/auth/feature_draft.md`. A deferred feature has no folder. `coding_conventions.md` is the project-wide code guide. The module-design pipeline does not read or score that file.
 
-Schema và vòng đời file: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
+Schema and file lifecycle: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
 
-Manifest của phân hệ: **`job.yaml`** — đồng bộ sau mỗi checkpoint (xem [`job-schema.md`](../../skills/module-design-orchestrator/references/pipeline/job-schema.md)).
+Module manifest: **`job.yaml`**, synced after every checkpoint (see [`job-schema.md`](../../skills/module-design-orchestrator/references/pipeline/job-schema.md)).
 
-Cây đã điền mẫu: [`_example/README.md`](./_example/README.md). Schema job nằm ở [`_example/M01-auth-rbac/job.yaml`](./_example/M01-auth-rbac/job.yaml), index ở [`_example/index.yaml`](./_example/index.yaml). Không chạy pipeline trên thư mục `_example`.
+Filled sample tree: [`_example/README.md`](./_example/README.md). The job schema sample is [`_example/M01-auth-rbac/job.yaml`](./_example/M01-auth-rbac/job.yaml). The index sample is [`_example/index.yaml`](./_example/index.yaml). Do not run the pipeline against `_example`.
 
-Nguồn: `artifacts/technical-overview/technical_overview.md` khi job technical overview đã `completed`.
+Source: `artifacts/technical-overview/technical_overview.md` when the technical overview job is `completed`.

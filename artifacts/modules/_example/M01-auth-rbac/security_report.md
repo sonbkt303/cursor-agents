@@ -1,14 +1,14 @@
-# Security — M01 Người dùng và Phân quyền
+# Security — M01 Users and access control
 
 **Mode:** Advise
 **Domain:** App
 **Verdict:** PASS_WITH_NOTES
 
-Chỉ xét feature đang làm và đụng danh tính hoặc quyền: `auth`, `permission`.
+Only in-progress features that touch identity or access are in scope: `auth`, `permission`.
 
-| Mức | Finding | Kiểm soát trong thiết kế |
-|-----|---------|--------------------------|
-| Medium | Refresh token bị lấy cắp còn dùng được đến lần xoay | AUTH-rotate: dùng một lần, lần sau bị từ chối |
-| Low | Cache quyền 60 giây còn hiệu lực sau khi gỡ vai trò | PERM-cache ghi rõ cửa sổ. Thu hồi phiên xóa cache theo `sub` |
+| Level | Finding | Control in the design |
+|-------|---------|------------------------|
+| Medium | A stolen refresh token stays usable until the next rotation | AUTH-rotate: single use; the next use is rejected |
+| Low | A 60-second permission cache stays valid after a role is removed | PERM-cache states the window. Revoking a session clears the cache for that `sub` |
 
-Không có finding Critical hoặc High thiếu kiểm soát. Không sửa draft trong báo cáo này.
+No Critical or High finding lacks a control. This report does not edit the drafts.

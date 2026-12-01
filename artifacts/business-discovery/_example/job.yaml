@@ -7,7 +7,7 @@ customer_name: "Balitex"
 project_name: "Balitex Garment ERP"
 industry: "Garment / manufacturing"
 brief: "<user request summary>"
-locale: vi
+locale: en
 status: draft
 output_dir: "artifacts/business-discovery"
 template_path: "templates/brd-template.md"

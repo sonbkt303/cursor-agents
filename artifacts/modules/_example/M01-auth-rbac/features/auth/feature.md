@@ -1,76 +1,76 @@
-# M01 — Xác thực
+# M01 — Authentication
 
-Ví dụ bản giao một feature. Writer thật dán CSS từ `templates/document-style.md`. File này là `features/auth/feature.md`.
+Sample feature deliverable. A real Writer pastes CSS from `templates/document-style.md`. This file is `features/auth/feature.md`.
 
 <p class="report-meta">
   <strong>Version:</strong> 0.1 &nbsp;|&nbsp;
-  <strong>Status:</strong> Draft — thiết kế feature &nbsp;|&nbsp;
-  <strong>Audience:</strong> Tech lead, người implement &nbsp;|&nbsp;
+  <strong>Status:</strong> Draft — feature design &nbsp;|&nbsp;
+  <strong>Audience:</strong> Tech leads, implementers &nbsp;|&nbsp;
   <strong>Last updated:</strong> 2026-12-01 &nbsp;|&nbsp;
-  <strong>Phân hệ:</strong> M01 <code>auth-rbac</code> &nbsp;|&nbsp;
+  <strong>Module:</strong> M01 <code>auth-rbac</code> &nbsp;|&nbsp;
   <strong>Feature:</strong> <code>auth</code>
 </p>
 
-## Mục lục
+## Contents
 
-- [Tóm tắt](#tóm-tắt)
-- [1. Nguồn](#1--nguồn)
-- [2. Luồng](#2--luồng)
-- [3. Hợp đồng](#3--hợp-đồng)
-- [4. Dữ liệu vật lý](#4--dữ-liệu-vật-lý)
-- [5. Quyết định riêng](#5--quyết-định-riêng)
-- [6. Vận hành](#6--vận-hành)
+- [Summary](#summary)
+- [1. Source](#1-source)
+- [2. Flow](#2-flow)
+- [3. Contract](#3-contract)
+- [4. Physical data](#4-physical-data)
+- [5. Feature decisions](#5-feature-decisions)
+- [6. Operations](#6-operations)
 
-## Tóm tắt
+## Summary
 
 <div class="conclusion-panel">
 
-Feature này chứng thực một người và cấp cặp token. Không gán vai trò và không trả lời «có quyền không» — việc đó thuộc [`../permission/feature.md`](../permission/feature.md). Không ghi nhật ký giám sát — nhóm đó đang hoãn.
+This feature authenticates a person and issues a token pair. It does not assign roles and does not answer “is this allowed?” — that belongs to [`../permission/feature.md`](../permission/feature.md). It does not write a monitoring log — that group is deferred.
 
 </div>
 
-## 1. Nguồn
+## 1. Source
 
-Một nhóm 4.1: Xác thực. Tổng quan phân hệ: [`../module_overview.md`](../module_overview.md). Nguồn kỹ thuật: mục 4.1 của M01.
+One section 4.1 group: Authentication. Module overview: [`../module_overview.md`](../module_overview.md). Technical source: section 4.1 of M01.
 
-| Node trong nhóm | Việc |
-|-----------------|------|
-| Đăng nhập | Nhận định danh và mật khẩu, cấp access và refresh |
-| Mật khẩu | Đổi mật khẩu khi biết mật khẩu hiện tại |
-| Phiên | Thu hồi refresh token |
+| Node in the group | Work |
+|-------------------|------|
+| Sign-in | Accept an identifier and a password, then issue access and refresh tokens |
+| Password | Change the password when the current password is known |
+| Session | Revoke a refresh token |
 
-## 2. Luồng
+## 2. Flow
 
-<p class="diagram-caption">Hình 2.1 — Đăng nhập</p>
+<p class="diagram-caption">Figure 2.1 — Sign-in</p>
 
 ```mermaid
 sequenceDiagram
   participant Client
   participant Auth
   participant Db
-  Client->>Auth: định danh + mật khẩu
-  Auth->>Db: đọc users và credentials
-  Auth-->>Client: access token và refresh token
+  Client->>Auth: identifier + password
+  Auth->>Db: read users and credentials
+  Auth-->>Client: access token and refresh token
 ```
 
-Sai mật khẩu: trả `auth.invalid_credentials`, không nói định danh có tồn tại hay không. Sai năm lần trong mười lăm phút thì khóa đăng nhập của định danh đó.
+Wrong password: return `auth.invalid_credentials`, and do not say whether the identifier exists. Five failures in fifteen minutes lock sign-in for that identifier.
 
-## 3. Hợp đồng
+## 3. Contract
 
-| Thao tác | Ai gọi | Đầu vào | Đầu ra |
-|----------|--------|---------|--------|
-| `POST /sessions` | Ứng dụng người dùng | định danh, mật khẩu | access token, refresh token |
-| `POST /sessions/refresh` | Ứng dụng người dùng | refresh token | access token, refresh token mới |
-| `DELETE /sessions/{id}` | Chủ phiên | id phiên | không thân |
-| `POST /password` | Chủ tài khoản | mật khẩu hiện tại, mật khẩu mới | không thân |
+| Operation | Caller | Input | Output |
+|-----------|--------|-------|--------|
+| `POST /sessions` | User application | identifier, password | access token, refresh token |
+| `POST /sessions/refresh` | User application | refresh token | access token, new refresh token |
+| `DELETE /sessions/{id}` | Session owner | session id | no body |
+| `POST /password` | Account owner | current password, new password | no body |
 
-| Sự kiện | Khi nào phát | Ai nhận |
-|---------|--------------|---------|
-| `auth.session.revoked` | Thu hồi refresh token | Phân quyền, để bỏ cache quyết định của `sub` đó |
+| Event | When emitted | Receiver |
+|-------|--------------|----------|
+| `auth.session.revoked` | A refresh token is revoked | Authorization, so it drops the decision cache for that `sub` |
 
-## 4. Dữ liệu vật lý
+## 4. Physical data
 
-<p class="diagram-caption">Hình 4.1 — Bảng của Xác thực</p>
+<p class="diagram-caption">Figure 4.1 — Authentication tables</p>
 
 ```mermaid
 erDiagram
@@ -93,39 +93,39 @@ erDiagram
   users ||--o{ refresh_tokens : has
 ```
 
-| Bảng | Cột | Kiểu | Khóa | Rỗng | Ghi chú |
-|------|-----|------|------|------|---------|
-| users | id | uuid | PK | không | P-id, UUID v7 |
-| users | login | text | UK | không | Định danh đăng nhập |
-| users | disabled_at | timestamptz | | có | Có giá trị thì không cấp token |
-| credentials | user_id | uuid | PK, FK → users.id | không | Một mật khẩu hiện hành |
-| credentials | password_hash | text | | không | Chỉ chuỗi băm |
-| refresh_tokens | id | uuid | PK | không | |
-| refresh_tokens | user_id | uuid | FK → users.id | không | |
-| refresh_tokens | expires_at | timestamptz | | không | Theo M01-refresh-ttl |
-| refresh_tokens | revoked_at | timestamptz | | có | |
+| Table | Column | Type | Key | Nullable | Notes |
+|-------|--------|------|-----|----------|-------|
+| users | id | uuid | PK | no | P-id, UUID v7 |
+| users | login | text | UK | no | Sign-in identifier |
+| users | disabled_at | timestamptz | | yes | When set, no token is issued |
+| credentials | user_id | uuid | PK, FK → users.id | no | One current password |
+| credentials | password_hash | text | | no | Hash string only |
+| refresh_tokens | id | uuid | PK | no | |
+| refresh_tokens | user_id | uuid | FK → users.id | no | |
+| refresh_tokens | expires_at | timestamptz | | no | Follows M01-refresh-ttl |
+| refresh_tokens | revoked_at | timestamptz | | yes | |
 
-| Bảng | Chỉ mục | Cột |
-|------|---------|-----|
+| Table | Index | Columns |
+|-------|-------|---------|
 | users | uq_users_login | login |
 | refresh_tokens | ix_refresh_tokens_user | user_id |
 
-| Khóa ngoại sang feature khác | Cột | Bảng đích | Feature đích |
-|------------------------------|-----|-----------|--------------|
-| không có | — | — | — |
+| Foreign key to another feature | Column | Target table | Target feature |
+|-------------------------------|--------|--------------|----------------|
+| none | — | — | — |
 
-`user_roles.user_id` trỏ về `users.id` và được khai ở [`../permission/feature.md`](../permission/feature.md), vì Phân quyền sở hữu bảng đó.
+`user_roles.user_id` points at `users.id` and is declared in [`../permission/feature.md`](../permission/feature.md), because Authorization owns that table.
 
-## 5. Quyết định riêng
+## 5. Feature decisions
 
-Chỉ việc riêng feature này. Không lặp thuật toán ký, thời hạn token, hay bộ claim đã chốt ở mục 3 của overview.
+Only choices that belong to this feature. Do not repeat the signing algorithm, token lifetimes, or claim set already accepted in section 3 of the overview.
 
-| ID | Quyết định | Đã chọn | Phương án loại | Vì sao |
-|----|------------|---------|----------------|--------|
-| AUTH-hash | Băm mật khẩu | Argon2id | bcrypt | Chỉ feature này lưu mật khẩu |
-| AUTH-lockout | Khóa sau sai mật khẩu | 5 lần / 15 phút | Khóa vĩnh viễn đến khi admin mở | Cửa sổ ngắn, tự hết hạn |
-| AUTH-rotate | Refresh token dùng một lần | Có, cấp token mới và thu hồi token cũ | Giữ một refresh đến hết hạn | Token bị lấy cắp thì lần dùng sau bị từ chối |
+| ID | Decision | Chosen | Rejected | Why |
+|----|----------|--------|----------|-----|
+| AUTH-hash | Password hash | Argon2id | bcrypt | Only this feature stores passwords |
+| AUTH-lockout | Lock after a wrong password | 5 failures / 15 minutes | Locked until an admin unlocks | Short window, expires on its own |
+| AUTH-rotate | Refresh token is single-use | Yes: issue a new token and revoke the old one | Keep one refresh token until expiry | A stolen token is rejected on the next use |
 
-## 6. Vận hành
+## 6. Operations
 
-Ranh giới tin cậy là tiến trình xác thực. Mật khẩu thô và khóa riêng RS256 không ra khỏi tiến trình đó. Khóa riêng nằm ở bộ quản lý bí mật (M01-key). Từ chối đăng nhập khi `disabled_at` có giá trị, khi mật khẩu sai, hoặc khi refresh token đã thu hồi hay hết hạn.
+The trust boundary is the authentication process. Raw passwords and the RS256 private key do not leave that process. The private key lives in the secret manager (M01-key). Sign-in is rejected when `disabled_at` is set, when the password is wrong, or when the refresh token is revoked or expired.

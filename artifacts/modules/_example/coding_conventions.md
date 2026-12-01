@@ -1,17 +1,17 @@
-# Quy ước code
+# Coding conventions
 
-Cẩm nang cho người implement. Pipeline thiết kế phân hệ không đọc, không viết, và không chấm file này.
+Guide for implementers. The module-design pipeline does not read, write, or score this file.
 
-Hợp đồng ghép nối nằm ở [`platform_decisions.md`](platform_decisions.md). File này chỉ mô tả cách viết code.
+The integration contract is [`platform_decisions.md`](platform_decisions.md). This file only describes how to write code.
 
-## Đặt tên
+## Naming
 
-- Bảng PostgreSQL: `snake_case`, số nhiều (`users`, `role_permissions`).
-- Cột: `snake_case`. Khóa chính tên `id`. Khóa ngoại tên `<bảng_số_ít>_id`.
-- Route REST: danh từ số nhiều, chữ thường (`/users`, `/roles`).
-- Mã lỗi: `snake_case` có tiền tố phân hệ (`auth.invalid_credentials`).
+- PostgreSQL tables: `snake_case`, plural (`users`, `role_permissions`).
+- Columns: `snake_case`. Primary key named `id`. Foreign key named `<singular_table>_id`.
+- REST routes: plural nouns, lowercase (`/users`, `/roles`).
+- Error codes: `snake_case` with a module prefix (`auth.invalid_credentials`).
 
-## Cây thư mục mã nguồn
+## Source tree
 
 ```text
 src/
@@ -22,10 +22,10 @@ src/
   shared/
 ```
 
-Một feature thiết kế (`features/auth/feature.md`) tương ứng một thư mục mã `auth/`. Không tạo thư mục mã cho feature hoãn.
+One designed feature (`features/auth/feature.md`) maps to one code folder `auth/`. Do not create a code folder for a deferred feature.
 
-## Lỗi, log, test
+## Errors, logs, tests
 
-- Trả lỗi theo envelope P-error. Không trả stack ra client.
-- Log có `request_id`. Không log mật khẩu, refresh token, hoặc khóa ký.
-- Test một feature nằm cạnh thư mục feature đó. Test hợp đồng API là test tích hợp, không mock database khi kiểm tra ràng buộc khóa.
+- Return errors with the P-error envelope. Do not return a stack trace to the client.
+- Logs include `request_id`. Do not log passwords, refresh tokens, or signing keys.
+- A feature's tests sit next to that feature's folder. API contract tests are integration tests. Do not mock the database when checking key constraints.

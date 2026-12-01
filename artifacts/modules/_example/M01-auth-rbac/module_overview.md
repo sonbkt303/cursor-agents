@@ -1,82 +1,82 @@
-# M01 — Người dùng và Phân quyền
+# M01 — Users and access control
 
-Ví dụ bản giao. Writer thật dán CSS từ `templates/document-style.md` rồi CSS mục C của `templates/module-overview-template.md`.
+Sample deliverable. A real Writer pastes CSS from `templates/document-style.md`, then section C CSS from `templates/module-overview-template.md`.
 
 <p class="report-meta">
   <strong>Version:</strong> 0.1 &nbsp;|&nbsp;
-  <strong>Status:</strong> Draft — thiết kế phân hệ &nbsp;|&nbsp;
-  <strong>Audience:</strong> Kiến trúc sư, tech lead &nbsp;|&nbsp;
+  <strong>Status:</strong> Draft — module design &nbsp;|&nbsp;
+  <strong>Audience:</strong> Architects, tech leads &nbsp;|&nbsp;
   <strong>Last updated:</strong> 2026-12-01 &nbsp;|&nbsp;
-  <strong>Phân hệ:</strong> M01 <code>auth-rbac</code>
+  <strong>Module:</strong> M01 <code>auth-rbac</code>
 </p>
 
-## Mục lục
+## Contents
 
-- [Tóm tắt](#tóm-tắt)
-- [1. Phạm vi](#1--phạm-vi)
-- [2. Ranh giới](#2--ranh-giới)
-- [3. Quyết định của phân hệ](#3--quyết-định-của-phân-hệ)
-- [4. Dữ liệu logic](#4--dữ-liệu-logic)
-- [5. Feature](#5--feature)
+- [Summary](#summary)
+- [1. Scope](#1-scope)
+- [2. Boundary](#2-boundary)
+- [3. Module decisions](#3-module-decisions)
+- [4. Logical data](#4-logical-data)
+- [5. Features](#5-features)
 
-## Tóm tắt
+## Summary
 
-| Nhóm 4.1 | Đang làm | Hoãn | Thực thể |
-|----------|----------|------|----------|
+| Section 4.1 groups | In progress | Deferred | Entities |
+|--------------------|-------------|----------|----------|
 | 3 | 2 | 1 | 7 |
 
 <div class="conclusion-panel">
 
-Phân hệ này sở hữu danh tính, mật khẩu, phiên, vai trò và quyền. Phân hệ khác hỏi «người này có quyền này không» và không tự lưu mật khẩu. Giám sát để hoãn: mới có tên thực thể, chưa có bảng.
+This module owns identity, passwords, sessions, roles, and permissions. Other modules ask “does this person have this permission?” and do not store passwords themselves. Monitoring stays deferred: the entity name exists, and there is no table yet.
 
-Nền tảng, trích từ [`platform_decisions.md`](../platform_decisions.md): Node.js 22, PostgreSQL 16, REST JSON, JWT.
+Platform, quoted from [`platform_decisions.md`](../platform_decisions.md): Node.js 22, PostgreSQL 16, REST JSON, JWT.
 
 </div>
 
-## 1. Phạm vi
+## 1. Scope
 
-| Feature | id | Trạng thái | Đụng danh tính hoặc quyền | File |
-|---------|----|------------|---------------------------|------|
-| Xác thực | `auth` | đang làm | có | [`features/auth/feature.md`](features/auth/feature.md) |
-| Phân quyền | `permission` | đang làm | có | [`features/permission/feature.md`](features/permission/feature.md) |
-| Giám sát | `audit` | hoãn | có | — |
+| Feature | id | Status | Touches identity or access | File |
+|---------|----|--------|----------------------------|------|
+| Authentication | `auth` | in progress | yes | [`features/auth/feature.md`](features/auth/feature.md) |
+| Authorization | `permission` | in progress | yes | [`features/permission/feature.md`](features/permission/feature.md) |
+| Monitoring | `audit` | deferred | yes | — |
 
-- Nghiệp vụ: `artifacts/business-discovery/business_overview.md` mục 3.1
-- Kỹ thuật: `artifacts/technical-overview/technical_overview.md` mục 4.1 của M01
-- Nền tảng: [`platform_decisions.md`](../platform_decisions.md)
+- Business: `artifacts/business-discovery/business_overview.md` section 3.1
+- Technical: `artifacts/technical-overview/technical_overview.md` section 4.1 of M01
+- Platform: [`platform_decisions.md`](../platform_decisions.md)
 
-## 2. Ranh giới
+## 2. Boundary
 
-Phân hệ này sở hữu đăng nhập, cấp token, đổi mật khẩu, gán vai trò và kiểm tra quyền.
+This module owns sign-in, token issue, password change, role assignment, and permission checks.
 
-Phân hệ này gọi sang Nhân sự để biết nhân viên còn hiệu lực. Không gọi ngược: Nhân sự không đọc bảng mật khẩu.
+This module calls HR to learn whether an employee is still active. The call is not reversed: HR does not read the password tables.
 
-<p class="diagram-caption">Hình 2.1 — Ranh giới M01</p>
+<p class="diagram-caption">Figure 2.1 — M01 boundary</p>
 
 ```mermaid
 flowchart LR
-  hr[Nhân sự] --> auth[Người dùng và Phân quyền]
+  hr[HR] --> auth[Users and access control]
   auth -.-> hr
-  order[Đơn hàng] --> auth
+  order[Orders] --> auth
 ```
 
-## 3. Quyết định của phân hệ
+## 3. Module decisions
 
-Cách phân hệ này dùng JWT đã chốt ở nền tảng, và các lựa chọn mà cả Xác thực lẫn Phân quyền cùng dùng.
+How this module uses the JWT already accepted on the platform, and the choices shared by Authentication and Authorization.
 
-| ID | Quyết định | Đã chọn | Phương án loại | Vì sao |
-|----|------------|---------|----------------|--------|
-| M01-jwt-alg | Thuật toán ký | RS256 | HS256 | Khóa công khai cho phân hệ khác kiểm tra chữ ký mà không giữ bí mật ký |
-| M01-access-ttl | Thời hạn access token | 15 phút | 8 giờ | Token rò rỉ thì cửa sổ ngắn. Phân quyền đọc cùng thời hạn |
-| M01-refresh-ttl | Thời hạn refresh token | 7 ngày | 30 ngày | Đủ một tuần vận hành ca. Xác thực phát, Phân quyền không cấp lại |
-| M01-key | Nơi giữ khóa ký | Bộ quản lý bí mật | File trong repo | Cả hai feature đều phụ thuộc một cặp khóa |
-| M01-claims | Claim cả hai phía cùng hiểu | `sub`, `roles` | Nhét đủ mã quyền vào token | Phân quyền đối chiếu vai trò. Danh sách quyền chi tiết không phình token |
+| ID | Decision | Chosen | Rejected | Why |
+|----|----------|--------|----------|-----|
+| M01-jwt-alg | Signing algorithm | RS256 | HS256 | Other modules verify the signature with a public key and do not hold the signing secret |
+| M01-access-ttl | Access token lifetime | 15 minutes | 8 hours | A leaked token has a short window. Authorization reads the same lifetime |
+| M01-refresh-ttl | Refresh token lifetime | 7 days | 30 days | Long enough for a week of shift work. Authentication issues it; Authorization does not reissue it |
+| M01-key | Where the signing key lives | Secret manager | A file in the repo | Both features depend on one key pair |
+| M01-claims | Claims both sides share | `sub`, `roles` | Packing every permission code into the token | Authorization matches roles. The detailed permission list does not bloat the token |
 
-Băm mật khẩu chỉ Xác thực dùng, nên nằm ở [`features/auth/feature.md`](features/auth/feature.md) mục 5. Thời hạn cache quyết định quyền chỉ Phân quyền dùng, nên nằm ở [`features/permission/feature.md`](features/permission/feature.md) mục 5.
+Password hashing is used only by Authentication, so it lives in [`features/auth/feature.md`](features/auth/feature.md) section 5. The permission-decision cache lifetime is used only by Authorization, so it lives in [`features/permission/feature.md`](features/permission/feature.md) section 5.
 
-## 4. Dữ liệu logic
+## 4. Logical data
 
-<p class="diagram-caption">Hình 4.1 — Thực thể logic</p>
+<p class="diagram-caption">Figure 4.1 — Logical entities</p>
 
 ```mermaid
 erDiagram
@@ -89,36 +89,36 @@ erDiagram
   USER ||--o{ AUDIT_EVENT : emits
 ```
 
-`AUDIT_EVENT` trên hình là thực thể hoãn. Không kê khai thuộc tính.
+`AUDIT_EVENT` on the diagram is a deferred entity. Its attributes are not listed.
 
-| Thực thể | Feature sở hữu | Trạng thái | Ghi chú |
-|----------|----------------|------------|---------|
-| USER | auth | đang làm | Danh tính đăng nhập |
-| CREDENTIAL | auth | đang làm | Mật khẩu đã băm |
-| REFRESH_TOKEN | auth | đang làm | Phiên làm mới |
-| ROLE | permission | đang làm | Vai trò |
-| PERMISSION | permission | đang làm | Quyền |
-| USER_ROLE | permission | đang làm | Gán vai trò |
-| ROLE_PERMISSION | permission | đang làm | Gán quyền |
-| AUDIT_EVENT (hoãn) | audit | hoãn | Chưa có cột, chưa có bảng |
+| Entity | Owning feature | Status | Notes |
+|--------|----------------|--------|-------|
+| USER | auth | in progress | Sign-in identity |
+| CREDENTIAL | auth | in progress | Hashed password |
+| REFRESH_TOKEN | auth | in progress | Refresh session |
+| ROLE | permission | in progress | Role |
+| PERMISSION | permission | in progress | Permission |
+| USER_ROLE | permission | in progress | Role assignment |
+| ROLE_PERMISSION | permission | in progress | Permission assignment |
+| AUDIT_EVENT (deferred) | audit | deferred | No columns yet, no table yet |
 
-| Bảng | Feature sở hữu | Trạng thái |
-|------|----------------|------------|
-| users | auth | đang làm |
-| credentials | auth | đang làm |
-| refresh_tokens | auth | đang làm |
-| roles | permission | đang làm |
-| permissions | permission | đang làm |
-| user_roles | permission | đang làm |
-| role_permissions | permission | đang làm |
+| Table | Owning feature | Status |
+|-------|----------------|--------|
+| users | auth | in progress |
+| credentials | auth | in progress |
+| refresh_tokens | auth | in progress |
+| roles | permission | in progress |
+| permissions | permission | in progress |
+| user_roles | permission | in progress |
+| role_permissions | permission | in progress |
 
-Không có bảng cho Giám sát.
+There is no table for Monitoring.
 
-## 5. Feature
+## 5. Features
 
 <div class="report-item">
 
-**Xác thực** — cấp danh tính và phiên. Đăng nhập, mật khẩu và phiên nằm trong cùng một file.
+**Authentication** — issues identity and a session. Sign-in, password, and session live in one file.
 
 [`features/auth/feature.md`](features/auth/feature.md)
 
@@ -126,12 +126,12 @@ Không có bảng cho Giám sát.
 
 <div class="report-item">
 
-**Phân quyền** — gán vai trò và trả lời một người có được làm một việc hay không.
+**Authorization** — assigns roles and answers whether a person may do one thing.
 
 [`features/permission/feature.md`](features/permission/feature.md)
 
 </div>
 
-| Feature hoãn | id | File |
-|--------------|----|------|
-| Giám sát | `audit` | không tạo thư mục |
+| Deferred feature | id | File |
+|------------------|----|------|
+| Monitoring | `audit` | no folder |

@@ -1,29 +1,29 @@
-# M01 — Người dùng và Phân quyền (draft)
+# M01 — Users and access control (draft)
 
-File tạm của Architecture. Review chấm file này. Writer xóa sau khi ghi `module_overview.md`, trừ khi user nói `Keep draft after final`.
+Temporary Architecture file. Review scores this file. Writer deletes it after writing `module_overview.md`, unless the user says `Keep draft after final`.
 
-Giữ ở thư mục example để thấy vị trí. Nội dung các mục 1–5 trùng bản final. Draft không gắn CSS.
+Kept in the example folder so the path is visible. Sections 1–5 match the final. The draft has no CSS.
 
-## Thông tin bản nháp
+## Draft info
 
-Lần viết: 1. Không có finding từ lần chấm trước.
+Write pass: 1. No findings from a previous review.
 
-## Mâu thuẫn nguồn
+## Source conflict
 
 None
 
-## Giả định
+## Assumptions
 
-| ID | Nội dung | Nguồn | Trạng thái |
-|----|----------|-------|------------|
-| A1 | Giám sát hoãn nên chưa có bảng nhật ký | Job, feature `audit` = deferred | đã xác nhận |
+| ID | Statement | Source | Status |
+|----|-----------|--------|--------|
+| A1 | Monitoring is deferred, so there is no audit table yet | Job, feature `audit` = deferred | confirmed |
 
-## Thân
+## Body
 
-Cùng các mục Tóm tắt và Mục 1–5 của [`module_overview.md`](module_overview.md).
+Same Summary and sections 1–5 as [`module_overview.md`](module_overview.md).
 
-## Xử lý feedback
+## Feedback disposition
 
-| Finding | Cách xử lý | Sửa ở đâu | Trích nguồn |
-|---------|------------|-----------|-------------|
-| — | — | — | Lần đầu, chưa có finding |
+| Finding | Disposition | Where changed | Source citation |
+|---------|-------------|---------------|-----------------|
+| — | — | — | First pass, no findings |
