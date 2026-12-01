@@ -1,12 +1,12 @@
 # AppSec Research Pipeline (Mr P — Professional)
 
-**User guide (tiếng Việt)**: [`USER-GUIDE.md`](USER-GUIDE.md) — đội ngũ Mr, kịch bản sử dụng, cách invoke.
+**User guide**: [`USER-GUIDE.md`](USER-GUIDE.md) — the Mr team, usage scenarios, and how to invoke.
 
 ## Goal
 
-Khi bạn chat một AppSec topic (ví dụ: `HTTP caching`, `OAuth token validation`, `SSRF defense`), pipeline sẽ điều phối “team security” theo vai trò, và hệ thống hóa thành **Knowledge Base topic(s)** trong `knowledge/`.
+When you chat an AppSec topic (for example `HTTP caching`, `OAuth token validation`, `SSRF defense`), the pipeline runs a security team by role and turns the result into **Knowledge Base topic(s)** under `knowledge/`.
 
-**Runtime source of truth**: [`../../SKILL.md`](../../SKILL.md) (cursor-agents: `skills/appsec-research-orchestrator/SKILL.md`). Các file trong `references/pipeline/` là reference thiết kế.
+**Runtime source of truth**: [`../../SKILL.md`](../../SKILL.md) (cursor-agents: `skills/appsec-research-orchestrator/SKILL.md`). Files in `references/pipeline/` are the design reference.
 
 **Persona names**: [`role-glossary.md`](role-glossary.md)
 
@@ -14,41 +14,41 @@ Khi bạn chat một AppSec topic (ví dụ: `HTTP caching`, `OAuth token valida
 
 ## Execution modes
 
-| Mode | Mô tả |
-|------|--------|
-| `batch` (default) | Full pipeline một lần |
-| `interactive` | Một Mr mỗi turn + checkpoint; gọi Mr QA giữa các bước |
-| `qa-only` | Chỉ Mr QA (Query Assistant) |
-| `single-role` | Một Mr pipeline, không KB final |
+| Mode | Description |
+|------|-------------|
+| `batch` (default) | Full pipeline in one pass |
+| `interactive` | One Mr per turn plus a checkpoint; call Mr QA between steps |
+| `qa-only` | Mr QA (Query Assistant) only |
+| `single-role` | One pipeline Mr, no final KB |
 
-## Workflow (mỗi subtopic = 1 KB topic)
+## Workflow (each subtopic = 1 KB topic)
 
 ### 0. Pre-flight (batch / interactive)
 
-1. KB dedup search trong `knowledge/` nếu repo đích có thư mục này (xem target repo `knowledge/README.md` hoặc [`../knowledge-taxonomy.md`](../knowledge-taxonomy.md))
-2. Resolve `category` từ domain taxonomy
-3. Emit `SecurityResearchJob` YAML fenced (`## SecurityResearchJob`) theo `job-schema.md`
-4. Confirm split plan nếu `split_confirmation.required` hoặc user yêu cầu single doc
+1. Search `knowledge/` for duplicates when the target repo has that folder (see the target repo `knowledge/README.md` or [`../knowledge-taxonomy.md`](../knowledge-taxonomy.md))
+2. Resolve `category` from the domain taxonomy
+3. Emit fenced `SecurityResearchJob` YAML (`## SecurityResearchJob`) per `job-schema.md`
+4. Confirm the split plan when `split_confirmation.required` is set or the user asked for a single document
 
-### 1. Role execution (tuần tự)
+### 1. Role execution (in order)
 
-Cho mỗi subtopic, ghi role stubs **trước** KB final:
+For each subtopic, write role stubs **before** the final KB:
 
 1. **Mr A (Analyst)** → theory (`#3`, `#4`, minimal `#1–#2`)
 2. **Mr S (Strategist)** → threat model, trust boundaries (`#7`, scope)
 3. **Mr H (Hazard)** → failure modes (`#8`)
 4. **Mr R (Realist)** → assumptions, edge cases (`#7`, `#8`)
-5. **Mr B (Builder)** → mitigations + verification (`#7`, `#9`, `#10`)
+5. **Mr B (Builder)** → mitigations and verification (`#7`, `#9`, `#10`)
 6. **Mr Q (Qualifier)** → evidence pack (`#11`, `#12`)
-7. **Mr W (Writer)** → merge thành KB final + reconciliation + quality gates
+7. **Mr W (Writer)** → merge into the final KB, plus reconciliation and quality gates
 
-**Mr QA (Query Assistant)**: interactive-only — Q&A tại checkpoint, không trong chuỗi trên.
+**Mr QA (Query Assistant)**: interactive only. Q&A at a checkpoint. Not in the chain above.
 
-**Interactive**: một role per turn + `## Checkpoint` — xem [`interactive-mode.md`](interactive-mode.md).
+**Interactive**: one role per turn plus `## Checkpoint` — see [`interactive-mode.md`](interactive-mode.md).
 
 ### 2. Final output
 
-- KB topic(s) theo template 12 section
+- KB topic(s) following the 12-section template
 - `proposed_path` per file (default output mode)
 
 ## Batch vs interactive
@@ -58,22 +58,22 @@ Batch:     Job → [split?] → all stubs → KB
 Interactive: Job → [split?] → Mr A → Checkpoint → … → Mr W → Checkpoint → KB
 ```
 
-## When to split subtopic
+## When to split a subtopic
 
-Split nếu topic chứa nhiều “mechanism axis” khác nhau:
+Split when the topic contains several different mechanism axes:
 
-- `cơ chế semantics` vs `trust boundaries/threat scenarios` vs `verification/observability signals`
+- mechanism semantics, versus trust boundaries and threat scenarios, versus verification and observability signals
 
 ## One Concept = One Home (cross-link guideline)
 
-Trước khi tạo KB topic mới, kiểm tra `knowledge/` trong repo đích (ví dụ `knowledge/web/HTTP.md`).
-Nếu overlap đáng kể:
+Before creating a new KB topic, check `knowledge/` in the target repo (for example `knowledge/web/HTTP.md`).
+When the overlap is significant:
 
-- không viết lại nội dung cốt lõi
-- cross-link ở `#11 Related Topics`
-- ghi rõ in-scope/out-of-scope trong `#1` và/hoặc `#7`
-- legacy files: set `legacy_format: true` trong `dedup_hits`
+- do not rewrite the core content
+- cross-link at `#11 Related Topics`
+- state in-scope and out-of-scope in `#1` and/or `#7`
+- legacy files: set `legacy_format: true` in `dedup_hits`
 
 ## Template prompt
 
-Xem [`prompt-template.md`](prompt-template.md).
+See [`prompt-template.md`](prompt-template.md).

@@ -1,38 +1,38 @@
-# Hướng dẫn: business-discovery-orchestrator
+# Guide: business-discovery-orchestrator
 
-## Khi nào dùng
+## When to use it
 
-Brief phần mềm mơ hồ → phân tích nghiệp vụ → review → **business overview** gửi khách.
+A vague software brief → business analysis → review → a **business overview** for the customer.
 
-## Template & artifact
+## Template and artifacts
 
-- Brief + style: [`templates/brd-template.md`](../../../../templates/brd-template.md) (§A, **§B.1**, §B.2 ngôn ngữ, §B.3 mục cấm, §D)
-- Cấu trúc bản giao: [`BRD_Template_PhanTichNghiepVu.md`](../../../../BRD_Template_PhanTichNghiepVu.md)
-- Ngôn ngữ mặc định **tiếng Việt** (`locale: vi`). Bản tiếng Anh: `Locale: en`. Tiếng Việt là văn phong tài liệu nghiệp vụ, không trộn câu Anh–Việt; từ chuyên môn giữ nguyên và giải thích ở mục thuật ngữ.
-- Không có mục **Ngoài phạm vi**, **Giai đoạn sau**, **Quy tắc nghiệp vụ**.
-- Tên file cố định: [`artifact-layout.md`](artifact-layout.md)
+- Brief and style: [`templates/brd-template.md`](../../../../templates/brd-template.md) (§A, **§B.1**, §B.2 language, §B.3 forbidden sections, §D)
+- Delivery structure: [`BRD_Template_PhanTichNghiepVu.md`](../../../../BRD_Template_PhanTichNghiepVu.md)
+- Default language is **Vietnamese** (`locale: vi`). English copy: `Locale: en`. Vietnamese is business-document prose, with no mixed English–Vietnamese sentences. Specialized terms stay in the original language and are defined in the glossary.
+- No sections **Out of scope**, **Future phases**, or **Business rules**. When `locale` is `vi` those forbidden headings are Ngoài phạm vi, Giai đoạn sau, and Quy tắc nghiệp vụ.
+- Fixed file names: [`artifact-layout.md`](artifact-layout.md)
 
-## Cách gọi
+## How to invoke
 
 ```text
 @business-discovery-orchestrator
 Use business-discovery-orchestrator.
 ```
 
-Copy **§A** từ `templates/brd-template.md`. Hoặc `@orchestrator` + `Pipeline: BusinessDiscovery`.
+Copy **§A** from `templates/brd-template.md`. Or `@orchestrator` + `Pipeline: BusinessDiscovery`.
 
 ## Draft vs final
 
-- **`business_overview_draft.md`**: chỉ lúc đang phân tích / chờ review / trước khi viết final — để rubric và Writer làm việc, không gửi khách.
-- **`business_overview.md` (gửi khách)**: mind map các mảng việc, bảng ai đang làm gì, bảng một việc đi từ đầu đến báo cáo, và với mỗi mảng một bảng Hôm nay / Khi có hệ thống. Thuần nghiệp vụ — xem template **§B.1**.
-- Sau khi có **`business_overview.md`**: skill **xóa draft** (mặc định). Muốn giữ: nói `Keep draft after final`.
-- Đánh giá lại: `Revise BA` → tạo lại draft → V → W.
+- **`business_overview_draft.md`**: only while analysis, review, or the final write is in progress. The rubric and Writer use it. Do not send it to the customer.
+- **`business_overview.md` (customer copy)**: a mind map of the work areas, a table of who does the work today, a table of one job from start to report, and for each area a Today / With the system table. Business language only — see template **§B.1**. When `locale` is `vi` those tables are Hôm nay / Khi có hệ thống.
+- After **`business_overview.md`** exists, the skill **deletes the draft** by default. To keep it, say `Keep draft after final`.
+- Another review cycle: `Revise BA` → recreate the draft → V → W.
 
-Chi tiết: [`artifact-layout.md`](artifact-layout.md).
+Detail: [`artifact-layout.md`](artifact-layout.md).
 
-## Output (mỗi job)
+## Output (one job)
 
-Layout repo: [`artifacts/README.md`](../../../../artifacts/README.md).
+Repo layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
 ```
 artifacts/business-discovery/
@@ -43,9 +43,9 @@ artifacts/business-discovery/
   business_overview.md
 ```
 
-**`job.yaml`** = manifest (`BusinessDiscoveryJob`) — cập nhật sau mỗi checkpoint; dùng để **resume** (`Output dir: artifacts/business-discovery`).
+**`job.yaml`** is the manifest (`BusinessDiscoveryJob`). It is updated after every checkpoint and is how you **resume** (`Output dir: artifacts/business-discovery`).
 
-## Resume job
+## Resume a job
 
 ```text
 @business-discovery-orchestrator
@@ -54,7 +54,7 @@ Output dir: artifacts/business-discovery
 Resume from job.yaml.
 ```
 
-## Luồng & form
+## Flow and forms
 
 AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 
@@ -69,8 +69,8 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 
 ## Setup
 
-`scripts/setup.ps1` hoặc `setup.sh`.
+`scripts/setup.ps1` or `setup.sh`.
 
-## Bước sau
+## Next step
 
-Khi `business_overview.md` đã `completed`, bước tiếp theo là `@technical-overview-orchestrator` (tổng quan kỹ thuật: mã phân hệ, phụ thuộc, sơ đồ nhóm chức năng). Hướng dẫn: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](../../../technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).
+When `business_overview.md` is `completed`, the next step is `@technical-overview-orchestrator` (technical overview: module codes, dependencies, capability diagrams). Guide: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](../../../technical-overview-orchestrator/references/pipeline/USER-GUIDE.md).

@@ -35,8 +35,8 @@ Emit **at most one** primary deliverable per turn:
 Do **not** stop at checkpoint text alone. At **`user_blocking`** and **`user_review`**, call Cursor **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md).
 
 - After **R**: one form with all BLOCKING items from `blocking_question_pack` in `domain_context.md`
-- After **V**: one form — chốt Writer / sửa Research / sửa BA / dừng
-- If **0 BLOCKING**: one form — tiếp tục BA hoặc dừng
+- After **V**: one form — approve Writer / revise research / revise BA / stop
+- If **0 BLOCKING**: one form — continue to BA or stop
 
 Still emit `## Checkpoint` **above or below** the tool call so job state is visible in the transcript.
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Mỗi role tạo output theo đúng vai trò để Mr W (Writer) ghép thành KB topic(s).
+Each role writes only its own slice so Mr W (Writer) can merge them into KB topic(s).
 
 **Persona names (SSoT)**: [`role-glossary.md`](role-glossary.md)
 
@@ -16,8 +16,8 @@ Mỗi role tạo output theo đúng vai trò để Mr W (Writer) ghép thành KB
   - Definitions/terminology for `#3 Core Concepts`
   - Step-by-step explanation for `#4 How It Works`
 - Constraints:
-  - Không đi sâu vào controls/mitigations trong phần này
-  - Chỉ nhắc brief “security relevance” đủ để nối sang `#7`
+  - Do not go deep on controls or mitigations in this section
+  - Mention security relevance only briefly, enough to connect to `#7`
 
 ### Mr S (Strategist) - Threat summary & trust boundaries
 
@@ -37,7 +37,7 @@ Mỗi role tạo output theo đúng vai trò để Mr W (Writer) ghép thành KB
 
 - Provide:
   - Assumptions that could be wrong
-  - Edge cases and “where defenses fail” bổ sung cho `#7/#8`
+  - Edge cases and where defenses fail, added to `#7` and `#8`
 - Label outputs with `Assumption:` or `Edge case:` in `#7`/`#8`
 
 ### Mr B (Builder) - Hardening + monitoring + verification

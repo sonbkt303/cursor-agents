@@ -9,7 +9,7 @@ Source: artifacts/business-discovery/business_overview.md
 Output dir: artifacts/technical-overview
 ```
 
-## Start with a repository (mục 6)
+## Start with a repository (section 6)
 
 ```text
 Use technical-overview-orchestrator.

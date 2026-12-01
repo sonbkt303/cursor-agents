@@ -52,6 +52,36 @@ Một folder phẳng, không có subfolder theo dự án. Nguồn: `artifacts/bu
 
 Invoke: `@technical-overview-orchestrator` hoặc `@orchestrator` + `Pipeline: TechnicalOverview`.
 
+## Phase: Module design
+
+SSoT chi tiết: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
+
+```text
+artifacts/modules/
+  index.yaml
+  platform_decisions.md
+  coding_conventions.md            # quy ước code. Pipeline không đọc, không chấm
+  platform_proposal.md             # chỉ khi nền tảng chưa chốt
+  M01-auth-rbac/
+    job.yaml
+    module_overview_draft.md       # ephemeral — xóa sau W (mặc định)
+    review_report.md
+    security_report.md             # khi feature đụng danh tính hoặc quyền
+    module_overview.md
+    features/
+      auth/                        # thư mục tiếng Anh
+        feature_draft.md           # ephemeral — xóa sau W
+        feature.md
+      permission/                  # chỉ khi in_scope
+        feature.md
+```
+
+Một job một phân hệ. Nguồn: `artifacts/technical-overview/technical_overview.md` khi job đó đã `completed`. Feature hoãn không có thư mục. Tên thư mục feature là id tiếng Anh (`auth`, `permission`), không phiên âm tên nhóm 4.1. File bên trong thư mục là `feature.md` và `feature_draft.md`.
+
+Bản điền sẵn để nhìn cây thư mục: [`modules/_example/README.md`](modules/_example/README.md). Đó không phải job đang chạy.
+
+Invoke: `@module-design-orchestrator` hoặc `@orchestrator` + `Pipeline: ModuleDesign`.
+
 ## Git
 
 Thư mục pipeline có thể có `.gitkeep` và `README.md`; artifact job thường **không commit** (thêm `artifacts/business-discovery/job.yaml` và `artifacts/business-discovery/*.md` vào `.gitignore` project nếu cần — giữ `README.md`, `_example/`).

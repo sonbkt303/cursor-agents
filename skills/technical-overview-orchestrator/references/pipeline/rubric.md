@@ -10,8 +10,8 @@ Score `technical_overview_draft.md` against `business_overview.md` (mục 2.2 an
 |-----------|--------|----------------|
 | **D1 Traceability** | 25 | One draft module per mục 2.2 row; each module points at a 3.x block; no added or dropped subsystem; no customer fact that is absent from the business overview and from resolved BLOCKING answers |
 | **D2 Dependencies** | 20 | Mục 4 table matches the dependency diagram; edges are one-way; the reverse direction is an event, not a call; no cycles |
-| **D3 Decomposition** | 25 | Every module has a mục 4.1 `flowchart` with `subgraph`, 2–4 capability groups, and neighbors that exist in mục 4. Group labels are capabilities (Đăng nhập, Xác thực, Phân quyền), not a stack choice. Diagram nodes use subsystem names; codes stay in headings |
-| **D4 Assumptions** | 15 | Industry patterns and unchosen technology are marked chưa chốt. BLOCKING items are either answered in the job or still open in the draft. Mục 6 is absent when `source.repo_path` is empty; when present, each count is labeled đã xác minh or chưa xác minh |
+| **D3 Decomposition** | 25 | Every module has a mục 4.1 `flowchart` with `subgraph`, 2–4 capability groups, and neighbors that exist in mục 4. Group labels are capabilities (login, authentication, permissions), not a stack choice. Diagram nodes use subsystem names; codes stay in headings |
+| **D4 Assumptions** | 15 | Industry patterns and unchosen technology are marked not decided (`chưa chốt` when `locale` is `vi`). BLOCKING items are either answered in the job or still open in the draft. Mục 6 is absent when `source.repo_path` is empty; when present, each count is labeled verified or not verified (`đã xác minh` or `chưa xác minh` when `locale` is `vi`) |
 | **D5 Template readiness** | 15 | Draft has mục 1, 2, 3, 4, 4.1. Mục 2 does not state a framework, database, or API style as a decision. Locale matches the job. Feedback disposition table answers every open finding on a retry |
 
 ## Verdict mapping

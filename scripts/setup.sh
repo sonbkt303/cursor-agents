@@ -139,6 +139,7 @@ Skills available in all Cursor projects on this machine:
   - appsec-research-orchestrator
   - business-discovery-orchestrator
   - technical-overview-orchestrator
+  - module-design-orchestrator
   - kb-write-topic
 
 Next steps:

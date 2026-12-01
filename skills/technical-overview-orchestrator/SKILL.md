@@ -26,7 +26,7 @@ Because `disable-model-invocation: true`, invoke explicitly:
 1. `@technical-overview-orchestrator` in Cursor chat, or
 2. First line: `Use technical-overview-orchestrator.`
 
-User guide (Vietnamese): [`references/pipeline/USER-GUIDE.md`](references/pipeline/USER-GUIDE.md). Prompts: [`references/pipeline/prompt-template.md`](references/pipeline/prompt-template.md).
+User guide: [`references/pipeline/USER-GUIDE.md`](references/pipeline/USER-GUIDE.md). Prompts: [`references/pipeline/prompt-template.md`](references/pipeline/prompt-template.md).
 
 Alternatively: `@orchestrator` with `Pipeline: TechnicalOverview`.
 
@@ -71,7 +71,7 @@ Alternatively: `@orchestrator` with `Pipeline: TechnicalOverview`.
 7. **V** → `review_report.md` (artifact type **Technical Overview**).
 8. **`## Checkpoint`** after every step — **update** `job.yaml` (see `job-schema.md`).
 9. Below threshold or any Critical: retry P with Re-review Criteria verbatim, max `retry.max_per_role` (2). Then escalate. User feedback resets `retry.decomposition` to 0.
-10. At or above threshold: wait for **Chốt và viết technical overview** unless `require_user_approve` is false.
+10. At or above threshold: wait for **Approve and write the technical overview** unless `require_user_approve` is false.
 11. User feedback that adds, removes, or renames a subsystem, or contradicts the business overview: do **not** edit the draft. Stop and send the user back to business discovery.
 12. **W** writes **`technical_overview.md`** only when review is PASS or PASS_WITH_NOTES (or `override_threshold`) and `user_gate.approved_for_writer: true`.
 13. On **completed**: delete **`technical_overview_draft.md`** unless the user asked to keep it.
@@ -86,7 +86,7 @@ Same gates. Emit paths per `artifact-layout.md`. Final file = `technical_overvie
 |---------|--------|------------|
 | Goals, process, roles, pain, mục 2.2 list, mục 3.x work | `business_overview.md` | Link. Do not copy paragraphs. Do not add or drop a subsystem |
 | Module code `Mxx`, slug, block, boundary, dependencies, capability groups | This overview | Assign codes here. Reuse codes from `decisions.md` |
-| Customer facts | Business overview + resolved BLOCKING answers | Industry patterns are assumptions, marked chưa chốt |
+| Customer facts | Business overview + resolved BLOCKING answers | Industry patterns are assumptions, marked not decided (`chưa chốt` when `locale` is `vi`) |
 | Prototype counts, routes, schema | Repository at `source.repo_path` | Omit mục 6 when `repo_path` is empty. Never invent counts |
 
 Conflict order: business overview (business) over this overview (technical). A lower document that disagrees is the one that changes.

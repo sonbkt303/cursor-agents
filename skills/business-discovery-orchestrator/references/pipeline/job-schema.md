@@ -8,25 +8,25 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md). Interactive protocol: [`i
 
 1. **When**: First block after brief intake (before role outputs), except `single-role`.
 2. **Where (chat)**: Fenced YAML under heading `## BusinessDiscoveryJob`.
-3. **Where (disk)**: Ghi cùng nội dung vào `artifacts.job` (`job.yaml`) — tạo `output_dir` nếu chưa có.
+3. **Where (disk)**: Write the same YAML to `artifacts.job` (`job.yaml`). Create `output_dir` if it does not exist.
 4. **Gate**: No `domain_context.md` body in chat until job is emitted (per mode rules).
 
 ## Disk sync contract
 
-Sau **mỗi** bước có `## Checkpoint`, cập nhật `job.yaml` on disk (merge toàn bộ job, không chỉ patch một field rời).
+After **every** step that emits `## Checkpoint`, update `job.yaml` on disk (rewrite the full job, not a one-field patch).
 
-| Sự kiện | Cập nhật tối thiểu trong `job.yaml` |
-|---------|--------------------------------------|
-| Job created | Toàn bộ job + `artifacts.*` paths |
-| R done | `interactive.completed_roles`, `interactive.next_role`, `blocking_questions` từ research |
+| Event | Minimum update in `job.yaml` |
+|-------|------------------------------|
+| Job created | Full job + `artifacts.*` paths |
+| R done | `interactive.completed_roles`, `interactive.next_role`, `blocking_questions` from research |
 | User BLOCKING | `blocking_questions`, `status` (`blocked` ↔ `draft`) |
-| B done | `interactive.*`, có thể thêm path draft (implicit) |
+| B done | `interactive.*`, and the draft path when it is not already implied |
 | V done | `review.*`, `interactive.next_role` → `user_review` |
-| User gate | `user_gate.*`, `status` → `approved_for_write` nếu chốt Writer |
+| User gate | `user_gate.*`, `status` → `approved_for_write` when Writer is approved |
 | W done | `status: completed`, `interactive.next_role: done` |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** Nếu `artifacts/business-discovery/job.yaml` tồn tại, đọc file đó làm nguồn job; echo `## BusinessDiscoveryJob` rút gọn hoặc diff so với transcript nếu cần — không reset manifest trừ khi user bắt đầu job mới.
+**Resume:** If `artifacts/business-discovery/job.yaml` exists, read that file as the job. Echo a short `## BusinessDiscoveryJob` or a diff against the transcript when useful. Do not reset the manifest unless the user starts a new job.
 
 ## Fields
 
@@ -104,4 +104,4 @@ approved_for_write → completed (business_overview.md delivered)
 | `artifacts/brd/` | `artifacts/business-discovery/` |
 | `brd_draft.md` | `business_overview_draft.md` |
 | `BRD_<slug>.md` | `business_overview.md` |
-| Subfolder `artifacts/business-discovery/<job_id>/` hoặc `…/<engagement>/…` | Phẳng: `artifacts/business-discovery/` + file cố định |
+| Subfolder `artifacts/business-discovery/<job_id>/` or `…/<engagement>/…` | Flat: `artifacts/business-discovery/` plus the fixed file names |

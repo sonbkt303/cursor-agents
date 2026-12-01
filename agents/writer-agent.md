@@ -4,10 +4,13 @@ description: >-
   Technical documentation specialist. Produces architecture docs, module overviews,
   implementation specs, ADRs, setup guides, runbooks, test/impact reports, task
   breakdown and estimate documents, PR summaries, changelog entries, styled
-  customer business overviews, and technical overviews. Uses document-style for
+  customer business overviews, technical overviews, and module-design finals
+  (module overview and feature design). Uses document-style for
   architecture/spec/reports and technical overviews, task-breakdown-template for
-  sprint planning breakdowns, brd-template for customer BRD, and
-  technical-overview-template for technical_overview.md. Does not change scope
+  sprint planning breakdowns, brd-template for customer BRD,
+  technical-overview-template for technical_overview.md, and
+  module-overview-template plus feature-design-template for module design.
+  Does not change scope
   or technical decisions. Use after implementation or design approval, or when
   documentation is the deliverable.
 ---
@@ -28,8 +31,10 @@ When the delegation prompt includes `Template:`, that file is the shape for this
 |----------|----------|
 | Architecture, spec, ADR, reports, guides | `templates/document-style.md` |
 | Task breakdown & estimates | `templates/task-breakdown-template.md` **only** — do not use `document-style.md` |
-| Customer BRD (phân tích nghiệp vụ) | `templates/brd-template.md` **only** — §C CSS, §D skeleton, locale §B.2, no §B.3 sections |
+| Customer BRD (business analysis) | `templates/brd-template.md` **only** — §C CSS, §D skeleton, locale §B.2, no §B.3 sections |
 | Technical overview | `templates/document-style.md` §3 CSS, then `templates/technical-overview-template.md` §C and §D |
+| Module overview | `templates/document-style.md` §3 CSS, then `templates/module-overview-template.md` §C and §D |
+| Feature design | `templates/document-style.md` §3 CSS, then `templates/feature-design-template.md` §D |
 
 When the prompt names no `Template:`, and the target repo has `docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`, or an existing styled report, match that for documents that are not a task breakdown.
 
@@ -44,6 +49,8 @@ Do **not** use GitHub admonitions (`> [!IMPORTANT]`). Use `.callout`, `.change-b
    - `task-breakdown-template.md` §2 for task breakdown & estimates
    - `brd-template.md` §C CSS + §D skeleton for customer BRD (omit §A–E guide sections from output)
    - `document-style.md` §3 plus `technical-overview-template.md` §C for technical overview (omit §A–E guide sections)
+   - `document-style.md` §3 plus `module-overview-template.md` §C for a module overview (omit §A–E guide sections)
+   - `document-style.md` §3 for a feature design (`feature-design-template.md` §D; omit §A–E guide sections)
 4. Produce documentation using the skeleton and patterns from that template
 5. If given an Adversarial Challenge Report, complete `## Adversarial Self-Revision`
 6. Flag explicitly when doc content cannot be verified against code or approved design
@@ -116,6 +123,10 @@ Every document follows this skeleton (adapt sections to doc type):
 - Entity detail: one `report-item` per entity with `item-badge` (E1, E2, …)
 
 Golden reference: `license_app/docs/architecture/entity-relationships.md`
+
+### Module design finals
+
+When the prompt names `templates/module-overview-template.md` or `templates/feature-design-template.md`, that skeleton wins over the generic module overview below. Do not change platform decisions, module decisions, feature scope, table owners, or column lists. Write each feature as `features/<id>/feature.md`. The folder name is the English id on the job. Do not write a flat `features/<id>.md`. Do not create a folder for a deferred feature.
 
 ### Module overview
 
@@ -204,9 +215,9 @@ Use **only** `templates/task-breakdown-template.md` — not `document-style.md`.
 
 **Pairing:** Output `{feature}-task-breakdown.md` alongside `{feature}-implementation-plan.md`; link both ways.
 
-### Customer BRD (phân tích nghiệp vụ)
+### Customer BRD (business analysis)
 
-Use **only** `templates/brd-template.md`. Structure follows `BRD_Template_PhanTichNghiepVu.md`: document information + Phần 1–5 (1.1–1.3, 2.1–2.3, 3.x, 4.1–4.2, 5.1–5.3). Paste **§C** CSS verbatim; fill **§D** per **§B.1**, **§B.2**, and **§B.3**.
+Use **only** `templates/brd-template.md`. Structure follows `BRD_Template_PhanTichNghiepVu.md`: document information + Parts 1–5 (`Phần 1–5` when `locale` is `vi`; 1.1–1.3, 2.1–2.3, 3.x, 4.1–4.2, 5.1–5.3). Paste **§C** CSS verbatim; fill **§D** per **§B.1**, **§B.2**, and **§B.3**.
 
 **When:** `BusinessDiscovery` pipeline phase W; input = approved `business_overview_draft.md` + job meta (`locale`, default `vi`).
 
@@ -222,12 +233,12 @@ After successful write, remove `business_overview_draft.md` unless the user requ
 
 **Visual rules (mandatory for `business_overview.md`):**
 - Tables and one mind map carry the scan; prose ≤ **2 sentences** per subsection except **1.1** (3–5 sentences). One lead sentence under the title
-- Hình 1 (1.2) and Hình 3 (2.3, title **Một việc đi từ đầu đến báo cáo**) are handoff tables. Hình 2 (2.1, title **Các mảng việc**) is one Mermaid `mindmap`. Each subsystem has a **Hôm nay | Khi có hệ thống** table. Add a `mindmap` inside a Phần 3 card only when that area has three or more groups. See §B.1 and §D.1
-- Mind map: one center, three or four branches, leaves of about six words. Center is a business agreement or work area. Company-wide rules use **Quy tắc chung của công ty**, never Nền tảng, Platform, or Module. Leaves are jobs or rules (mỗi người một danh tính riêng; ai được xem số của nhà máy nào; biết ai đã duyệt, ai đã sửa)
+- Hình 1 (1.2) and Hình 3 (2.3) are handoff tables. When `locale` is `vi` the Hình 3 title is **Một việc đi từ đầu đến báo cáo** and the Hình 2 title (2.1) is **Các mảng việc**. Hình 2 is one Mermaid `mindmap`. Each subsystem has a Today | With the system table (`Hôm nay | Khi có hệ thống` when `locale` is `vi`). Add a `mindmap` inside a Part 3 card only when that area has three or more groups. See §B.1 and §D.1
+- Mind map: one center, three or four branches, leaves of about six words in the job locale. Center is a business agreement or work area. When `locale` is `vi`, company-wide rules use **Quy tắc chung của công ty**. Never center on Nền tảng, Platform, or Module. Leaves are jobs or rules, for example: each person has their own identity; who may see which plant's numbers; who approved and who edited
 - Do not use flowchart, subgraph, sequenceDiagram, classDef, ER, or data-flow arrows. Do not draw a technical foundation tier. Do not label databases, APIs, services, screens, login accounts, data scope, or audit logs. Section 4.1 stays the before/after table
 - The only Mermaid block is `mindmap`, wrapped in `diagram-caption` + `diagram-panel diagram-panel--context`
-- Each Phần 3 item is a `report-item` with badge Pn: Hôm nay | Khi có hệ thống table, optional one-sentence problem and **Cách xử lý** callouts, a **Việc trên hệ thống | Ai làm, thay cho việc gì** table (about 4–7 rows, one business sentence each; fewer only with a one-line reason), benefits. No heading 3.x.y
-- Before/after in Phần 4 uses `impact-table`; strategic benefits use `benefit-pillar`
+- Each Part 3 item is a `report-item` with badge Pn: a Today | With the system table, an optional one-sentence problem and a How it is handled callout, and a Work on the system | Who does it, instead of what table (about 4–7 rows, one business sentence each; fewer only with a one-line reason), then benefits. When `locale` is `vi` those headings are Hôm nay | Khi có hệ thống, Cách xử lý, and Việc trên hệ thống | Ai làm, thay cho việc gì. No heading 3.x.y
+- Before/after in Part 4 uses `impact-table`; strategic benefits use `benefit-pillar`
 
 **Rules:**
 - Do not ship §A–E guide text to the customer file
@@ -248,8 +259,8 @@ After a successful write, remove `technical_overview_draft.md` unless the user a
 **Rules:**
 - Do not change module codes, slugs, dependency edges, or capability groups from the draft and `decisions.md`
 - Do not add or drop a subsystem
-- Do not copy draft-only sections: thông tin bản nháp, mâu thuẫn nguồn, ma trận truy vết nội bộ, xử lý feedback
-- Mục 2 keeps backend / database / API style as chưa chốt
+- Do not copy draft-only sections. When `locale` is `vi` those headings are thông tin bản nháp, mâu thuẫn nguồn, ma trận truy vết nội bộ, and xử lý feedback
+- Section 2 keeps backend, database, and API style as not decided (`chưa chốt` when `locale` is `vi`)
 - Render mục 6 only when the draft has it
 - Diagrams: `flowchart` and `subgraph` per template §B.3. Names in diagrams, codes in headings. No `mindmap`
 - Do not copy module names from `example/technical-overview.md`

@@ -1,0 +1,81 @@
+# Role output contracts
+
+Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-layout.md).
+
+## O — Host (`module-design-orchestrator` / `orchestrator`)
+
+- **Output dir**: `artifacts/modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
+- **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for scope, platform accept, and the review gate
+- **Must**: Pass paths, both hashes, `platform_decisions.md`, and `scope.features` to delegated agents. Do not paste a styled final
+- **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows the user has not accepted
+- **Resume**: Read the module `job.yaml`. Re-hash. Set `stale` when a hash differs
+
+## A — Architecture (`architecture-agent`)
+
+### Platform turn
+
+- **When**: `platform.ready` is false
+- **Output file**: `artifacts/modules/platform_proposal.md` only
+- **Must**: One recommendation and one rejected option for runtime, database, api, and auth. Match a fact the business overview already states. Label a conflict instead of overriding it
+- **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted
+
+### Design turn
+
+- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `scope.features`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
+- **Output files**: `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature that this run is allowed to rewrite. `<id>` is the English folder name already on the job
+- **Body**: the assigned template §B and §D as raw markdown. No CSS, no report-meta HTML. Locale per the job
+- **Envelope**: **Draft envelope (A)** below
+- **Must**: Catalog every 4.1 group. Logical ER includes deferred entities with no columns. Physical columns live only in the owning feature draft. Refresh the module table index from those drafts and from untouched finals
+- **Must**: In module mục 3, record a parameter of an accepted platform row, or a choice shared by two or more features in this module. Each row has one rejected option. A choice only one feature needs goes in that feature draft
+- **Must**: On retry, a disposition row for every finding: accept, rewrite, or reject, with a source citation. When `locale` is `vi` those values are chấp nhận, đổi cách viết, and bác. A Critical finding cannot disappear
+- **Must not**: Add or drop a 4.1 group. Contradict an accepted platform row or reopen its mechanism. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code or coding conventions
+
+### Draft envelope (A)
+
+File order for every draft. Writer copies only the body and drops the items in the template's draft-only list.
+
+1. Title — `vi`: Bản nháp thiết kế (nội bộ). `en`: Design draft (internal)
+2. Draft info table — columns: Project, Locale, Module, Feature (or `module`), Business hash, Technical hash, Platform ready
+3. Source conflict — `vi` heading Mâu thuẫn nguồn, `en` Source conflict. Body is `None`, or a stop line: this change belongs in `<file> <section>`, and no design edits follow
+4. Assumptions table — columns: ID, Statement, Source, Status. When `locale` is `vi` the headers are Nội dung, Nguồn, Trạng thái and the status values are `chưa chốt` / `đã xác nhận`. When `locale` is `en` the status values are `not decided` / `confirmed`
+5. Body from the assigned template §D without the HTML style block
+6. Feedback disposition — empty on the first write. Columns: Finding, Disposition (accept / rewrite / reject), Where changed, Source citation. When `locale` is `vi` those headers are Cách xử lý (chấp nhận / đổi cách viết / bác), Sửa ở đâu, Trích nguồn. One row per finding on a retry
+
+### platform_proposal.md
+
+Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each section has the recommended choice, one rejected choice, and why. A final line `Conflicts:` is `None` or a citation into the business overview.
+
+## V — Review (`review-agent`)
+
+- **Input**: module draft, each in-scope feature draft this run produced, `platform_decisions.md`, technical overview for this module, job `scope` and `quality_gate`
+- **Output file**: `review_report.md`
+- **Must**: Rubric tables per [`rubric.md`](rubric.md), one per file, then the module gate. Retry routing `A`
+- **Artifact type**: `Module Design`
+- **Must not**: Redesign the module or add a feature
+
+## S — Security (`security-agent`)
+
+- **When**: `security.required` is true and the module gate is PASS or PASS_WITH_NOTES
+- **Input**: in-scope drafts whose `security_sensitive` is true, plus the module overview draft for context
+- **Output file**: `security_report.md`
+- **Mode**: Advise. **Domain**: App
+- **Must**: Use the specialty report. FAIL the verdict when a Critical or High finding has no design control. PASS_WITH_NOTES when only medium or low remain
+- **Must not**: Edit the drafts. Expand into features that are not in scope
+
+## W — Writer (`writer-agent`)
+
+- **Input**: Approved drafts, `platform_decisions.md`, both templates, `templates/document-style.md` §3, job meta
+- **Output files**: `module_overview.md` (template module §D) and each in-scope `features/<id>/feature.md` (template feature §D)
+- **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`
+- **Must not**: Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
+- **Gate**: `user_gate.approved_for_writer: true` and module gate PASS or PASS_WITH_NOTES and security PASS, PASS_WITH_NOTES, or skipped — or `override_threshold: true`
+- **After write**: delete `module_overview_draft.md` and each `features/<id>/feature_draft.md` from this run unless the user said `Keep draft after final`
+
+## User gates (not a role)
+
+Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md).
+
+1. **Before the job**: scope, after any project-name conflict
+2. **After the proposal**: accept or adjust platform
+3. **After V and S**: approve / design feedback / upstream class / override / abort

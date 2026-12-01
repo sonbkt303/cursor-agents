@@ -1,0 +1,132 @@
+# Feature Design Template
+
+Khung bản **thiết kế một feature** trong một phân hệ. Dùng cho `module-design-orchestrator`.
+
+Một file cho một nhóm chức năng ở mục 4.1 mà user chọn `in_scope`. Node bên trong nhóm nằm trong file này.
+
+**Dùng bởi:** `writer-agent` khi ghi `features/<id>/feature.md`. `<id>` là thư mục tiếng Anh đã khóa trên job (`features/auth/feature.md`). `architecture-agent` viết `features/<id>/feature_draft.md` theo cùng các mục, chưa gắn CSS.
+
+---
+
+## A. Khởi động
+
+File này không tự chạy pipeline. Pipeline và cách chọn feature: [`templates/module-overview-template.md`](module-overview-template.md) §A.
+
+---
+
+## B. Quy tắc Writer
+
+### B.1. Nguồn
+
+| Nội dung | Nguồn | Bản này |
+|----------|--------|---------|
+| Nhóm chức năng và việc bên trong nhóm | Technical overview mục 4.1 | Đúng một nhóm. Không kéo nhóm kế bên vào |
+| Nền tảng | `platform_decisions.md` | Dùng. Không chọn engine khác |
+| Quyết định của phân hệ | `module_overview.md` mục 3 | Dùng. Không chọn lại |
+| Chủ bảng, ER logic | `module_overview.md` | Bảng trong file này phải có trên mục lục của overview |
+| Cột, khóa, chỉ mục | Draft đã duyệt | Chỉ bảng do feature này sở hữu |
+
+### B.2. Mục bắt buộc
+
+Tóm tắt và Mục 1–6 luôn có. Không có mục ước lượng công việc. Không có mã triển khai.
+
+### B.3. Hình
+
+- Luồng là Mermaid `flowchart` hoặc `sequenceDiagram`, bọc `diagram-caption` + `diagram-panel diagram-panel--flow`
+- Schema là Mermaid `erDiagram` có khóa, bọc `diagram-panel diagram-panel--context`
+- Sau ER: bảng cột (tên, kiểu, khóa, rỗng được không, ghi chú) và bảng chỉ mục
+
+### B.4. Ngôn ngữ
+
+Theo `locale` của job. `vi`: văn tiếng Việt. `en`: cùng cây mục bằng tiếng Anh. Chưa quyết định: `chưa chốt` hoặc `not decided`.
+
+### B.5. Phần chỉ có trong draft
+
+Writer không đưa sang bản giao: thông tin bản nháp, mâu thuẫn nguồn, bảng giả định, xử lý feedback. Envelope nằm ở `skills/module-design-orchestrator/references/pipeline/role-output-contract.md`, mục **Draft envelope (A)**.
+
+---
+
+## C. CSS
+
+Không có CSS riêng. Writer dán `templates/document-style.md` §3.
+
+---
+
+## D. Skeleton bản giao
+
+    # {{MXX}} — {{FEATURE}}
+
+    <style>
+    /* document-style.md §3 */
+    </style>
+
+    <p class="report-meta">
+      <strong>Version:</strong> 0.1 &nbsp;|&nbsp;
+      <strong>Status:</strong> Draft — thiết kế feature &nbsp;|&nbsp;
+      <strong>Audience:</strong> Tech lead, người implement &nbsp;|&nbsp;
+      <strong>Last updated:</strong> {{DATE}} &nbsp;|&nbsp;
+      <strong>Phân hệ:</strong> {{MXX}} <code>{{SLUG}}</code> &nbsp;|&nbsp;
+      <strong>Feature:</strong> <code>{{FEATURE_ID}}</code>
+    </p>
+
+    ## Mục lục
+
+    - [Tóm tắt](#tom-tat)
+    - [1. Nguồn](#s1)
+    - [2. Luồng](#s2)
+    - [3. Hợp đồng](#s3)
+    - [4. Dữ liệu vật lý](#s4)
+    - [5. Quyết định riêng](#s5)
+    - [6. Vận hành](#s6)
+
+    ## Tóm tắt
+
+    Một conclusion-panel: feature này làm gì trong phân hệ, và việc nào nó không làm (nhóm 4.1 khác).
+
+    ## Mục 1 — Nguồn
+
+    Đúng một nhóm 4.1. Liên kết tới overview của phân hệ và tới mục technical overview.
+    Bảng việc: node trong nhóm, một câu cho mỗi node.
+
+    ## Mục 2 — Luồng
+
+    Hình 2.1: luồng chính của nhóm này.
+    Một đoạn lỗi thường gặp trên luồng đó (từ chối, hết hạn, mất phụ thuộc).
+
+    ## Mục 3 — Hợp đồng
+
+    Bảng API hoặc thao tác: tên, ai gọi, đầu vào, đầu ra.
+    Bảng sự kiện: tên, khi nào phát, ai nhận. Để trống có một dòng «không phát sự kiện» khi nhóm không phát.
+
+    ## Mục 4 — Dữ liệu vật lý
+
+    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa.
+    Bảng cột. Bảng chỉ mục.
+    Khóa ngoại sang feature khác: bảng nguồn, cột, bảng đích, feature đích.
+    Không tạo bảng cho feature hoãn.
+
+    ## Mục 5 — Quyết định riêng
+
+    Bảng: ID, quyết định, đã chọn, phương án loại, vì sao.
+    Chỉ việc riêng feature này, mà platform và mục 3 của overview chưa chốt.
+    Không có dòng runtime, database, kiểu API, cơ chế xác thực, hoặc một dòng đã có ở mục 3 của overview.
+
+    ## Mục 6 — Vận hành
+
+    Khi feature đụng danh tính hoặc quyền: ranh giới tin cậy, bí mật nằm ở đâu, điều gì bị từ chối.
+    Feature khác: một câu trỏ tới feature sở hữu danh tính, cộng cách phát hiện lỗi và cách lui lại.
+
+---
+
+## E. Checklist trước khi ghi file
+
+- [ ] Đúng một nhóm 4.1 và nhóm đó là `in_scope`
+- [ ] File nằm tại `features/<id>/feature.md`, `<id>` là thư mục tiếng Anh trên job
+- [ ] Node trong nhóm có mặt ở mục 1
+- [ ] Mọi bảng ở mục 4 có trên mục lục của module overview
+- [ ] Không có cột của bảng thuộc feature khác
+- [ ] Quyết định riêng không lặp mục 3 của overview và không mâu thuẫn platform decisions
+- [ ] Feature đụng danh tính hoặc quyền có ranh giới tin cậy ở mục 6
+- [ ] Đã bỏ các mục chỉ dành cho draft
+- [ ] CSS §3 document-style đã dán
+- [ ] `locale` đúng job

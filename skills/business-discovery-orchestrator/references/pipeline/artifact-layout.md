@@ -2,41 +2,41 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-Thư mục pipeline **`business-discovery`** và **tên file cố định** — không thêm subfolder theo dự án hay `job_id`.
+The pipeline folder is **`business-discovery`** and the **file names are fixed**. Do not add a subfolder per project or `job_id`.
 
-Định danh dự án: `project_name`, `customer_name`, `job_id` **chỉ trong** `job.yaml` (manifest).
+Project identity (`project_name`, `customer_name`, `job_id`) lives **only** in `job.yaml` (the manifest).
 
-## Cây chuẩn
+## Canonical tree
 
 ```text
 artifacts/business-discovery/
   job.yaml                    # manifest — BusinessDiscoveryJob (SSoT on disk)
-  domain_context.md           # R — research (giữ lại)
-  business_overview_draft.md  # B — chỉ khi đang draft / revise
-  review_report.md            # V — giữ lại (lịch sử chấm điểm)
-  business_overview.md        # W — bản khách (styled)
+  domain_context.md           # R — research (kept)
+  business_overview_draft.md  # B — only while drafting or revising
+  review_report.md            # V — kept (score history)
+  business_overview.md        # W — customer delivery (styled)
 ```
 
-Ba file `domain_context.md`, `business_overview_draft.md`, `business_overview.md` viết theo `job.locale` (mặc định `vi`). Bản nháp và bản khách theo `BRD_Template_PhanTichNghiepVu.md`. Không có mục Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ.
+`domain_context.md`, `business_overview_draft.md`, and `business_overview.md` are written in `job.locale` (default `vi`). The draft and the customer copy follow `BRD_Template_PhanTichNghiepVu.md`. They do not contain Out of scope, Future phases, or Business rules.
 
 ## Manifest `job.yaml`
 
 | | |
 |---|---|
-| **Nội dung** | Cùng schema với khối chat `## BusinessDiscoveryJob` ([`job-schema.md`](job-schema.md)) |
-| **Khi tạo** | Ngay sau intake — `output_dir` = `artifacts/business-discovery`, ghi `job.yaml` **trước** role R |
-| **Cập nhật** | Sau **mỗi** checkpoint: `status`, `blocking_questions`, `review`, `user_gate`, `retry`, `interactive` |
-| **Resume** | Đọc `artifacts/business-discovery/job.yaml` + artifact có sẵn; emit checkpoint ngắn, không đoán state từ chat cũ |
-| **Chat vs disk** | Transcript = log; **`job.yaml` + artifact paths = source of truth** khi tiếp tục session |
-| **Job mới** | Khác `project_name` / brief mới — xác nhận với user (archive hoặc ghi đè artifact trong cùng folder) |
+| **Contents** | Same schema as the chat block `## BusinessDiscoveryJob` ([`job-schema.md`](job-schema.md)) |
+| **Created** | Right after intake — `output_dir` = `artifacts/business-discovery`, write `job.yaml` **before** role R |
+| **Updated** | After **every** checkpoint: `status`, `blocking_questions`, `review`, `user_gate`, `retry`, `interactive` |
+| **Resume** | Read `artifacts/business-discovery/job.yaml` plus the artifacts already on disk; emit a short checkpoint. Do not guess state from an old chat |
+| **Chat vs disk** | The transcript is a log. **`job.yaml` and artifact paths are the source of truth** when a session continues |
+| **New job** | A different `project_name` or a new brief — confirm with the user (archive or overwrite artifacts in the same folder) |
 
-Checkpoint **bắt buộc** ghi dòng disk khi đã sync:
+The checkpoint **must** include this line after the disk sync:
 
 `Updated: artifacts/business-discovery/job.yaml`
 
-## Path trong job
+## Paths in the job
 
-Trong `artifacts:` của job (và `job.yaml`):
+Inside `artifacts:` of the job (and of `job.yaml`):
 
 ```yaml
 artifacts:
@@ -47,49 +47,49 @@ artifacts:
   business_overview: "artifacts/business-discovery/business_overview.md"
 ```
 
-`output_dir` luôn = `artifacts/business-discovery`.
+`output_dir` is always `artifacts/business-discovery`.
 
-## Tại sao có draft?
+## Why a draft exists
 
-| Giai đoạn | Draft cần vì |
-|-----------|----------------|
-| **B → V** | `review-agent` chấm **domain_context + draft** (rubric), không chấm file HTML/CSS nặng |
-| **V → W** | Writer copy nội dung draft, thêm style — draft dễ diff, không lẫn markup |
-| **Revise BA** | Sửa draft, chạy lại V; final cũ có thể lỗi thời |
+| Stage | Why the draft is needed |
+|-------|-------------------------|
+| **B → V** | `review-agent` scores **domain_context + draft** (rubric), not a heavy HTML/CSS file |
+| **V → W** | Writer copies the draft and adds style. The draft is easy to diff and has no markup mixed in |
+| **Revise BA** | Edit the draft and run V again. An old final can be out of date |
 
-**Final** (`business_overview.md`) = deliverable khách; **draft** = working copy nội bộ trong pipeline.
+**Final** (`business_overview.md`) is the customer deliverable. **Draft** is the internal working copy.
 
-Draft **không** thay thế `domain_context` (research) hay `review_report` (điểm/feedback).
+The draft does **not** replace `domain_context` (research) or `review_report` (score and feedback).
 
-## Vòng đời draft (mặc định)
+## Draft lifecycle (default)
 
 ```text
-[Chưa có draft] → B tạo business_overview_draft.md
+[No draft] → B writes business_overview_draft.md
   → V, W
-  → status: completed + business_overview.md giao xong
-  → XÓA business_overview_draft.md (khuyến nghị) trừ khi user giữ để đối chiếu
+  → status: completed + business_overview.md delivered
+  → DELETE business_overview_draft.md (recommended) unless the user keeps it for comparison
 ```
 
-| Sự kiện | Draft |
-|---------|--------|
-| User **Revise research** | Giữ hoặc xóa draft (invalid) — B tạo lại sau R |
-| User **Revise BA** | Ghi đè / tạo lại `business_overview_draft.md` |
-| Job **completed** | **Xóa** `business_overview_draft.md` nếu `business_overview.md` đã tồn tại và user không yêu cầu giữ |
-| Muốn **đánh giá lại** (V) | B (hoặc skill) **tạo lại** draft từ `domain_context` + brief |
+| Event | Draft |
+|-------|--------|
+| User **Revise research** | Keep or delete the draft (it is invalid). B recreates it after R |
+| User **Revise BA** | Overwrite or recreate `business_overview_draft.md` |
+| Job **completed** | **Delete** `business_overview_draft.md` when `business_overview.md` exists and the user did not ask to keep it |
+| User wants **another review** (V) | B (or the skill) **recreates** the draft from `domain_context` and the brief |
 
-Orchestrator / skill: sau bước W thành công, ghi trong checkpoint:
+After a successful W, the orchestrator or skill writes in the checkpoint:
 
 `Removed: business_overview_draft.md (completed; regenerate on Revise BA).`
 
-Giữ draft chỉ khi user nói rõ: `Keep draft after final` hoặc job `status` chưa `completed`.
+Keep the draft only when the user says `Keep draft after final`, or while job `status` is not `completed`.
 
-## File luôn giữ trong job folder (khi đã tạo)
+## Files that stay in the job folder (once created)
 
-- `job.yaml` — manifest (luôn giữ, kể cả `completed` / `aborted`)
-- `domain_context.md` — nguồn research, retry R
-- `review_report.md` — trace review lần cuối
-- `business_overview.md` — bản chính thức (sau W)
+- `job.yaml` — manifest (always kept, including `completed` and `aborted`)
+- `domain_context.md` — research source, retry R
+- `review_report.md` — last review trace
+- `business_overview.md` — official copy (after W)
 
 ## Legacy
 
-`artifacts/brd/`, `brd_draft.md`, `BRD_*.md`, subfolder `artifacts/business-discovery/<job_id>/` — không dùng job mới.
+`artifacts/brd/`, `brd_draft.md`, `BRD_*.md`, and a subfolder `artifacts/business-discovery/<job_id>/` are not used for a new job.

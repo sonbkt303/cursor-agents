@@ -1,0 +1,97 @@
+# Guide: module-design-orchestrator
+
+## When to use it
+
+`technical_overview.md` exists (technical overview job `completed`) and you need the design of **one module**: the module overview, plus a detail file for each capability group you choose.
+
+If the technical overview does not exist yet, run `@technical-overview-orchestrator` first.
+
+A **feature** is one group in that module's mục 4.1. A node inside the group (for example login inside authentication) stays in that feature file. It is not its own file.
+
+## Templates and artifacts
+
+- Overview: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md)
+- Feature: [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
+- Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
+- Language comes from the technical overview job (`locale`, default Vietnamese)
+- Folder tree: [`artifact-layout.md`](artifact-layout.md)
+
+## How to invoke
+
+```text
+@module-design-orchestrator
+Use module-design-orchestrator.
+Execution mode: interactive
+Technical overview: artifacts/technical-overview/technical_overview.md
+Output dir: artifacts/modules
+```
+
+Or `@orchestrator` + `Pipeline: ModuleDesign`.
+
+## Draft and delivery
+
+- **Draft**: markdown and mermaid for review. Do not send it out.
+- **Delivery**: `module_overview.md` and `features/<id>/feature.md`, after the module gate passes and you approve. `<id>` is an English folder (`features/auth/`), not the mục 4.1 label.
+- After the delivery is written, the skill **deletes drafts** unless you say `Keep draft after final`.
+- **`platform_decisions.md`**: runtime, database, API style, and auth mechanism. Shared integration rows (id type, time, error envelope, pagination) can be added one at a time after you accept that row. Accepted once, reused by every module.
+- **`coding_conventions.md`**: project-wide code style. It sits next to the platform file. This pipeline does not write or score that file.
+- A feature you do not select has no folder. The overview still names that feature's entities, with no columns and no technology decision.
+
+## Output
+
+```text
+artifacts/modules/
+  index.yaml
+  platform_decisions.md
+  coding_conventions.md
+  M01-auth-rbac/
+    job.yaml
+    module_overview.md
+    features/
+      auth/
+        feature.md
+      permission/
+        feature.md
+```
+
+`module_overview.md` records how this module applies the platform, and choices shared by two or more features in the module. `features/auth/feature.md` records the flow, contract, and schema of that group only. Naming rules: [`job-schema.md`](job-schema.md) section Feature id. Authentication → `auth`, permissions → `permission`.
+
+## Resume
+
+```text
+@module-design-orchestrator
+Use module-design-orchestrator.
+Output dir: artifacts/modules/M01-auth-rbac
+Resume from job.yaml.
+```
+
+The skill recomputes the SHA-256 of the business overview and the technical overview. If a hash changed, it rewrites only the changed features, then scores again.
+
+To add a feature to a module that already has a delivery: `Add features: <mục 4.1 group name>`. Existing feature files stay.
+
+## Flow
+
+AskQuestion — [`user-question-pack.md`](user-question-pack.md).
+
+1. Choose one module and the groups to design now.
+2. If the platform is not accepted: agent A proposes it, you accept or adjust. Feature drafts come after that.
+3. Agent A writes the overview draft and a draft for each selected feature.
+4. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
+5. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
+6. You approve, send design feedback, or ask for a source change.
+7. Design feedback sends A back to revise and V to score again.
+8. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first.
+9. When you approve, Writer writes the finals.
+
+## Roles
+
+| Role | Output |
+|------|--------|
+| A | `platform_proposal.md` or the drafts |
+| V | `review_report.md` |
+| S | `security_report.md` when a feature touches identity or access |
+| W | `module_overview.md`, `features/<id>/feature.md` |
+
+## Setup
+
+`scripts/setup.ps1` or `setup.sh` (run once more so the new skill is symlinked).

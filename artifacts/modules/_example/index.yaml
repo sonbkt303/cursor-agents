@@ -1,0 +1,9 @@
+# Example only — hình cây output. Không phải job đang chạy.
+project_name: "Balitex Garment ERP"
+customer_name: "Balitex"
+modules:
+  - id: M01
+    slug: auth-rbac
+    name: "Người dùng và Phân quyền"
+    path: artifacts/modules/_example/M01-auth-rbac
+    status: completed

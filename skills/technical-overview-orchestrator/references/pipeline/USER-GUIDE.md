@@ -1,20 +1,20 @@
-# Hướng dẫn: technical-overview-orchestrator
+# Guide: technical-overview-orchestrator
 
-## Khi nào dùng
+## When to use it
 
-Đã có `business_overview.md` (job business discovery `completed`) và cần bản tổng quan kỹ thuật: mã phân hệ, phụ thuộc một chiều, sơ đồ nhóm chức năng từng phân hệ.
+`business_overview.md` exists (business discovery job `completed`) and you need a technical overview: module codes, one-way dependencies, and a capability diagram per module.
 
-Chưa có business overview thì chạy `@business-discovery-orchestrator` trước.
+If the business overview does not exist yet, run `@business-discovery-orchestrator` first.
 
-## Template và artifact
+## Templates and artifacts
 
-- Khung bản giao: [`templates/technical-overview-template.md`](../../../../templates/technical-overview-template.md)
-- CSS chính: [`templates/document-style.md`](../../../../templates/document-style.md) §3, cộng §C của template technical overview
-- Ngôn ngữ lấy từ job discovery (`locale`, mặc định tiếng Việt)
-- Tên file cố định, không có thư mục con theo dự án: [`artifact-layout.md`](artifact-layout.md)
-- Ví dụ đã điền (Balitex, không copy danh mục phân hệ sang dự án khác): [`example/technical-overview.md`](../../../../example/technical-overview.md)
+- Delivery skeleton: [`templates/technical-overview-template.md`](../../../../templates/technical-overview-template.md)
+- Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3, plus §C of the technical overview template
+- Language comes from the discovery job (`locale`, default Vietnamese)
+- Fixed file names, no project subfolder: [`artifact-layout.md`](artifact-layout.md)
+- Filled example (Balitex; do not copy that module catalog into another project): [`example/technical-overview.md`](../../../../example/technical-overview.md)
 
-## Cách gọi
+## How to invoke
 
 ```text
 @technical-overview-orchestrator
@@ -24,16 +24,16 @@ Source: artifacts/business-discovery/business_overview.md
 Output dir: artifacts/technical-overview
 ```
 
-Có repo để viết mục 6 (prototype, route, model): thêm `Repo: <đường dẫn>`. Không có dòng `Repo` thì bản giao không có mục 6.
+To write mục 6 (prototype, routes, models), add `Repo: <path>`. With no `Repo` line, the delivery has no mục 6.
 
-Hoặc `@orchestrator` + `Pipeline: TechnicalOverview`.
+Or `@orchestrator` + `Pipeline: TechnicalOverview`.
 
-## Draft và bản giao
+## Draft and delivery
 
-- **`technical_overview_draft.md`**: markdown + mermaid để review. Không gửi đi.
-- **`technical_overview.md`**: bản đã gắn style, sau khi review đạt và bạn chốt.
-- Sau khi ghi bản giao, skill **xóa draft** trừ khi bạn nói `Keep draft after final`.
-- **`decisions.md`**: mã phân hệ, cạnh phụ thuộc, phương án đã loại. Giữ khi business overview đổi.
+- **`technical_overview_draft.md`**: markdown and mermaid for review. Do not send it out.
+- **`technical_overview.md`**: styled delivery, after review passes and you approve.
+- After the delivery is written, the skill **deletes the draft** unless you say `Keep draft after final`.
+- **`decisions.md`**: module codes, dependency edges, and rejected options. Kept when the business overview changes.
 
 ## Output
 
@@ -55,19 +55,19 @@ Output dir: artifacts/technical-overview
 Resume from job.yaml.
 ```
 
-Skill tính lại SHA-256 của business overview. Hash đổi thì chỉ viết lại phân hệ có mục 2.2 / 3.x thay đổi, rồi chấm lại cả draft.
+The skill recomputes the SHA-256 of the business overview. If the hash changed, it rewrites only modules whose mục 2.2 / 3.x changed, then scores the whole draft again.
 
-## Luồng
+## Flow
 
 AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 
-1. Hỏi giả định (nhà máy, đăng nhập, cấp duyệt, phạm vi dữ liệu) nếu chưa trả lời.
-2. Agent P viết draft.
-3. Agent V chấm. Dưới 75 hoặc một chiều dưới 60: P sửa, tối đa 2 lần FAIL liên tiếp.
-4. Đạt ngưỡng: bạn chốt, góp ý, hoặc dừng.
-5. Góp ý thì P sửa và V chấm lại trước khi bạn xem tiếp.
-6. Góp ý làm đổi danh sách phân hệ thì dừng và quay về business discovery.
-7. Bạn chốt thì Writer ghi `technical_overview.md`.
+1. Ask the open assumptions (sites, login, approval depth, data scope) if they are not answered yet.
+2. Agent P writes the draft.
+3. Agent V scores it. Below 75, or any dimension below 60: P revises, at most 2 consecutive FAILs.
+4. At the threshold: you approve, send feedback, or stop.
+5. Feedback sends P back to revise and V to score again before you see the next draft.
+6. Feedback that changes the module list stops the job and returns to business discovery.
+7. When you approve, Writer writes `technical_overview.md`.
 
 ## Roles
 
@@ -79,4 +79,4 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md).
 
 ## Setup
 
-`scripts/setup.ps1` hoặc `setup.sh` (cần chạy lại một lần để symlink skill mới).
+`scripts/setup.ps1` or `setup.sh` (run once more so the new skill is symlinked).

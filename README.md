@@ -28,6 +28,7 @@ Each agent keeps its specialty. The pipeline chooses the document shape (`Templa
 | `appsec-research-orchestrator` | AppSec KB research pipeline (Mr P — Professional); batch, interactive, qa-only, single-role |
 | `business-discovery-orchestrator` | Business discovery: research → BA → rubric → `business_overview.md`; default interactive |
 | `technical-overview-orchestrator` | Technical overview: decomposition → rubric → `technical_overview.md`; needs a completed business overview |
+| `module-design-orchestrator` | One module: chosen 4.1 features → rubric → `module_overview.md` and feature designs; needs a completed technical overview |
 | `kb-write-topic` | Write one Knowledge Base topic quickly without multi-role pipeline |
 
 User guide (Vietnamese): [`skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md)
@@ -37,6 +38,8 @@ Invoke: `@appsec-research-orchestrator` or first line `Use appsec-research-orche
 Business discovery guide: [`skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/business-discovery-orchestrator/references/pipeline/USER-GUIDE.md) · artifacts: [`artifacts/README.md`](./artifacts/README.md)
 
 Technical overview guide: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md)
+
+Module design guide: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md)
 
 Template: [`templates/brd-template.md`](./templates/brd-template.md) (alias: [`BRD_Template_PhanTichNghiepVu.md`](./BRD_Template_PhanTichNghiepVu.md))
 
@@ -50,6 +53,8 @@ Template: [`templates/brd-template.md`](./templates/brd-template.md) (alias: [`B
 | [`templates/task-breakdown-template.md`](./templates/task-breakdown-template.md) | Task breakdown & estimates — self-contained CSS, task tables, Master Index, detail blocks (independent from document-style) |
 | [`templates/brd-template.md`](./templates/brd-template.md) | Business overview — brief, CSS, skeleton (`business-discovery-orchestrator`) |
 | [`templates/technical-overview-template.md`](./templates/technical-overview-template.md) | Technical overview — rules, extra CSS, skeleton (`technical-overview-orchestrator`) |
+| [`templates/module-overview-template.md`](./templates/module-overview-template.md) | One module — catalog, boundary, logical ER (`module-design-orchestrator`) |
+| [`templates/feature-design-template.md`](./templates/feature-design-template.md) | One 4.1 feature — flow, contracts, physical schema |
 
 Golden reference for task breakdown: `license_app/docs/architecture/meter-attributes-task-breakdown.md`
 

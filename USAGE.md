@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng cursor-agents
 
-Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết (dev pipeline, business discovery, technical overview).
+Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor để xử lý yêu cầu IT có chất lượng, có kiểm soát rủi ro, và có thể truy vết (dev pipeline, business discovery, technical overview, module design).
 
 > **Chưa cài đặt?** Xem [README.md](./README.md) để clone repo, chạy `setup.sh` / `setup.ps1`, và symlink `~/.cursor/agents` → `agents/`. Sau khi setup, các agent áp dụng cho **mọi project** trên máy đó.
 >
@@ -9,6 +9,7 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 > - [templates/task-breakdown-template.md](./templates/task-breakdown-template.md) — task breakdown & estimates (self-contained, độc lập)
 > - [templates/brd-template.md](./templates/brd-template.md) — BRD: brief §A + output có style (§C–D)
 > - [templates/technical-overview-template.md](./templates/technical-overview-template.md) — technical overview sau business overview
+> - [templates/module-overview-template.md](./templates/module-overview-template.md) và [templates/feature-design-template.md](./templates/feature-design-template.md) — thiết kế một phân hệ sau technical overview
 >
 > Repo đích có convention mạnh hơn (`docs/DOCUMENT-STYLE.md`, `docs/REPORT-STYLE.md`) thì ưu tiên local cho non-breakdown docs.
 
@@ -32,6 +33,7 @@ Tài liệu này hướng dẫn cách **phối hợp subagent** trong Cursor đ�
 | Nghiên cứu AppSec → KB topic(s) | **`@appsec-research-orchestrator`** (Mr P — Professional) |
 | Khách hàng / brief phần mềm → business overview | **`@business-discovery-orchestrator`** hoặc **`orchestrator` + BusinessDiscovery** |
 | Business overview đã chốt → tổng quan kỹ thuật | **`@technical-overview-orchestrator`** hoặc **`orchestrator` + TechnicalOverview** |
+| Technical overview đã chốt → thiết kế một phân hệ | **`@module-design-orchestrator`** hoặc **`orchestrator` + ModuleDesign** |
 
 ### Business discovery vs requirement-analyzer
 
@@ -55,6 +57,18 @@ Chạy sau khi business discovery đã `completed`.
 Hướng dẫn: [`skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/technical-overview-orchestrator/references/pipeline/USER-GUIDE.md)
 
 Prompt: copy **§A** từ **[`templates/technical-overview-template.md`](./templates/technical-overview-template.md)**. Thêm `Repo: <path>` chỉ khi cần mục prototype.
+
+### Module design
+
+Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay.
+
+| Tool | Khi dùng |
+|------|----------|
+| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/modules/<Mxx>-<slug>/` |
+
+Hướng dẫn: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md)
+
+Prompt: copy **§A** từ **[`templates/module-overview-template.md`](./templates/module-overview-template.md)**.
 
 ### AppSec research skill vs security-agent
 
@@ -251,6 +265,25 @@ Tổng quan kỹ thuật từ business overview đã `completed`. Không qua adv
 Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý của bạn chạy lại P rồi V trước khi bạn xem tiếp. Góp ý làm đổi danh sách phân hệ thì quay về business discovery.
 
 Artifact: `artifacts/technical-overview/` — folder phẳng, không subfolder theo dự án. Rubric: `skills/technical-overview-orchestrator/references/pipeline/rubric.md`. Có `Repo:` thì mới có mục 6.
+
+### 2d. ModuleDesign
+
+Thiết kế một phân hệ từ technical overview đã `completed`. Không qua adversarial. Skill: `@module-design-orchestrator`.
+
+```
+[user: AskQuestion — một Mxx và các nhóm 4.1 cần làm]
+→ [architecture-agent đề xuất nền tảng → user chốt, chỉ khi chưa có platform decisions]
+→ architecture-agent
+→ review-agent (Module Design + rubric /100 từng file)
+→ [security-agent khi feature đụng danh tính hoặc quyền]
+→ [user: AskQuestion — chốt Writer / góp ý / sửa nguồn]
+→ writer-agent
+→ deliver
+```
+
+Dưới ngưỡng: sửa tối đa 2 lần FAIL liên tiếp rồi hỏi bạn. Góp ý thiết kế chạy lại A rồi V. Góp ý làm đổi nhóm chức năng thì sửa technical overview. Góp ý làm đổi phân hệ hoặc nghiệp vụ thì sửa business overview trước.
+
+Artifact: `artifacts/modules/<Mxx>-<slug>/`. Rubric: `skills/module-design-orchestrator/references/pipeline/rubric.md`. Feature không chọn không có thư mục. Mỗi feature đang làm là một thư mục tiếng Anh (`features/auth/feature.md`).
 
 ### 3. ArchitectureOnly
 
@@ -455,6 +488,7 @@ Mỗi lần `orchestrator` trả lời trong pipeline, bạn sẽ thấy block s
 | Ý tưởng feature mơ hồ → spec → design → code → docs | **FullFeature** | Entry point mặc định cho feature mới |
 | Ticket cần AC chuẩn, chưa cần arch | **RequirementsOnly** | Output: Requirements Spec |
 | Đã có business overview đã chốt, cần tổng quan kỹ thuật | **TechnicalOverview** | `@technical-overview-orchestrator`; không thêm phân hệ |
+| Đã có technical overview đã chốt, cần thiết kế một phân hệ | **ModuleDesign** | `@module-design-orchestrator`; chọn feature, không thêm nhóm 4.1 |
 | Đã có spec, cần thiết kế kỹ thuật | **ArchitectureOnly** | Đính kèm Requirements Spec |
 | Refactor / migration có kế hoạch | **RefactorOnly** | Nhẹ hơn FullFeature; optional migration doc |
 | Bug không trivial, cần regression ACs | **BugFixOnly** | Mini spec → fix → code review |
@@ -506,6 +540,17 @@ Output dir: artifacts/technical-overview
 ```
 
 Job discovery phải `completed`. Không có `Repo:` thì bản giao không có mục prototype.
+
+### 2d. Technical overview đã chốt → ModuleDesign
+
+```text
+Use module-design-orchestrator.
+Execution mode: interactive
+Technical overview: artifacts/technical-overview/technical_overview.md
+Output dir: artifacts/modules
+```
+
+Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay.
 
 ### 3. Đã có spec, cần architecture → ArchitectureOnly
 
@@ -653,7 +698,7 @@ One-line guard clause — không cần orchestrator hay adversarial.
 ### Bắt đầu pipeline
 
 ```text
-Dùng orchestrator, pipeline [FullFeature|RequirementsOnly|ArchitectureOnly|RefactorOnly|BugFixOnly|IncidentToRunbook|CodeReviewOnly|SecurityReviewOnly|DocsOnly].
+Dùng orchestrator, pipeline [FullFeature|RequirementsOnly|ArchitectureOnly|RefactorOnly|BugFixOnly|IncidentToRunbook|CodeReviewOnly|SecurityReviewOnly|DocsOnly|ModuleDesign].
 Brief: <mô tả ngắn>
 Emit Pipeline Status mỗi response.
 ```
@@ -671,6 +716,15 @@ orchestrator + RequirementsOnly + brief: <ticket/ý tưởng>
 Use technical-overview-orchestrator.
 Source: artifacts/business-discovery/business_overview.md
 Output dir: artifacts/technical-overview
+```
+
+### Module design (đã có technical overview)
+
+```text
+@module-design-orchestrator
+Use module-design-orchestrator.
+Technical overview: artifacts/technical-overview/technical_overview.md
+Output dir: artifacts/modules
 ```
 
 ### Chỉ cần architecture (đã có spec)
@@ -791,8 +845,11 @@ Hợp lệ khi scope nhỏ và rõ:
 | `skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md` | Hướng dẫn invoke orchestrator (tiếng Việt) |
 | `skills/kb-write-topic/SKILL.md` | Viết một KB topic nhanh, không qua multi-role pipeline |
 | `skills/technical-overview-orchestrator/SKILL.md` | Technical overview sau business overview |
+| `skills/module-design-orchestrator/SKILL.md` | Thiết kế một phân hệ sau technical overview |
 | `agents/solution-decomposition-agent.md` | Draft `technical_overview_draft.md` |
 | `templates/technical-overview-template.md` | Khung bản `technical_overview.md` |
+| `templates/module-overview-template.md` | Khung bản `module_overview.md` |
+| `templates/feature-design-template.md` | Khung bản `features/<id>/feature.md` |
 
 ---
 

@@ -38,8 +38,8 @@ Agents read files from disk. The host passes paths, the source hash, and the lat
 Do **not** stop at checkpoint text alone. At **`user_blocking`** and **`user_review`**, call Cursor **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md).
 
 - Before **P**: one form for the assumption pack, unless `blocking_questions.resolved` is true
-- After **V**: one form — chốt Writer / góp ý / vẫn viết / dừng
-- Different `project_name`: one form — archive rồi ghi đè / dừng
+- After **V**: one form — approve Writer / send feedback / write anyway / stop
+- Different `project_name`: one form — archive then overwrite / stop
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 

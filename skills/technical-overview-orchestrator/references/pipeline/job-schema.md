@@ -113,12 +113,12 @@ approved_for_write → completed (technical_overview.md delivered)
 Append-only. P and W read it on every turn. Rows survive a stale rewrite.
 
 ```markdown
-# Quyết định đã chốt
+# Accepted decisions
 
-| ID | Loại | Nội dung | Nguồn | Ngày |
-|----|------|----------|-------|------|
+| ID | Type | Statement | Source | Date |
+|----|------|-----------|--------|------|
 | D-1 | module-code | 2.2 «…» = M01 `slug` | first draft / user | YYYY-MM-DD |
-| D-2 | dependency | M05 phụ thuộc M01 | user / draft | YYYY-MM-DD |
+| D-2 | dependency | M05 depends on M01 | user / draft | YYYY-MM-DD |
 | D-3 | rejected | SSO | Q-auth | YYYY-MM-DD |
 ```
 

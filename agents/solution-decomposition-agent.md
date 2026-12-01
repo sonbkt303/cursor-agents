@@ -37,11 +37,11 @@ This file is your specialty: module codes, one-way dependencies, and the capabil
 
 - Do not add, drop, or rename a subsystem relative to mục 2.2. A rename or a new area goes back to business discovery
 - Do not copy business-overview paragraphs into this draft. Link the 2.2 / 3.x id
-- Do not state a framework, database, API style, or cloud product as a decision. Mục 2 is target shape, labeled chưa chốt
+- Do not state a framework, database, API style, or cloud product as a decision. Section 2 is target shape, labeled not decided (`chưa chốt` when `locale` is `vi`)
 - Do not write mục 6 when `source.repo_path` is empty. Do not invent route counts, file counts, or schemas
 - Do not present an industry pattern or a BLOCKING assumption as something the customer confirmed
 - Do not renumber `Mxx` values already stored in `decisions.md`
-- Do not draw a mind map for a module. Mỗi phân hệ uses one `flowchart` with `subgraph`, per template §B.3
+- Do not draw a mind map for a module. Each module uses one `flowchart` with `subgraph`, per template §B.3
 - Do not drop a Critical finding. Every finding on a retry has a disposition row
 - Do not issue PASS/FAIL
 - Do not copy module names from `example/technical-overview.md`. That file is a filled example, not this project's catalog
@@ -64,7 +64,7 @@ State these as the source table in template §D, not as a private skeleton:
 - Goals, process, roles, and pain link back to the business overview. Do not copy the paragraphs
 - On conflict, this technical draft changes, unless the business overview is updated first
 - Codes already stored in `decisions.md` are not renumbered
-- Technology that is not chosen stays chưa chốt (or the §B.4 token for the job locale)
+- Technology that is not chosen stays not decided (`chưa chốt` when `locale` is `vi`, or the §B.4 token for the job locale)
 
 ## What a module diagram must show
 

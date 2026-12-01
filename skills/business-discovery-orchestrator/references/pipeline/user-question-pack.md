@@ -22,11 +22,11 @@ Research agent **must** append a fenced YAML block `blocking_question_pack` (see
 Rules per item:
 
 - `id` matches question table (`Q-1`, …)
-- `prompt` = short Vietnamese (or user language) — same intent as table question
+- `prompt` = short text in the job language — same intent as the table question. Skill and agent instructions around the form are English
 - **2–5 `options`** with stable `id` (kebab/snake) and clear `label`
-- Last option **always**: `other` — label `Khác / chưa rõ (mô tả thêm trong chat)`
-- `allow_multiple: true` only when the business question is genuinely multi-select (e.g. nhiều phân hệ trong scope)
-- Include one **synthesis option** when reasonable (e.g. "Cả online + cửa hàng") instead of forcing guesswork
+- Last option **always**: `other` — label `Other / not sure yet (add a note in chat)`. When `locale` is `vi`: `Khác / chưa rõ (mô tả thêm trong chat)`
+- `allow_multiple: true` only when the business question is genuinely multi-select (for example several modules in scope)
+- Include one **synthesis option** when reasonable (for example "Both online and in store") instead of forcing guesswork
 - If research can suggest a **default**, add option `use_default` with label citing assumption `A-n` from assumptions table
 
 Orchestrator:
@@ -56,25 +56,25 @@ Single `AskQuestion`:
 
 | id | prompt | options |
 |----|--------|---------|
-| `brd_proceed_ba` | Tiếp tục sang bước phân tích nghiệp vụ (BA)? | `proceed` (Tiếp tục), `abort` (Dừng pipeline) |
+| `brd_proceed_ba` | Continue to business analysis (BA)? | `proceed` (Continue), `abort` (Stop the pipeline) |
 
 ## Review gate (after V)
 
 One `AskQuestion` — **allow_multiple: false**:
 
-| id | prompt | options (labels Vietnamese) |
+| id | prompt | options |
 |----|--------|------------------------------|
-| `brd_user_gate` | Điểm review: {score}/100 — {verdict}. Bạn muốn làm gì tiếp? | See below |
+| `brd_user_gate` | Review score: {score}/100 — {verdict}. What next? | See below |
 
 **Options** (include all that apply to state):
 
 | option `id` | When shown | label |
 |-------------|------------|-------|
-| `approve_writer` | score ≥ threshold AND verdict PASS or PASS_WITH_NOTES | **Chốt và viết business overview** (Writer) |
-| `proceed_anyway` | score < threshold OR FAIL but user may override | **Vẫn viết business overview** (chấp nhận rủi ro) |
-| `revise_research` | retry.research < max | **Sửa lại Research** — chọn xong, hỏi thêm 1 câu (text) hoặc option lý do |
-| `revise_ba` | retry.ba < max | **Sửa lại BA** — tương tự |
-| `abort` | always | **Dừng** — giữ artifact để resume |
+| `approve_writer` | score ≥ threshold AND verdict PASS or PASS_WITH_NOTES | **Approve and write the business overview** (Writer) |
+| `proceed_anyway` | score < threshold OR FAIL but user may override | **Write the business overview anyway** (accept the risk) |
+| `revise_research` | retry.research < max | **Revise research** — then ask one follow-up or a reason option |
+| `revise_ba` | retry.ba < max | **Revise BA** — same follow-up |
+| `abort` | always | **Stop** — keep artifacts so the job can resume |
 
 If user picks `revise_research` or `revise_ba`, follow with **second** `AskQuestion` (checkbox) for common feedback themes from `review_report.md`, plus `other` — or ask one short free-text only for that follow-up (exception allowed).
 

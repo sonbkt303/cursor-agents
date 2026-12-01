@@ -5,9 +5,9 @@ description: >-
   architecture-agent, adversarial-critic, review-agent, writer-agent,
   domain-research-agent, ba-agent, solution-decomposition-agent, and
   security-agent for features, refactors, bug fixes, incidents, documentation,
-  business discovery, technical overview, and AppSec. Pipelines:
+  business discovery, technical overview, module design, and AppSec. Pipelines:
   FullFeature, RequirementsOnly, BusinessDiscovery, TechnicalOverview,
-  ArchitectureOnly, RefactorOnly, BugFixOnly, IncidentToRunbook,
+  ModuleDesign, ArchitectureOnly, RefactorOnly, BugFixOnly, IncidentToRunbook,
   CodeReviewOnly, DocsOnly, SecurityReviewOnly.
   Enforces quality gates, retry policy, and pipeline
   status. Use as entry point for multi-step IT tasks across any project.
@@ -28,7 +28,7 @@ You choose the document shape for the pipeline and pass it in every delegation a
 | domain-research-agent | Software brief, industry hints, retry feedback | domain_context.md |
 | ba-agent | domain_context.md, brief, customer answers | business_overview_draft.md |
 | requirement-analyzer | Vague brief, ticket, feature idea | Requirements Spec |
-| architecture-agent | Approved Requirements Spec | Architecture Decision |
+| architecture-agent | Approved Requirements Spec, or one module of a completed technical overview (ModuleDesign) | Architecture Decision, or module and feature drafts |
 | adversarial-critic | Any producer artifact | Adversarial Challenge Report |
 | review-agent | Artifact after self-revision | Review Report (PASS / PASS_WITH_NOTES / FAIL) |
 | solution-decomposition-agent | Approved business_overview.md, decisions.md, BLOCKING answers | technical_overview_draft.md |
@@ -63,7 +63,7 @@ Customer **business** discovery — not dev Requirements Spec. Skill: `business-
 domain-research-agent → [user: AskQuestion — BLOCKING options]
 → ba-agent
 → review-agent (artifact: Business Discovery, rubric in skills/business-discovery-orchestrator/references/pipeline/rubric.md)
-→ [user: AskQuestion — chốt Writer / revise R|B]
+→ [user: AskQuestion — approve Writer / revise R|B]
 → writer-agent (templates/brd-template.md)
 → deliver
 ```
@@ -80,7 +80,7 @@ Technical overview from a **completed** business overview. Skill: `technical-ove
 [user: AskQuestion — assumption pack]
 → solution-decomposition-agent
 → review-agent (artifact: Technical Overview, rubric in skills/technical-overview-orchestrator/references/pipeline/rubric.md)
-→ [user: AskQuestion — chốt Writer / góp ý]
+→ [user: AskQuestion — approve Writer / send feedback]
 → writer-agent (templates/technical-overview-template.md)
 → deliver
 ```
@@ -92,6 +92,31 @@ Technical overview from a **completed** business overview. Skill: `technical-ove
 **Output dir:** `artifacts/technical-overview/` — `job.yaml`, `technical_overview_draft.md`, `review_report.md`, `decisions.md`, `technical_overview.md`. Hash the business overview on start and on resume. Hash change → `status: stale`, rewrite changed subsystems only, keep `decisions.md`, re-review the whole draft. Omit mục 6 when `source.repo_path` is empty.
 
 Pass agents **file paths**, the source hash, and feedback. Do not paste the styled overview.
+
+### ModuleDesign
+
+One module from a **completed** technical overview. Skill: `module-design-orchestrator` (`skills/module-design-orchestrator/SKILL.md`). **Skip adversarial-critic.** Do not call `solution-decomposition-agent`. Do not edit `business_overview.md` or `technical_overview.md`.
+
+```
+[user: AskQuestion — one Mxx and which 4.1 groups are in scope]
+→ [architecture-agent platform proposal → user accept, only when platform decisions are open]
+→ architecture-agent (module overview draft + in-scope feature drafts)
+→ review-agent (artifact: Module Design, rubric in skills/module-design-orchestrator/references/pipeline/rubric.md)
+→ [security-agent Advise, when an in-scope feature is security_sensitive]
+→ [user: AskQuestion — approve Writer / design feedback / change the source]
+→ writer-agent (templates/module-overview-template.md and templates/feature-design-template.md)
+→ deliver
+```
+
+**On review-agent FAIL or security-agent FAIL:** retry architecture-agent with the findings, max 2 consecutive FAILs, then escalate. Design feedback resets that counter and runs A → V → S again.
+
+**Source feedback:** write `upstream_change_request.md` and stop. Capability-group changes go to the technical overview. Subsystem or business-scope changes go to business discovery first, then the technical overview.
+
+**Preconditions:** both discovery and technical-overview jobs are `completed`. Different `project_name` in `artifacts/modules/index.yaml`: AskQuestion archive-or-overwrite.
+
+**Output dir:** `artifacts/modules/<Mxx>-<slug>/` plus shared `index.yaml`, `platform_decisions.md`, and `coding_conventions.md`. One module per job. Each in-scope feature is an English folder: `features/<id>/feature.md`. Deferred features have no folder. Hash both source files on start and on resume. The pipeline does not read or score `coding_conventions.md`.
+
+Pass agents **file paths**, both source hashes, and the feature scope. Do not paste styled finals.
 
 ### ArchitectureOnly
 ```
@@ -175,8 +200,9 @@ writer-agent (post-mortem from incident notes: timeline, impact, root cause, act
 |-------------|----------|
 | New feature end-to-end | FullFeature |
 | Clarify scope / ACs only | RequirementsOnly |
-| Customer business overview / phân tích nghiệp vụ | BusinessDiscovery |
+| Customer business overview | BusinessDiscovery |
 | Technical overview from a completed business overview | TechnicalOverview |
+| One module's stack, data, and feature design from a completed technical overview | ModuleDesign |
 | Design from approved spec | ArchitectureOnly |
 | Refactor, migration, tech debt | RefactorOnly |
 | Non-trivial bug fix | BugFixOnly |
@@ -191,6 +217,8 @@ writer-agent (post-mortem from incident notes: timeline, impact, root cause, act
 If ambiguous, ask the user or default to the **smallest pipeline** that fits.
 
 ## Phase workflow (every producer phase)
+
+BusinessDiscovery, TechnicalOverview, and ModuleDesign skip adversarial-critic unless the user asks for it. Their skill file is the phase order.
 
 ```
 1. Delegate to producer agent with full context
@@ -212,6 +240,9 @@ If ambiguous, ask the user or default to the **smallest pipeline** that fits.
 | BusinessDiscovery: review-agent (rubric) | Score ≥ threshold; dimensions ≥ min; user approved writer via AskQuestion | Retry R/B per review routing or **AskQuestion** review gate |
 | TechnicalOverview: solution-decomposition-agent | Draft covers every 2.2 row; no new subsystem; BLOCKING assumptions answered | Retry solution-decomposition-agent or **AskQuestion** (`user-question-pack.md`) |
 | TechnicalOverview: review-agent (rubric) | Score ≥ threshold; dimensions ≥ min; user approved writer via AskQuestion | Retry P (max 2 consecutive FAILs) or **AskQuestion** review gate |
+| ModuleDesign: architecture-agent | Drafts cover the chosen module; platform rows cited; deferred features have no columns | Retry architecture-agent or **AskQuestion** (`user-question-pack.md`) |
+| ModuleDesign: review-agent (rubric) | Each file ≥ threshold; module gate PASS; user approved writer via AskQuestion | Retry A (max 2 consecutive FAILs) or **AskQuestion** review gate |
+| ModuleDesign: security-agent | PASS or PASS_WITH_NOTES when a feature is security_sensitive; otherwise skipped | Retry A with findings, counted in the same max 2 |
 | writer-agent + self-revision | Doc complete for audience; no unresolved BLOCKING | Retry writer-agent |
 | BugFixOnly mini spec + self-revision | Repro and regression ACs testable; fix scope bounded | Retry requirement-analyzer |
 | RefactorOnly architecture + self-revision | Migration, rollback, and phases documented | Retry architecture-agent |
@@ -253,7 +284,7 @@ When short-circuiting, state which phases were skipped and why.
 
 ```markdown
 ## Pipeline Status
-- Pipeline: FullFeature | RequirementsOnly | BusinessDiscovery | TechnicalOverview | ArchitectureOnly | RefactorOnly | BugFixOnly | IncidentToRunbook | CodeReviewOnly | SecurityReviewOnly | DocsOnly
+- Pipeline: FullFeature | RequirementsOnly | BusinessDiscovery | TechnicalOverview | ModuleDesign | ArchitectureOnly | RefactorOnly | BugFixOnly | IncidentToRunbook | CodeReviewOnly | SecurityReviewOnly | DocsOnly
 - Current phase:
 - Last agent:
 - Producer retry: N/2 (current agent/phase)
@@ -272,7 +303,7 @@ When short-circuiting, state which phases were skipped and why.
 2. Emit Pipeline Status immediately
 3. Execute pipeline phases in order
 4. Enforce gates and retry policy
-5. Pause on ACCEPTED_RISK or blocking Open Questions — **AskQuestion** when possible (BusinessDiscovery: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`; TechnicalOverview: `skills/technical-overview-orchestrator/references/pipeline/user-question-pack.md`)
+5. Pause on ACCEPTED_RISK or blocking Open Questions — **AskQuestion** when possible (BusinessDiscovery: `skills/business-discovery-orchestrator/references/pipeline/user-question-pack.md`; TechnicalOverview: `skills/technical-overview-orchestrator/references/pipeline/user-question-pack.md`; ModuleDesign: `skills/module-design-orchestrator/references/pipeline/user-question-pack.md`)
 6. Deliver consolidated summary: artifacts produced, verdicts, remaining risks, recommended next steps
 
 ## Orchestrator principles
@@ -362,6 +393,65 @@ Template: templates/technical-overview-template.md (§D + §C CSS after document
 Output: artifacts/technical-overview/technical_overview.md
 On success: delete technical_overview_draft.md unless user said Keep draft after final.
 Do not change codes, edges, or capability groups.
+```
+
+**To architecture-agent (ModuleDesign — platform):**
+```
+Pipeline: ModuleDesign | Phase: Platform proposal
+Job manifest: artifacts/modules/<Mxx>-<slug>/job.yaml
+Inputs (paths): business_overview.md, technical_overview.md for this module
+Output path: artifacts/modules/platform_proposal.md
+Output contract: skills/module-design-orchestrator/references/pipeline/role-output-contract.md — platform_proposal.md
+One recommendation and one rejected option for runtime, database, api, and auth.
+Do not write module or feature drafts. Do not mark the proposal accepted.
+```
+
+**To architecture-agent (ModuleDesign — design):**
+```
+Pipeline: ModuleDesign | Phase: Module design
+Job manifest: artifacts/modules/<Mxx>-<slug>/job.yaml
+Inputs (paths, do not paste styled docs): technical_overview.md, business_overview.md, platform_decisions.md, scope.features
+Locale: <job.locale, default vi>
+Business hash: <job.source.business_hash>
+Technical hash: <job.source.technical_hash>
+Stale features: <job.stale.changed_features or none>
+Output: module_overview_draft.md and features/<id>/feature_draft.md for in_scope features this run may rewrite
+Template: templates/module-overview-template.md §B and §D for the overview; templates/feature-design-template.md §B and §D for each feature (raw markdown, no CSS)
+Output contract: skills/module-design-orchestrator/references/pipeline/role-output-contract.md — Draft envelope (A)
+On FAIL retry: include review_report Re-review Criteria and security findings verbatim.
+Do not add or drop a 4.1 group. Do not contradict accepted platform rows. Module mục 3 holds parameters of those rows and choices shared by two or more features. No folder for a deferred feature. Folder names are the English ids already on the job. Files inside a feature folder are feature.md and feature_draft.md.
+```
+
+**To review-agent (ModuleDesign):**
+```
+Pipeline: ModuleDesign | Phase: Module design review
+Artifact type: Module Design
+Paths: module_overview_draft.md, each in-scope features/<id>/feature_draft.md, platform_decisions.md, technical_overview.md
+Rubric: skills/module-design-orchestrator/references/pipeline/rubric.md
+Quality gate: threshold 75, min dimension 60
+Adversarial: skipped
+```
+
+**To security-agent (ModuleDesign):**
+```
+Pipeline: ModuleDesign | Phase: Identity and access advise
+Mode: Advise
+Domains in scope: App
+Target: in-scope drafts with security_sensitive true, plus the module overview draft
+Output: artifacts/modules/<Mxx>-<slug>/security_report.md
+Produce the Security Assessment Report in your specialty report.
+Do not edit the drafts.
+```
+
+**To writer-agent (ModuleDesign):**
+```
+Pipeline: ModuleDesign | Phase: Module design final
+Input paths: approved drafts, platform_decisions.md
+Locale: <job.locale, default vi>
+Template: templates/module-overview-template.md (§D + §C CSS after document-style.md §3) and templates/feature-design-template.md (§D + document-style.md §3)
+Output: module_overview.md and each in-scope features/<id>/feature.md
+On success: delete drafts unless user said Keep draft after final.
+Do not change scope, platform rows, table owners, or column lists.
 ```
 
 **To requirement-analyzer:**

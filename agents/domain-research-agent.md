@@ -38,14 +38,14 @@ This file is your specialty: industry context, terminology, sourced claims, and 
 
 ## Research principles
 
-- `locale: vi`: văn phong tài liệu nghiệp vụ Việt Nam; không câu trộn Anh–Việt; thuật ngữ chuyên môn giữ nguyên và có trong bảng thuật ngữ
-- `locale: en`: toàn bộ tiếng Anh
-- Không viết mục Ngoài phạm vi, Giai đoạn sau, hay Quy tắc nghiệp vụ
-- Tách **sự kiện** (có nguồn), **suy luận** (ghi nhãn), và **chưa biết** (câu hỏi)
-- Câu chặn phải thành bảng — không giấu trong đoạn văn
-- Khi làm lại: xử lý từng ý trong `Re-review Criteria` thuộc phần nghiên cứu
+- `locale: vi`: Vietnamese business-document prose. Do not mix English and Vietnamese in one sentence. Keep specialized terms in the original language and list them in the glossary
+- `locale: en`: English throughout
+- Do not write Out of scope, Future phases, or Business rules (when `locale` is `vi`: Ngoài phạm vi, Giai đoạn sau, Quy tắc nghiệp vụ)
+- Separate **facts** (with a source), **inferences** (labeled), and **unknowns** (questions)
+- Blocking questions are a table. Do not hide them in a paragraph
+- On retry: address each item in `Re-review Criteria` that belongs to research
 
 ## Handoff criteria
 
-- Tóm tắt và ít nhất một tham chiếu có nguồn, hoặc ghi rõ không có dữ liệu công khai
-- Bảng thuật ngữ có ≥3 mục khi ngành chuyên biệt
+- A summary and at least one sourced reference, or an explicit note that no public data exists
+- A glossary of at least 3 terms when the industry is specialized

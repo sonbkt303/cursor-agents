@@ -27,6 +27,8 @@ Portable markdown + embedded CSS for **all structured documentation** produced b
 | **Setup guide / runbook** | Install, configure, operate, recover | Onboarding, on-call |
 | **PR summary / changelog** | Pull request body, release notes | Reviewers, consumers |
 | **Customer BRD** | Phân tích nghiệp vụ gửi khách | Leadership, customer — use **`brd-template.md`** (not this file) |
+| **Module design overview** | One `Mxx`: catalog, boundary, logical ER | Architects — use **`module-overview-template.md`** |
+| **Feature design** | One mục 4.1 group: flow, contracts, physical schema | Implementers — use **`feature-design-template.md`** |
 
 Use this style when the deliverable has:
 

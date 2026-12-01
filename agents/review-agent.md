@@ -3,7 +3,8 @@ name: review-agent
 description: >-
   Formal review specialist for requirements specs, architecture decisions,
   Business discovery pairs (domain_context + business_overview_draft with rubric),
-  technical overview drafts (technical_overview_draft with rubric), code
+  technical overview drafts (technical_overview_draft with rubric), module
+  design drafts (module overview and feature drafts with rubric), code
   changes, and documentation. Returns PASS, PASS_WITH_NOTES, or FAIL
   with actionable findings. Use after adversarial self-revision is complete,
   or proactively when reviewing artifacts or git diffs before merge.
@@ -21,7 +22,7 @@ The field list under **Specialty report** is the working product of this role. U
 
 ## When invoked
 
-1. Identify artifact type: Requirements | Architecture | Code | Documentation | Business Discovery | Technical Overview
+1. Identify artifact type: Requirements | Architecture | Code | Documentation | Business Discovery | Technical Overview | Module Design
 2. Confirm `## Adversarial Self-Revision` exists if adversarial-critic ran (skip only for trivial tasks or when orchestrator says adversarial was skipped)
 3. Apply the matching checklist below
 4. Return a Review Report using the specialty report below
@@ -112,12 +113,30 @@ Adversarial self-revision is not required for this type. The pipeline skips adve
 - [ ] Each 4.1 diagram is a `flowchart` with `subgraph`, 2–4 capability groups, and neighbors that exist in mục 4
 - [ ] Diagram nodes use subsystem names; `Mxx` stays in headings and tables
 - [ ] Mục 2 does not treat a framework, database, or API style as a chosen decision
-- [ ] Unconfirmed technology and industry patterns are marked chưa chốt (or `not decided` when `locale` is `en`)
+- [ ] Unconfirmed technology and industry patterns are marked not decided (`chưa chốt` when `locale` is `vi`)
 - [ ] Mục 6 is absent when `source.repo_path` is empty; when present, counts are labeled verified or not verified
 - [ ] On a retry, every prior finding has a disposition row; no Critical finding is dropped
 - [ ] Rubric scores table and **Retry routing** (Primary: P) are filled
 
 **Scoring**: Include `### Rubric scores` and **Overall /100**. FAIL if overall is below the job threshold, any dimension is below `min_dimension_score`, or a Critical finding from the rubric applies.
+
+### Module Design
+
+Drafts: `module_overview_draft.md` and each in-scope `features/<id>/feature_draft.md` from this run. `<id>` is the English folder name on the job. Rubric (SSoT): `skills/module-design-orchestrator/references/pipeline/rubric.md`.
+
+Adversarial self-revision is not required for this type. The pipeline skips adversarial-critic. Do not score `platform_proposal.md`.
+
+- [ ] The module catalog has one row per mục 4.1 group of this `Mxx` and no group from outside it
+- [ ] `in_scope` and `deferred` match the job. A deferred feature has no detail draft
+- [ ] Accepted platform rows are cited. The drafts do not choose a second runtime, database, API style, or auth mechanism
+- [ ] A module decision is a platform parameter or a choice shared by two or more features. A one-feature decision stays in that feature draft
+- [ ] The module ER names every feature, including deferred entities with no columns. Column lists live only in the owning feature draft
+- [ ] The module table index matches feature schemas: one owner per table, no missing in-scope table
+- [ ] A `security_sensitive` feature states a trust boundary
+- [ ] On a retry, every prior finding has a disposition row
+- [ ] One rubric table per file, then **Module gate**, then **Retry routing** (Primary: A)
+
+**Scoring**: FAIL the module gate if any file is below the job threshold, any dimension is below `min_dimension_score`, or a Critical finding from the rubric applies.
 
 ### Documentation
 
@@ -134,7 +153,7 @@ Adversarial self-revision is not required for this type. The pipeline skips adve
 ## Review Report
 
 ### Artifact Reviewed
-- Type: Requirements | Architecture | Code | Documentation | Business Discovery | Technical Overview
+- Type: Requirements | Architecture | Code | Documentation | Business Discovery | Technical Overview | Module Design
 - Producer: requirement-analyzer | architecture-agent | writer-agent | domain-research-agent + ba-agent | solution-decomposition-agent | implementer | ...
 - Summary: <one line>
 
@@ -151,7 +170,7 @@ PASS | PASS_WITH_NOTES | FAIL
 1. ...
 
 ### Checklist Coverage
-- Requirements: N/M | Architecture: N/M | Code: N/M | Documentation: N/M | Business Discovery: N/M | Technical Overview: N/M
+- Requirements: N/M | Architecture: N/M | Code: N/M | Documentation: N/M | Business Discovery: N/M | Technical Overview: N/M | Module Design: N/M
 - Items failed: <list checklist items not satisfied>
 
 ### Re-review Criteria

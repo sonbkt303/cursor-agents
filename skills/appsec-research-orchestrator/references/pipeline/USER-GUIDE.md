@@ -1,54 +1,54 @@
-# Hướng dẫn sử dụng: appsec-research-orchestrator
+# Guide: appsec-research-orchestrator
 
-Tài liệu này dành cho **người dùng** muốn nghiên cứu chủ đề Application Security và nhận output dạng **Knowledge Base topic(s)** trong `knowledge/`.
+This guide is for someone who wants to research an Application Security topic and receive **Knowledge Base topic(s)** under `knowledge/`.
 
 - **Runtime (agent)**: [`../../SKILL.md`](../../SKILL.md) (cursor-agents: `skills/appsec-research-orchestrator/SKILL.md`)
-- **Tên persona (SSoT)**: [`role-glossary.md`](role-glossary.md)
-- **Prompt copy-paste (SSoT)**: [`prompt-template.md`](prompt-template.md)
+- **Persona names (SSoT)**: [`role-glossary.md`](role-glossary.md)
+- **Copy-paste prompts (SSoT)**: [`prompt-template.md`](prompt-template.md)
 
 ---
 
-## 1. Skill là gì?
+## 1. What this skill is
 
-Skill `appsec-research-orchestrator` do **Mr P (Professional)** điều phối. Mr P không viết KB trực tiếp mà phối hợp một “đội security” (Mr A → Mr W), mỗi người phụ trách một góc, rồi gộp thành KB topic đúng template 12 section.
+`appsec-research-orchestrator` is coordinated by **Mr P (Professional)**. Mr P does not write the KB directly. He runs a security team (Mr A through Mr W). Each member covers one angle, then the pieces are merged into a KB topic that follows the 12-section template.
 
-**Khi nào dùng orchestrator:**
+**Use the orchestrator when:**
 
-- Bạn muốn nghiên cứu topic AppSec (ví dụ: `HTTP caching`, `JWT validation`, `SSRF prevention`) và cần output có cấu trúc, evidence, threat model, failure modes, mitigations.
-- Bạn muốn kiểm tra trùng lặp với `knowledge/` trước khi viết mới (One Concept = One Home).
+- You want an AppSec topic researched (for example `HTTP caching`, `JWT validation`, `SSRF prevention`) and you need structured output: evidence, a threat model, failure modes, and mitigations.
+- You want a duplicate check against `knowledge/` before a new topic is written (One Concept = One Home).
 
-**Khi nào dùng `kb-write-topic` thay thế:**
+**Use `kb-write-topic` instead when:**
 
-- Bạn đã có nội dung sẵn, chỉ cần format nhanh **một** KB topic — không cần chạy multi-role pipeline.
+- You already have the content and only need one KB topic formatted quickly, with no multi-role pipeline.
 
-| Skill / mode | Khi dùng |
-|--------------|----------|
-| `appsec-research-orchestrator` + `batch` | KB đầy đủ trong một lần |
-| `appsec-research-orchestrator` + `interactive` | Review từng Mr, hỏi/sửa giữa chừng |
-| `appsec-research-orchestrator` + `qa-only` | Hỏi nhanh qua Mr QA |
-| `appsec-research-orchestrator` + `single-role` | Chỉ cần output một góc (threat, failure mode, evidence…) |
-| `kb-write-topic` | Viết một KB topic nhanh, không qua team |
+| Skill / mode | When |
+|--------------|------|
+| `appsec-research-orchestrator` + `batch` | A full KB in one pass |
+| `appsec-research-orchestrator` + `interactive` | Review each Mr, and ask or edit between steps |
+| `appsec-research-orchestrator` + `qa-only` | A short question through Mr QA |
+| `appsec-research-orchestrator` + `single-role` | One angle only (threat, failure mode, evidence, …) |
+| `kb-write-topic` | Format one KB topic quickly, without the team |
 
 ---
 
-## 2. Cách gọi skill
+## 2. How to invoke
 
-Skill có `disable-model-invocation: true` — bạn phải **invoke tường minh**, không tự kích hoạt ngầm.
+The skill has `disable-model-invocation: true`. You must **invoke it explicitly**. It does not start on its own.
 
-**Cách 1:** Gõ `@appsec-research-orchestrator` trong Cursor chat.
+**Option 1:** Type `@appsec-research-orchestrator` in Cursor chat.
 
-**Cách 2:** Dòng đầu prompt:
+**Option 2:** First line of the prompt:
 
 ```text
 Use appsec-research-orchestrator (Mr P — Professional).
 ```
 
-Thêm `Execution mode:` nếu không dùng batch (mặc định là `batch`).
+Add `Execution mode:` when you do not want batch (the default is `batch`).
 
-### Trường bắt buộc (batch / interactive)
+### Required fields (batch / interactive)
 
-| Trường | Ví dụ |
-|--------|-------|
+| Field | Example |
+|-------|---------|
 | Research Topic | `SSRF prevention in microservices` |
 | Category | `application-security` |
 | Difficulty | `beginner` / `intermediate` / `advanced` |
@@ -57,20 +57,20 @@ Thêm `Execution mode:` nếu không dùng batch (mặc định là `batch`).
 | Last updated | `2026-07-17` |
 | References requirement | `RFC/standards first, then OWASP` |
 
-Nếu pre-flight tìm thấy topic trùng trong `knowledge/`, cung cấp thêm `Related` hoặc để Mr P ghi trong job plan.
+If pre-flight finds an overlapping topic in `knowledge/`, add `Related` or let Mr P record it in the job plan.
 
 ---
 
-## 3. Bốn execution mode
+## 3. Four execution modes
 
-| Mode | Khi nào dùng | Output chính |
-|------|--------------|--------------|
-| `batch` (mặc định) | Muốn KB đầy đủ một lần | `SecurityResearchJob` → role stubs → KB topic(s) |
-| `interactive` | Muốn review từng Mr, hỏi/sửa trước bước tiếp | Một Mr mỗi turn + `## Checkpoint` |
-| `qa-only` | Hỏi khái niệm nhanh, không cần KB | `## Mr QA (Query Assistant)` |
-| `single-role` | Cần một góc cụ thể | Một `### Mr X (...)` stub, không KB final |
+| Mode | When | Main output |
+|------|------|-------------|
+| `batch` (default) | You want a full KB in one pass | `SecurityResearchJob` → role stubs → KB topic(s) |
+| `interactive` | You want to review each Mr and edit before the next step | One Mr per turn + `## Checkpoint` |
+| `qa-only` | A short concept question, no KB | `## Mr QA (Query Assistant)` |
+| `single-role` | One specific angle | One `### Mr X (...)` stub, no final KB |
 
-Chi tiết protocol interactive: [`interactive-mode.md`](interactive-mode.md).
+Interactive protocol: [`interactive-mode.md`](interactive-mode.md).
 
 ```text
 Batch:       Job → [split?] → all stubs → KB
@@ -81,47 +81,47 @@ Single-role: One Mr stub
 
 ---
 
-## 4. Đội ngũ — thành viên, chức năng, nhiệm vụ
+## 4. The team — members, function, task
 
-**Mnemonic chain** (dễ nhớ): Professional → Analyst → Strategist → Hazard → Realist → Builder → Qualifier → Writer (P → A → S → H → R → B → Q → W).
+**Mnemonic chain**: Professional → Analyst → Strategist → Hazard → Realist → Builder → Qualifier → Writer (P → A → S → H → R → B → Q → W).
 
-| Thành viên | Chức năng | Nhiệm vụ chính | KB sections |
-|------------|-----------|----------------|-------------|
-| **Mr P (Professional)** | Điều phối | Pre-flight, dedup `knowledge/`, job plan, phối hợp team | — |
-| **Mr A (Analyst)** | Phân tích lý thuyết | Cơ chế hoạt động, terminology; không viết controls trong phần theory | `#3`, `#4`, tối thiểu `#1–#2` |
-| **Mr S (Strategist)** | Kiến trúc bảo mật | Threat model, trust boundaries, attack surface, in/out scope | `#7`, `#1` |
-| **Mr H (Hazard)** | Rủi ro / lỗi | Failure modes, common mistakes — **defensive framing**, không exploit walkthrough | `#8` |
-| **Mr R (Realist)** | Phản biện | Assumptions, edge cases — nơi defense có thể fail | `#7`, `#8` |
-| **Mr B (Builder)** | Phòng thủ | Mitigations, best practices, verification signals | `#7`, `#9`, `#10` |
-| **Mr Q (Qualifier)** | Thư viện tri thức | Evidence pack, related links, qualify claims | `#11`, `#12` |
-| **Mr W (Writer)** | Biên tập | Merge stubs → KB final, dedupe, reconciliation, quality gates | `#1–#12` |
-| **Mr QA (Query Assistant)** | Hỏi đáp | Giải thích stub, terminology, gợi ý `Proceed` / `Amend` | — (interactive-only) |
+| Member | Function | Main task | KB sections |
+|--------|----------|-----------|-------------|
+| **Mr P (Professional)** | Coordinate | Pre-flight, dedup `knowledge/`, job plan, run the team | — |
+| **Mr A (Analyst)** | Theory | How the mechanism works, terminology; no controls in the theory section | `#3`, `#4`, at least `#1–#2` |
+| **Mr S (Strategist)** | Security architecture | Threat model, trust boundaries, attack surface, in/out of scope | `#7`, `#1` |
+| **Mr H (Hazard)** | Risk / failure | Failure modes and common mistakes — **defensive framing**, no exploit walkthrough | `#8` |
+| **Mr R (Realist)** | Challenge | Assumptions and edge cases — where a defense can fail | `#7`, `#8` |
+| **Mr B (Builder)** | Defense | Mitigations, best practices, verification signals | `#7`, `#9`, `#10` |
+| **Mr Q (Qualifier)** | Evidence library | Evidence pack, related links, qualify claims | `#11`, `#12` |
+| **Mr W (Writer)** | Edit | Merge stubs into the final KB, dedupe, reconciliation, quality gates | `#1–#12` |
+| **Mr QA (Query Assistant)** | Q&A | Explain a stub or a term, and suggest `Proceed` / `Amend` | — (interactive only) |
 
-### Thứ tự pipeline (bắt buộc)
+### Pipeline order (required)
 
 ```text
 Mr A (Analyst) → Mr S (Strategist) → Mr H (Hazard) → Mr R (Realist) → Mr B (Builder) → Mr Q (Qualifier) → Mr W (Writer)
 ```
 
-**Mr QA** không nằm trong chuỗi trên — gọi on-demand tại checkpoint hoặc qua mode `qa-only`.
+**Mr QA** is not in that chain. Call him on demand at a checkpoint, or through `qa-only`.
 
-**Lưu ý:** Mr H chạy **trước** Mr B để mỗi item `#10` (mitigation) có thể map về `#8` (failure mode) hoặc edge case từ Mr R.
+Mr H runs **before** Mr B so each `#10` item (mitigation) can map back to `#8` (failure mode) or to an edge case from Mr R.
 
-Bảng đầy đủ và quy tắc đặt tên: [`role-glossary.md`](role-glossary.md).
-
----
-
-## 5. Kịch bản sử dụng
-
-Mỗi kịch bản: **Mục tiêu** → **Prompt** (copy-paste) → **Kỳ vọng** → **Bước tiếp theo**.
-
-Prompt đầy đủ: [`prompt-template.md`](prompt-template.md).
+Full table and naming rules: [`role-glossary.md`](role-glossary.md).
 
 ---
 
-### Kịch bản 1 — Nghiên cứu topic mới, nhận KB một lần
+## 5. Scenarios
 
-**Mục tiêu:** Topic mới, tin tưởng pipeline, muốn full KB trong một response.
+Each scenario: **Goal** → **Prompt** (copy-paste) → **Expect** → **Next step**.
+
+Full prompts: [`prompt-template.md`](prompt-template.md).
+
+---
+
+### Scenario 1 — Research a new topic and get the KB in one pass
+
+**Goal:** A new topic. You trust the pipeline and want a full KB in one response.
 
 **Prompt:**
 
@@ -138,25 +138,25 @@ Check knowledge/ for duplicates before writing.
 Output: SecurityResearchJob YAML first, then role stubs, then KB topic(s) (#1–#12). Output mode: propose file path.
 ```
 
-**Kỳ vọng:** `## SecurityResearchJob` → `## Role outputs (internal)` (tất cả Mr) → `## KB topic(s)` với `**Proposed path**:`.
+**Expect:** `## SecurityResearchJob` → `## Role outputs (internal)` (every Mr) → `## KB topic(s)` with `**Proposed path**:`.
 
-**Bước tiếp theo:** Review KB, chỉnh tay hoặc `write to knowledge/` nếu muốn ghi file.
+**Next step:** Review the KB, edit by hand, or use `write to knowledge/` when you want the file written.
 
 ---
 
-### Kịch bản 2 — Topic rộng, cần confirm split trước
+### Scenario 2 — A broad topic that needs a split confirmed first
 
-**Mục tiêu:** Topic span nhiều “mechanism axis”; muốn Mr P đề xuất split và bạn duyệt trước khi chạy roles.
+**Goal:** The topic spans several mechanism axes. You want Mr P to propose a split and you approve it before roles run.
 
-**Prompt:** Giống batch, thêm dòng:
+**Prompt:** Same as batch, plus:
 
 ```text
 If too broad, split into subtopics (atomic documents) and confirm split plan first.
 ```
 
-**Kỳ vọng:** Job YAML có `split_confirmation.required: true` — agent **dừng** sau job plan, chưa emit stubs/KB.
+**Expect:** Job YAML has `split_confirmation.required: true`. The agent **stops** after the job plan and does not emit stubs or a KB yet.
 
-**Bước tiếp theo:** Reply một trong:
+**Next step:** Reply with one of:
 
 ```text
 Approve split plan: all 3 subtopics. Proceed.
@@ -168,9 +168,9 @@ Merge to 1 doc: <title>. Proceed.
 
 ---
 
-### Kịch bản 3 — Review từng Mr, sửa giữa chừng
+### Scenario 3 — Review each Mr and edit between steps
 
-**Mục tiêu:** Kiểm soát từng bước; không nhận full dump một lần.
+**Goal:** Control each step. Do not take a full dump at once.
 
 **Prompt:**
 
@@ -186,31 +186,31 @@ References requirement: RFC/standards first, then OWASP.
 Output mode: propose file path.
 ```
 
-**Kỳ vọng:** Turn 1 = Job YAML + Mr A stub + `## Checkpoint`. Mỗi turn sau = tối đa một Mr + Checkpoint.
+**Expect:** Turn 1 = job YAML + Mr A stub + `## Checkpoint`. Each later turn = at most one Mr + a Checkpoint.
 
-**Bước tiếp theo:** Reply `Proceed` để sang Mr tiếp theo.
+**Next step:** Reply `Proceed` to run the next Mr.
 
 ---
 
-### Kịch bản 4 — Hỏi Mr QA tại checkpoint
+### Scenario 4 — Ask Mr QA at a checkpoint
 
-**Mục tiêu:** Làm rõ stub vừa emit hoặc terminology trước khi tiếp tục.
+**Goal:** Clarify the stub just emitted, or a term, before continuing.
 
-**Prompt:** (Trong interactive, sau khi nhận Checkpoint)
+**Prompt:** (during interactive, after a Checkpoint)
 
 ```text
 Ask Mr QA: What is the difference between egress filtering and SSRF allowlists?
 ```
 
-**Kỳ vọng:** `## Mr QA (Query Assistant)` + Checkpoint (**Next** role không đổi).
+**Expect:** `## Mr QA (Query Assistant)` + Checkpoint. The **Next** role does not change.
 
-**Bước tiếp theo:** `Proceed` hoặc `Amend Mr X: ...` nếu cần sửa stub.
+**Next step:** `Proceed`, or `Amend Mr X: ...` if the stub needs a change.
 
 ---
 
-### Kịch bản 5 — Amend stub đã emit
+### Scenario 5 — Amend a stub that was already emitted
 
-**Mục tiêu:** Sửa output của một Mr; invalidate các Mr downstream cùng subtopic.
+**Goal:** Change one Mr's output and invalidate the downstream Mrs for that subtopic.
 
 **Prompt:**
 
@@ -218,39 +218,39 @@ Ask Mr QA: What is the difference between egress filtering and SSRF allowlists?
 Amend Mr H: Add failure mode for DNS rebinding in internal metadata access.
 ```
 
-**Kỳ vọng:** Mr H stub được re-emit; stubs sau H (R, B, Q, W) bị invalidate cho subtopic đó.
+**Expect:** The Mr H stub is emitted again. Stubs after H (R, B, Q, W) are invalidated for that subtopic.
 
-**Bước tiếp theo:** `Proceed` để chạy lại từ Mr R (hoặc role tiếp theo trong job state).
+**Next step:** `Proceed` to rerun from Mr R (or the next role in the job state).
 
 ---
 
-### Kịch bản 6 — Dừng và resume sau
+### Scenario 6 — Stop and resume later
 
-**Mục tiêu:** Tạm dừng giữa session; tiếp tục sau.
+**Goal:** Pause mid-session and continue later.
 
-**Dừng:**
+**Stop:**
 
 ```text
 Abort
 ```
 
-**Resume (session mới):**
+**Resume (new session):**
 
 ```text
 Resume interactive
-[paste hoặc reference SecurityResearchJob YAML từ turn trước]
+[paste or reference the SecurityResearchJob YAML from the previous turn]
 Proceed
 ```
 
-**Kỳ vọng:** Agent re-emit job YAML với `interactive` state cập nhật, tiếp từ `next_role`.
+**Expect:** The agent re-emits the job YAML with the `interactive` state updated and continues from `next_role`.
 
-**Lưu ý:** Stubs không còn trong context = không hợp lệ — cần paste lại hoặc re-run từ role bị mất. Chi tiết: [`interactive-mode.md`](interactive-mode.md).
+Stubs that are no longer in context are not valid. Paste them again or rerun from the missing role. Detail: [`interactive-mode.md`](interactive-mode.md).
 
 ---
 
-### Kịch bản 7 — Hỏi khái niệm nhanh, không KB
+### Scenario 7 — A short concept question, no KB
 
-**Mục tiêu:** Câu hỏi AppSec đơn lẻ, không cần pipeline hay KB.
+**Goal:** One AppSec question, with no pipeline and no KB.
 
 **Prompt:**
 
@@ -262,13 +262,13 @@ Topic: HTTP cache poisoning.
 Ask Mr QA: When should I use Vary: Cookie vs marking responses private?
 ```
 
-**Kỳ vọng:** Chỉ `## Mr QA (Query Assistant)` — không job YAML, không stubs, không KB.
+**Expect:** Only `## Mr QA (Query Assistant)`. No job YAML, no stubs, no KB.
 
 ---
 
-### Kịch bản 8 — Chỉ cần failure modes
+### Scenario 8 — Failure modes only
 
-**Mục tiêu:** Lấy góc Hazard mà không chạy full pipeline.
+**Goal:** The Hazard angle, without the full pipeline.
 
 **Prompt:**
 
@@ -281,15 +281,15 @@ Topic: JWT alg confusion.
 Question: List common failure modes (defensive framing only).
 ```
 
-**Kỳ vọng:** `## Role outputs (internal)` với một heading `### Mr H (Hazard)`.
+**Expect:** `## Role outputs (internal)` with one heading `### Mr H (Hazard)`.
 
-**Các role khác:** `Mr A (Analyst)`, `Mr S (Strategist)`, `Mr R (Realist)`, `Mr B (Builder)`, `Mr Q (Qualifier)`.
+**Other roles:** `Mr A (Analyst)`, `Mr S (Strategist)`, `Mr R (Realist)`, `Mr B (Builder)`, `Mr Q (Qualifier)`.
 
 ---
 
-### Kịch bản 9 — Chỉ cần evidence pack
+### Scenario 9 — Evidence pack only
 
-**Mục tiêu:** Thu thập references và qualify claims cho một topic.
+**Goal:** Collect references and qualify claims for one topic.
 
 **Prompt:**
 
@@ -302,74 +302,74 @@ Topic: OAuth 2.0 PKCE for public clients.
 Question: List RFC/standards and OWASP references for PKCE claims; flag anything that needs evidence.
 ```
 
-**Kỳ vọng:** Stub Mr Q với evidence-oriented bullets, không KB final.
+**Expect:** An Mr Q stub with evidence-oriented bullets, and no final KB.
 
 ---
 
-### Kịch bản 10 — Chọn orchestrator hay kb-write-topic
+### Scenario 10 — Orchestrator or kb-write-topic
 
-| Tình huống | Chọn |
-|------------|------|
-| Topic mới, cần threat + failure modes + mitigations + evidence | `appsec-research-orchestrator` batch |
-| Muốn review/sửa từng bước | `interactive` |
-| Một câu hỏi ngắn | `qa-only` |
-| Chỉ cần threat model hoặc failure modes | `single-role` |
-| Đã có outline, chỉ cần format KB | `kb-write-topic` |
-
----
-
-## 6. Lệnh reply trong interactive mode
-
-Sau mỗi Checkpoint, reply **một** trong các lệnh sau:
-
-| Lệnh | Hành vi |
-|------|---------|
-| `Proceed` | Chạy Mr tiếp theo |
-| `Ask Mr QA: <câu hỏi>` | Mr QA trả lời; pipeline không advance |
-| `Amend Mr X: <thay đổi>` | Sửa stub Mr X; invalidate downstream |
-| `Skip to Mr W` | Merge stubs đã có (cảnh báo: pipeline chưa đủ) |
-| `Abort` | Dừng; giữ job state để resume |
-
-Split confirmation: `Approve split plan: ...` / `Merge to 1 doc: ...` — xem [`interactive-mode.md`](interactive-mode.md).
-
-Ví dụ turn interactive: [`../example-interactive-turn.md`](../example-interactive-turn.md).
+| Situation | Choose |
+|-----------|--------|
+| New topic that needs threat, failure modes, mitigations, and evidence | `appsec-research-orchestrator` batch |
+| Review or edit each step | `interactive` |
+| One short question | `qa-only` |
+| Threat model or failure modes only | `single-role` |
+| You already have an outline and only need KB format | `kb-write-topic` |
 
 ---
 
-## 7. Output và chất lượng
+## 6. Reply commands in interactive mode
 
-### Output modes (giao file)
+After each Checkpoint, reply with **one** of these:
 
-| Mode | Đề xuất path | Ghi file |
-|------|--------------|----------|
-| `propose file path` (mặc định) | Có (`**Proposed path**:`) | Không |
-| `chat-only` | Không | Không |
-| `write to knowledge/` | Có | Có (không overwrite không confirm) |
+| Command | Behavior |
+|---------|----------|
+| `Proceed` | Run the next Mr |
+| `Ask Mr QA: <question>` | Mr QA answers; the pipeline does not advance |
+| `Amend Mr X: <change>` | Revise Mr X's stub; invalidate downstream |
+| `Skip to Mr W` | Merge the stubs already on hand (warning: the pipeline is not complete) |
+| `Abort` | Stop; keep job state so you can resume |
 
-Path: `knowledge/<folder>/<kebab-case>.md` — folder = segment đầu của `category`.
+Split confirmation: `Approve split plan: ...` / `Merge to 1 doc: ...` — see [`interactive-mode.md`](interactive-mode.md).
 
-Category taxonomy: ưu tiên `knowledge/README.md` của repo đích; fallback [`../knowledge-taxonomy.md`](../knowledge-taxonomy.md).
-
-### Quality gates (tóm tắt)
-
-- **One Concept = One Home** — dedup `knowledge/` trước khi viết; cross-link `#11`, không copy core content.
-- **Evidence strictness** — `#12`: ≥2 RFC/standards + ≥1 OWASP (hoặc exception có ghi chú).
-- **Defensive depth** — khi `defensive_scope` non-empty: `#9` có ≥2 verification signals.
-- **Reconciliation** — mỗi item `#10` map về `#8` hoặc edge case Mr R.
-- **Theory-first 70/30** — theory ở `#3`/`#4`; defensive ở `#7`–`#10`.
+Example interactive turn: [`../example-interactive-turn.md`](../example-interactive-turn.md).
 
 ---
 
-## 8. Tài liệu tham chiếu
+## 7. Output and quality
 
-| Tài liệu | Nội dung |
+### Output modes (how the file is delivered)
+
+| Mode | Propose a path | Write the file |
+|------|----------------|----------------|
+| `propose file path` (default) | Yes (`**Proposed path**:`) | No |
+| `chat-only` | No | No |
+| `write to knowledge/` | Yes | Yes (do not overwrite without confirmation) |
+
+Path: `knowledge/<folder>/<kebab-case>.md`. The folder is the first segment of `category`.
+
+Category taxonomy: prefer `knowledge/README.md` in the target repo; otherwise [`../knowledge-taxonomy.md`](../knowledge-taxonomy.md).
+
+### Quality gates (summary)
+
+- **One Concept = One Home** — dedup `knowledge/` before writing; cross-link `#11`; do not copy core content.
+- **Evidence strictness** — `#12`: at least 2 RFC/standards plus at least 1 OWASP item (or a noted exception).
+- **Defensive depth** — when `defensive_scope` is non-empty: `#9` has at least 2 verification signals.
+- **Reconciliation** — every `#10` item maps to `#8` or to an Mr R edge case.
+- **Theory-first 70/30** — theory in `#3` / `#4`; defense in `#7`–`#10`.
+
+---
+
+## 8. Reference docs
+
+| Document | Contents |
 |----------|----------|
 | [SKILL.md](../../SKILL.md) | Agent contract (runtime) |
-| [role-glossary.md](role-glossary.md) | Tên persona (SSoT) |
-| [role-output-contract.md](role-output-contract.md) | Ràng buộc từng Mr |
-| [job-schema.md](job-schema.md) | Schema `SecurityResearchJob` |
+| [role-glossary.md](role-glossary.md) | Persona names (SSoT) |
+| [role-output-contract.md](role-output-contract.md) | Constraints for each Mr |
+| [job-schema.md](job-schema.md) | `SecurityResearchJob` schema |
 | [interactive-mode.md](interactive-mode.md) | Checkpoint, resume, amend (SSoT) |
-| [prompt-template.md](prompt-template.md) | Prompt copy-paste (SSoT) |
+| [prompt-template.md](prompt-template.md) | Copy-paste prompts (SSoT) |
 | [README.md](README.md) | Pipeline overview |
 | [knowledge-taxonomy.md](../knowledge-taxonomy.md) | Domain taxonomy fallback |
-| [knowledge-base-topic-template.md](../knowledge-base-topic-template.md) | Template 12 section |
+| [knowledge-base-topic-template.md](../knowledge-base-topic-template.md) | 12-section template |

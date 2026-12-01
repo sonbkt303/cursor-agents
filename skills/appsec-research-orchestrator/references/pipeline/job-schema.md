@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Schema chuẩn hóa mỗi lần research thành một job có thể điều phối. **Bắt buộc emit** trước khi viết nội dung KB final (trừ `qa-only` và `single-role`).
+This schema turns each research run into a job the pipeline can coordinate. **Emit it** before writing the final KB (except `qa-only` and `single-role`).
 
 Runtime source of truth cho execution: [`../../SKILL.md`](../../SKILL.md) (cursor-agents: `skills/appsec-research-orchestrator/SKILL.md`).
 
@@ -12,11 +12,11 @@ Interactive protocol: [`interactive-mode.md`](interactive-mode.md).
 
 ## Emit contract (mandatory)
 
-1. **When**: Sau pre-flight (dedup + category resolution), **trước** role stubs và KB final.
-2. **Where**: Block YAML fenced đầu tiên trong response, heading `## SecurityResearchJob`.
-3. **Gate**: Không viết `## Role outputs` hay KB final cho đến khi job plan đã emit.
-4. **Confirmation**: Nếu `split_confirmation.required` là `true`, dừng và hỏi user trước khi tiếp tục.
-5. **Interactive**: Một pipeline role per turn; emit `## Checkpoint` sau mỗi role — xem [`interactive-mode.md`](interactive-mode.md).
+1. **When**: After pre-flight (dedup and category resolution), **before** role stubs and the final KB.
+2. **Where**: The first fenced YAML block in the response, heading `## SecurityResearchJob`.
+3. **Gate**: Do not write `## Role outputs` or the final KB until the job plan has been emitted.
+4. **Confirmation**: When `split_confirmation.required` is `true`, stop and ask the user before continuing.
+5. **Interactive**: One pipeline role per turn; emit `## Checkpoint` after each role — see [`interactive-mode.md`](interactive-mode.md).
 
 ## Execution modes
 
@@ -102,13 +102,13 @@ roles:
 ## Path resolution
 
 - `proposed_path` = `knowledge/<folder>/<kebab-case>.md`
-- `category` frontmatter có thể dùng slash (`networking/http`); **folder** luôn là segment đầu tiên (`networking/`).
-- Ví dụ: `category: networking/http` → `knowledge/networking/tcp-overview.md`
+- `category` frontmatter may use a slash (`networking/http`). The **folder** is always the first segment (`networking/`).
+- Example: `category: networking/http` → `knowledge/networking/tcp-overview.md`
 - Category taxonomy: target repo `knowledge/README.md` if present; else [`../knowledge-taxonomy.md`](../knowledge-taxonomy.md).
 
 ## Section mapping (role -> KB blocks)
 
-Execute **tuần tự** Mr A (Analyst) → Mr S (Strategist) → Mr H (Hazard) → Mr R (Realist) → Mr B (Builder) → Mr Q (Qualifier) → Mr W (Writer) (không gộp song song).
+Run **in order** Mr A (Analyst) → Mr S (Strategist) → Mr H (Hazard) → Mr R (Realist) → Mr B (Builder) → Mr Q (Qualifier) → Mr W (Writer). Do not run them in parallel.
 
 - Mr A (Analyst): `#3`, `#4` (+ minimal `#1–#2`)
 - Mr S (Strategist): `#7` (threat summary + trust boundaries), scope in `#1`/`#7`
@@ -122,15 +122,15 @@ Mr QA (Query Assistant): interactive-only; not in this chain — see [`interacti
 
 ## `#9` gate
 
-- Nếu `defensive_scope` **non-empty** → `#9` bắt buộc, ít nhất 2 verification signals.
-- Nếu job plan bị bỏ qua: mặc định `defensive_scope` non-empty cho mọi AppSec research topic (trừ khi user chỉ yêu cầu pure theory).
+- When `defensive_scope` is **non-empty**, `#9` is required and needs at least 2 verification signals.
+- When the job plan is skipped, default `defensive_scope` to non-empty for every AppSec research topic, unless the user asked for pure theory only.
 
 ## Subtopic splitting heuristics
 
-Split khi các trục sau xuất hiện đồng thời và quá rộng:
+Split when these axes show up together and the topic is too broad:
 
 - Mechanism semantics
 - Trust boundaries & threat scenarios
 - Defensive verification & observability signals
 
-Confirm split khi user yêu cầu single doc **hoặc** `subtopics.length > 3`.
+Confirm the split when the user asked for a single document **or** `subtopics.length > 3`.

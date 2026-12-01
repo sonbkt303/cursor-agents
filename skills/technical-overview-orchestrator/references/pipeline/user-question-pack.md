@@ -19,7 +19,7 @@ When `job.yaml` exists and `project_name` ≠ the business-discovery project:
 
 | id | prompt | options |
 |----|--------|---------|
-| `tov_project_conflict` | Folder `artifacts/technical-overview/` đang giữ job khác. Bạn muốn làm gì? | `overwrite` (Tôi đã copy folder cũ ra ngoài — ghi đè), `abort` (Dừng) |
+| `tov_project_conflict` | Folder `artifacts/technical-overview/` already holds another job. What do you want to do? | `overwrite` (I copied the old folder aside — overwrite), `abort` (Stop) |
 
 This skill does not create `artifacts/technical-overview/<project-slug>/`.
 
@@ -31,10 +31,10 @@ One `AskQuestion`, four questions. Each question's last option is the source-of-
 
 | id | prompt | options |
 |----|--------|---------|
-| `Q-sites` | Phạm vi nhà máy / chi nhánh cho phân quyền dữ liệu? | `one_site` (Một nhà máy), `multi_site` (Nhiều nhà máy), `use_overview` (Làm đúng business overview, không thêm giả định) |
-| `Q-auth` | Cách đăng nhập ở mức nghiệp vụ? | `local` (Tài khoản nội bộ), `sso` (SSO / tài khoản công ty có sẵn), `undecided` (Chưa chốt — ghi là giả định), `use_overview` (Làm đúng business overview) |
-| `Q-approval` | Độ sâu phê duyệt dùng chung? | `single` (Một cấp), `multi` (Nhiều cấp), `use_overview` (Làm đúng business overview) |
-| `Q-scope` | Ai được xem số liệu của đơn vị nào? | `by_org` (Theo đơn vị trên cây tổ chức), `company` (Toàn công ty với người được cấp), `use_overview` (Làm đúng business overview) |
+| `Q-sites` | Which sites or branches does data access cover? | `one_site` (One site), `multi_site` (Several sites), `use_overview` (Follow the business overview; do not add an assumption) |
+| `Q-auth` | How do people sign in, at the business level? | `local` (Internal accounts), `sso` (SSO / an existing company account), `undecided` (Not decided — record as an assumption), `use_overview` (Follow the business overview) |
+| `Q-approval` | How deep is the shared approval chain? | `single` (One level), `multi` (Several levels), `use_overview` (Follow the business overview) |
+| `Q-scope` | Who may see which unit's figures? | `by_org` (By unit on the org tree), `company` (The whole company, for people who are granted access), `use_overview` (Follow the business overview) |
 
 Map answers into the job:
 
@@ -45,11 +45,11 @@ blocking_questions:
   answers:
     - id: Q-sites
       selected: [use_overview]
-      labels: ["Làm đúng business overview, không thêm giả định"]
+      labels: ["Follow the business overview; do not add an assumption"]
       note: ""
 ```
 
-`undecided` and any option other than `use_overview` is an assumption. P records it as chưa chốt unless the business overview already states that fact. Confirmed answers that match the overview may be written as decisions in `decisions.md` with source `Q-*`.
+`undecided` and any option other than `use_overview` is an assumption. P records it as not decided (`chưa chốt` when `locale` is `vi`) unless the business overview already states that fact. Confirmed answers that match the overview may be written as decisions in `decisions.md` with source `Q-*`.
 
 Emit `## Checkpoint` with `Next: P` when resolved.
 
@@ -59,20 +59,20 @@ One `AskQuestion` — **allow_multiple: false**:
 
 | id | prompt | options |
 |----|--------|---------|
-| `tov_user_gate` | Điểm review: {score}/100 — {verdict}. Bạn muốn làm gì tiếp? | See below |
+| `tov_user_gate` | Review score: {score}/100 — {verdict}. What next? | See below |
 
 | option `id` | When shown | label |
 |-------------|------------|-------|
-| `approve_writer` | score ≥ threshold AND verdict PASS or PASS_WITH_NOTES | **Chốt và viết technical overview** |
-| `revise_with_feedback` | always | **Góp ý để sửa draft** — hỏi tiếp một câu nội dung |
-| `proceed_anyway` | score < threshold OR FAIL | **Vẫn viết** (chấp nhận rủi ro) |
-| `abort` | always | **Dừng** — giữ artifact để resume |
+| `approve_writer` | score ≥ threshold AND verdict PASS or PASS_WITH_NOTES | **Approve and write the technical overview** |
+| `revise_with_feedback` | always | **Send feedback to revise the draft** — then ask one follow-up |
+| `proceed_anyway` | score < threshold OR FAIL | **Write anyway** (accept the risk) |
+| `abort` | always | **Stop** — keep artifacts so the job can resume |
 
 After `revise_with_feedback`, a second `AskQuestion`:
 
 | id | prompt | options |
 |----|--------|---------|
-| `tov_feedback` | Góp ý nằm ở đâu? | `decomposition` (Sai nhóm chức năng trong phân hệ), `dependency` (Sai phụ thuộc), `naming` (Sai tên hoặc mã), `assumption` (Sai giả định), `other` (Khác — mô tả thêm trong chat) |
+| `tov_feedback` | Where does the feedback apply? | `decomposition` (Wrong capability groups inside a module), `dependency` (Wrong dependency), `naming` (Wrong name or code), `assumption` (Wrong assumption), `other` (Other — add a note in chat) |
 
 If the feedback adds, removes, or renames a subsystem, or contradicts the business overview: do not call P. Tell the user to update business discovery first.
 
