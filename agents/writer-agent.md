@@ -128,6 +128,8 @@ Golden reference: `license_app/docs/architecture/entity-relationships.md`
 
 When the prompt names `templates/module-overview-template.md` or `templates/feature-design-template.md`, that skeleton wins over the generic module overview below. Do not change platform decisions, module decisions, feature scope, table owners, or column lists. Write each feature as `features/<id>/feature.md`. The folder name is the English id on the job. Do not write a flat `features/<id>.md`. Do not create a folder for a deferred feature.
 
+When the prompt names `templates/test-scenarios-template.md`, write `features/<id>/test_scenarios_draft.md` or `features/<id>/test_scenarios.md` and do not edit `feature.md`. The draft has no CSS and includes the draft info table. The delivered file pastes `templates/document-style.md` §3 and drops that table. Scenarios are main flow (`<ID>-MF-nn`), minor flow (`<ID>-MN-nn`), and edge case (`<ID>-EC-nn`). `<ID>` is the feature id in uppercase. Take every step and expected result from that feature's `feature.md`. A result the design does not state goes in Mục 5. Do not invent an error code, a column rule, or a branch.
+
 ### Module overview
 
 Sections: Capability summary → User flow → Architecture → Key data model.
@@ -277,6 +279,7 @@ These rules apply to architecture, spec, ADR, technical overview, module overvie
 5. Number figures: `Figure 1`, `Figure 2.1`, `Figure 6.1`. Customer BRD uses `Hình` when `locale` is `vi` and `Figure` when `locale` is `en`. Technical overview uses `Hình` when `locale` is `vi` and `Figure` when `locale` is `en`.
 6. Feature design and module overview: diagram labels are English (node, participant, entity, field, edge, subgraph title). Captions and prose follow the job locale. BRD mind maps stay in the job locale.
 7. Fit technical diagrams to one view with the compact init in `templates/document-style.md` §5 (12px type, labels wrap inside the node, tight spacing, `useMaxWidth`, panel SVG at `max-width: 100%`). Keep every node and the full label. Do not cap the node count and do not shorten label text. Use `flowchart TB` when a left-to-right row would overflow the panel.
+8. Database ER diagrams use the tighter ER init in that same section (10px, `entityPadding: 4`). Keep every column. Feature column, index, and foreign-key tables, and the module logical-data tables, are `<table class="schema-table">`.
 
 ## Mandatory section for pipeline integration
 

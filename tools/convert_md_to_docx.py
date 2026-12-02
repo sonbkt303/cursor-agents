@@ -134,7 +134,14 @@ class MarkdownToDocxConverter:
                         "actorMargin": 36,
                         "messageMargin": 28,
                     },
-                    "er": {"useMaxWidth": True},
+                    "er": {
+                        "useMaxWidth": True,
+                        "fontSize": 10,
+                        "entityPadding": 4,
+                        "minEntityWidth": 72,
+                        "minEntityHeight": 24,
+                        "diagramPadding": 6,
+                    },
                 }),
                 encoding="utf-8",
             )
@@ -266,7 +273,7 @@ class MarkdownToDocxConverter:
             line = line[:-1]
         return [cell.strip() for cell in line.split("|")]
 
-    def _add_table(self, rows: List[List[str]], small_font: bool = False):
+    def _add_table(self, rows: List[List[str]], small_font: bool = False, compact: bool = False):
         """Add a beautifully formatted table to the document."""
         if not rows or len(rows) < 1:
             return
@@ -321,12 +328,27 @@ class MarkdownToDocxConverter:
 
                 # Cell padding and alignment
                 cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-                paragraph.paragraph_format.space_before = Pt(4)
-                paragraph.paragraph_format.space_after = Pt(4)
+                pad = Pt(0 if compact else 4)
+                paragraph.paragraph_format.space_before = pad
+                paragraph.paragraph_format.space_after = pad
+                paragraph.paragraph_format.line_spacing = 1.0
+                if compact:
+                    self._set_cell_margin(cell, top=20, bottom=20, left=40, right=40)
 
                 # Set font size for all cell content
                 for run in paragraph.runs:
-                    run.font.size = Pt(9 if small_font else 10)
+                    run.font.size = Pt(8 if compact else 9 if small_font else 10)
+
+    def _set_cell_margin(self, cell, top=40, bottom=40, left=60, right=60):
+        """Set table cell margins in twips (dxa)."""
+        tc_pr = cell._element.get_or_add_tcPr()
+        tc_mar = OxmlElement("w:tcMar")
+        for edge, value in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+            node = OxmlElement(f"w:{edge}")
+            node.set(qn("w:w"), str(value))
+            node.set(qn("w:type"), "dxa")
+            tc_mar.append(node)
+        tc_pr.append(tc_mar)
 
     def _add_html_table(self, table_html: str, small_font: bool = False):
         """Render a raw HTML <table> as a Word table."""
@@ -335,7 +357,11 @@ class MarkdownToDocxConverter:
             cells = re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", row_html, re.I | re.S)
             rows.append([self._strip_html(c) for c in cells])
         if rows:
-            self._add_table(rows, small_font=small_font)
+            self._add_table(
+                rows,
+                small_font=small_font,
+                compact="schema-table" in table_html.lower(),
+            )
 
     def _parse_markdown_line(self, line: str) -> Tuple[str, str, int]:
         """Parse a markdown line and return its type, content, and level."""

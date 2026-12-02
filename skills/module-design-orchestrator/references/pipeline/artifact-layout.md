@@ -27,13 +27,15 @@ artifacts/03-modules/
     features/
       auth/                          # folder name is the English id
         feature_draft.md             # A — delete after the final is written
-        feature.md                   # W
+        feature.md                   # W — design
+        test_scenarios_draft.md      # W — after the user asks for test cases; delete after the test file
+        test_scenarios.md            # W — after the user accepts the draft
       permission/                    # only when in_scope
         feature_draft.md
         feature.md
 ```
 
-`<id>` is a short English capability name (`auth`, `permission`), per [`job-schema.md`](job-schema.md) section Feature id. One folder per feature. The files inside are always `feature.md` and `feature_draft.md`. Do not write `features/auth.md` and do not transliterate the mục 4.1 label (`features/xac-thuc/`).
+`<id>` is a short English capability name (`auth`, `permission`), per [`job-schema.md`](job-schema.md) section Feature id. One folder per feature. The design files inside are `feature.md` and `feature_draft.md`. After the test question is accepted, the same folder also holds `test_scenarios.md` and, until delivery, `test_scenarios_draft.md`. Do not write `features/auth.md` and do not transliterate the mục 4.1 label (`features/xac-thuc/`).
 
 A `deferred` feature has no folder. Sources live outside this folder: `artifacts/01-business-discovery/business_overview.md`, `artifacts/02-technical-overview/technical_overview.md`.
 
@@ -78,7 +80,7 @@ After the disk sync, the checkpoint includes:
 | User adds a feature | Create a new `features/<id>/feature_draft.md`. Do not overwrite an existing `features/<id>/feature.md` unless the user includes that feature in this revision |
 | User sends design feedback | Overwrite the matching draft, then V runs again |
 | Feedback changes a source | Do not edit drafts. Write `upstream_change_request.md` and stop |
-| Job **completed** | **Delete** drafts when the finals exist and the user did not say `Keep draft after final` |
+| Job **completed** | **Delete** design drafts when the design finals exist, and delete test drafts when `test_scenarios.md` exists, unless the user said `Keep draft after final` |
 
 ## Files that stay
 
@@ -88,7 +90,8 @@ After the disk sync, the checkpoint includes:
 - The module `job.yaml`
 - `review_report.md` — the last review
 - `choice_proposal.md` — the last parameter proposal
-- `module_overview.md` and `features/<id>/feature.md` — after W
+- `module_overview.md` and `features/<id>/feature.md` — after design W
+- `features/<id>/test_scenarios.md` — after the user accepts the test draft
 - `security_report.md` if S ran
 - `upstream_change_request.md` if it was issued
 

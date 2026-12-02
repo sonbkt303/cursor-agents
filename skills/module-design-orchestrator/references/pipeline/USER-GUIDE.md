@@ -12,6 +12,7 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 
 - Overview: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md)
 - Feature: [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
+- Test scenarios: [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md). Written only after you accept the question that follows a locked feature
 - Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
 - Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md` and `coding_conventions.md` are always English
 - Folder tree: [`artifact-layout.md`](artifact-layout.md)
@@ -32,6 +33,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 
 - **Draft**: markdown and mermaid for review. Do not send it out.
 - **Delivery**: `module_overview.md` and `features/<id>/feature.md`, after the module gate passes and you approve. `<id>` is an English folder (`features/auth/`), not the mục 4.1 label.
+- **Test scenarios**: `features/<id>/test_scenarios.md`, after you accept the question on a locked feature. The draft is `test_scenarios_draft.md` and has no CSS. Main flow, minor flow, and edge case come from that `feature.md`.
 - After the delivery is written, the skill **deletes drafts** unless you say `Keep draft after final`.
 - **`platform_decisions.md`**: four bullets — runtime, database, API style, and auth mechanism. You confirm the file before it is locked. Shared integration bullets (id type, time, error envelope, pagination) can be added one at a time after you accept that bullet. Locked once, reused by every module.
 - **`coding_conventions.md`**: project-wide code style. You confirm the file, or defer it and still design modules. Review does not score it.
@@ -52,6 +54,7 @@ artifacts/03-modules/
     features/
       auth/
         feature.md
+        test_scenarios.md          # after you accept the test question
       permission/
         feature.md
 ```
@@ -88,7 +91,9 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vi
 9. You read a short summary (scores, findings, decisions already stored), then approve, send design feedback, or ask for a source change.
 10. Design feedback sends A back to revise the row that owns the decision, then V scores again. It does not copy that value into a second file.
 11. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first. A different runtime, database, API style, or auth mechanism is `Adjust platform`, which asks the platform again, clears the parameter choices that hung off it, and proposes coding conventions again when those were already accepted.
-12. When you approve, Writer writes the finals. The reply names one module that is still not done. That module is a new job.
+12. When you approve, Writer writes the design files. If a selected feature has no `test_scenarios.md`, the same reply asks whether to write test cases. Skip records those features and does not ask them again.
+13. Yes writes `test_scenarios_draft.md` with no CSS: main flow, minor flow, and edge case, taken from the locked `feature.md`. You accept the draft, or send one revision that names the feature id.
+14. Writer then writes `test_scenarios.md`. When nothing is left to ask, the reply names one module that is still not done. That module is a new job.
 
 ## Roles
 
@@ -97,7 +102,7 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vi
 | A | `platform_proposal.md`, `coding_convention_proposal.md`, `choice_proposal.md`, or the drafts |
 | V | `review_report.md` |
 | S | `security_report.md` when a feature touches identity or access |
-| W | `module_overview.md`, `features/<id>/feature.md` |
+| W | `module_overview.md`, `features/<id>/feature.md`. After you accept the test question: `test_scenarios_draft.md`, then `test_scenarios.md` |
 
 ## After each step
 
@@ -114,7 +119,7 @@ Replace the output dir with the module folder named in the checkpoint.
 
 ## Next step
 
-This skill is step 3 of 3. It runs only after business discovery and the technical overview are both `completed`. When the module delivery is `completed`, the skill stops. The next module is a new job of this same skill. An earlier stage reopens only when you ask to change that source.
+This skill is step 3 of 3. It runs only after business discovery and the technical overview are both `completed`. When the module delivery is `completed`, the skill stops. A locked feature that still has no `test_scenarios.md`, and was not skipped, is asked before that stop. The next module is a new job of this same skill. An earlier stage reopens only when you ask to change that source.
 
 ## Setup
 

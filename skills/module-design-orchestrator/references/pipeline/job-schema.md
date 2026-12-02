@@ -36,10 +36,13 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | User gate | `user_gate.*`, `status` → `approved_for_write` when writer is approved |
 | Design feedback | `user_gate.feedback_class: design`, `retry.architecture: 0`, `status: draft` |
 | Source feedback | `user_gate.feedback_class`, `status: blocked_on_source` |
-| W done | `status: completed`, `interactive.next_role: done` |
+| W design done | `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` and `interactive.next_role: done` |
+| Test question | `tests.selected` or `tests.skipped`. Skip with no candidate left sets `status: completed` |
+| Test draft written | `tests.status: review`, `interactive.next_role: user_test_review` |
+| Test file written | `tests.delivered`, drop those ids from `tests.stale`. `status: completed` when no candidate remains |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before choices or drafts. If conventions are `open`, run that gate before choices or drafts.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before choices or drafts. If conventions are `open`, run that gate before choices or drafts. When `status` is `tests`, continue at `interactive.next_role` and do not return to A.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -56,11 +59,12 @@ customer_name: "<from technical overview job>"
 project_name: "<from technical overview job>"
 locale: vi  # vi | en
 
-status: draft  # draft | blocked | stale | platform | approved_for_write | completed | aborted | blocked_on_source
+status: draft  # draft | blocked | stale | platform | approved_for_write | tests | completed | aborted | blocked_on_source
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
 template_feature: "templates/feature-design-template.md"
+template_tests: "templates/test-scenarios-template.md"
 
 source:
   business_overview: "artifacts/01-business-discovery/business_overview.md"
@@ -114,6 +118,8 @@ artifacts:
     - id: auth
       draft: "artifacts/03-modules/M01-auth-rbac/features/auth/feature_draft.md"
       final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
+      test_draft: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios_draft.md"
+      test_final: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios.md"
 
 stale:
   is_stale: false
@@ -135,12 +141,20 @@ user_gate:
   feedback: ""
   feedback_class: ""  # design | technical_source | business_source
 
+tests:
+  status: open  # open | drafting | review | skipped | completed
+  skipped: []    # in_scope ids the user chose not to write
+  selected: []   # ids being written this round
+  delivered: []  # ids whose test_scenarios.md was written by this gate
+  stale: []      # ids whose feature.md changed after a test file existed
+  review_rounds: 0  # edits of the test draft. max 3
+
 retry:
   architecture: 0  # consecutive review or security FAILs; design feedback resets to 0
   max_per_role: 2
 
 interactive:
-  next_role: platform  # platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | done | blocked_on_source
+  next_role: platform  # platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
   completed_roles: []
 ```
 
@@ -158,7 +172,11 @@ draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
-approved_for_write → completed (finals delivered)
+approved_for_write → tests (design finals exist and a test candidate remains)
+approved_for_write → completed (design finals exist and no test candidate remains)
+tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
+tests → tests (the test draft is written, or the user asks to revise it)
+completed → tests (resume finds an in-scope feature with no test_scenarios.md that is not in tests.skipped)
 draft → blocked_on_source (feedback class is technical_source or business_source)
 blocked_on_source → stale (a source hash changed and the user said resume)
 * → aborted
@@ -286,7 +304,7 @@ Open: <count or none>
 The folder name is a short English capability name. It is not a transliteration of the mục 4.1 label.
 
 - Lowercase ASCII kebab-case: `auth`, `login`, `permission`
-- One folder per in-scope feature: `features/<id>/feature.md` and `features/<id>/feature_draft.md`
+- One folder per in-scope feature: `features/<id>/feature.md` and `features/<id>/feature_draft.md`. After the test question is accepted, the same folder holds `test_scenarios.md` and, until that file is written, `test_scenarios_draft.md`
 - Do not write a flat `features/<id>.md`. Do not transliterate the 4.1 label (`xac-thuc`, `phan-quyen`)
 - `scope.features[].name` keeps the 4.1 label. `scope.features[].id` is the English folder name
 - The host assigns the id from the glossary below when the label matches. Otherwise it picks a short English name. Two groups in one module do not share an id

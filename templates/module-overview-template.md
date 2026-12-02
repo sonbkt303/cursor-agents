@@ -50,6 +50,8 @@ Mâu thuẫn với business overview hoặc technical overview: không tự sử
 - Thực thể hoãn có hậu tố `(deferred)` trên sơ đồ. Không kê khai thuộc tính
 - Nhãn node, entity, field, cạnh và tiêu đề subgraph là tiếng Anh. Caption theo `locale`
 - Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5. Không đặt trần số node và không cắt chữ để vừa khung
+- Sơ đồ dữ liệu dùng init ER gọn ở §5 (chữ 10px, `entityPadding: 4`). Giữ đủ thực thể
+- Bảng thực thể và bảng mục lục ở mục 4 là `<table class="schema-table">`. Không dùng bảng markdown cho hai bảng này
 
 ### B.4. Ngôn ngữ
 
@@ -136,9 +138,8 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
     ## Mục 4 — Dữ liệu logic
 
-    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính; trên sơ đồ hậu tố là `(deferred)`. Nhãn tiếng Anh.
-    Bảng thực thể: Thực thể, feature sở hữu, trạng thái, ghi chú.
-    Bảng mục lục: Bảng, feature sở hữu, trạng thái. Chỉ bảng của feature đang làm. Không có cột.
+    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính; trên sơ đồ hậu tố là `(deferred)`. Nhãn tiếng Anh. Init ER gọn ở `document-style.md` §5.
+    Bảng thực thể và bảng mục lục: `<table class="schema-table">`. Cột: Thực thể, feature sở hữu, trạng thái, ghi chú. Mục lục: Bảng, feature sở hữu, trạng thái. Chỉ bảng của feature đang làm. Không có cột của bảng.
 
     ## Mục 5 — Feature
 
@@ -160,3 +161,4 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 - [ ] Đã bỏ các mục chỉ dành cho draft
 - [ ] CSS §3 document-style và §C đã dán
 - [ ] `locale` đúng job cho văn xuôi. Nhãn sơ đồ tiếng Anh, kích thước theo `document-style.md` §5, không cắt node hay chữ
+- [ ] Sơ đồ dữ liệu dùng init ER gọn §5. Bảng mục 4 là `schema-table`

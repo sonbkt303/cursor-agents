@@ -25,6 +25,7 @@ artifacts/03-modules/_example/
       auth/
         feature.md               # keep
         feature_draft.md         # temporary — delete after Writer
+        test_scenarios.md        # only after the test question is accepted. Not in this sample
       permission/
         feature.md               # keep
         feature_draft.md         # temporary — delete after Writer
@@ -40,3 +41,4 @@ artifacts/03-modules/_example/
 | JWT parameters and claims shared by Authentication and Authorization | `M01-auth-rbac/module_overview.md` section 3 |
 | Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
 | Source file names, lint, logging | `coding_conventions.md` |
+| Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the test question |

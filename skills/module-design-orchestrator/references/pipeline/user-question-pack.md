@@ -18,7 +18,7 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, coding-convention go-ahead, conventions, convention file review, scope, open choices, review gate |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, coding-convention go-ahead, conventions, convention file review, scope, open choices, review gate, test scenarios |
 | `orchestrator` (ModuleDesign) | Same gates |
 
 ## Project conflict (before any write)
@@ -290,6 +290,60 @@ user_gate:
   feedback: ""
   override_threshold: false  # true if proceed_anyway while the gate or security is FAIL
 ```
+
+## Test scenarios (after design finals exist)
+
+A candidate is an in-scope feature that is not in `tests.skipped`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means both lists are empty.
+
+Skip this form when there is no candidate. Set `status: completed` and `interactive.next_role: done`.
+
+When design **W** just finished and a candidate remains, ask in that same response. Do not write a test draft in that turn. On resume of a `completed` job, a new candidate sets `status: tests` and asks. That question does not reopen the design.
+
+List the candidate ids and the 4.1 names in the message above the form. One sentence says the design file stays as it is. A stale id is marked `design đã đổi`.
+
+**Question 1** — `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_test_scenarios` | Các feature sau đã chốt design và chưa có test case: {ids}. Viết `test_scenarios.md`? | `write` (Viết test case), `skip` (Bỏ qua — không nhắc lại các feature này), `abort` (Dừng) |
+
+When every candidate is stale, the prompt is: `Design của các feature sau đã đổi: {ids}. Viết lại test_scenarios.md?` When the list mixes missing files and stale files, use both sentences.
+
+`write` with one candidate: set `tests.selected` to that id, `tests.status` to `drafting`, and `interactive.next_role` to `test_draft`. The next turn writes the draft.
+
+`write` with more than one candidate: ask question 2 in this same response.
+
+`skip`: append every current candidate to `tests.skipped`, set `tests.status` to `skipped`, set `status: completed`, and set `interactive.next_role` to `done`. Name one unfinished module.
+
+`abort`: stop. Keep `status: tests` and `interactive.next_role: user_tests`. Resume asks this question again.
+
+**Question 2** — only after `write` when more than one candidate remains. `allow_multiple: true`. Options are those candidates. `id` is the English feature id. The label is `{id} — {4.1 name}`.
+
+| id | prompt |
+|----|--------|
+| `mod_test_features` | Viết test case cho những feature nào? Feature không chọn được ghi là bỏ qua và không bị hỏi lại. |
+
+Selected ids become `tests.selected`. Unselected candidates are appended to `tests.skipped`. An empty selection is `skip`. Then `interactive.next_role` is `test_draft`.
+
+### Test draft review
+
+Ask after `test_scenarios_draft.md` exists for every id in `tests.selected`. One question, `allow_multiple: false`. The form always offers **Other**. **Other** is a revision note for one feature, and it names that feature id.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_test_review` | Đã hài lòng với bản nháp test case chưa? Muốn sửa thì gõ vào Other và nêu feature id. | `yes` (Hài lòng, viết file), `no` (Chưa, cần sửa), `abort` (Dừng) |
+
+`yes` with empty **Other**: set `interactive.next_role` to `test_write`. The next turn writes `test_scenarios.md` for each selected id, deletes `test_scenarios_draft.md` unless the user said `Keep draft after final`, adds those ids to `tests.delivered`, and removes them from `tests.stale` and from `tests.selected`. Ask `mod_test_scenarios` again when a candidate remains. Otherwise set `status: completed` and `interactive.next_role: done`.
+
+`yes` or `no` with **Other**, when `tests.review_rounds` is below 3: rewrite only the named feature's draft. Increment `tests.review_rounds`. Leave `tests.status` at `review`. Ask `mod_test_review` again. An **Other** that names no selected id does not edit and does not increment the round. When only one feature is in `tests.selected`, a note without an id still revises that feature.
+
+`no` with empty **Other**: do not edit and do not increment `tests.review_rounds`. Ask again.
+
+When `tests.review_rounds` is already 3: do not edit. The options are `yes` and `abort`. **Other** does not change the draft.
+
+`abort`: stop. Keep the drafts. Leave `status: tests` and `interactive.next_role: user_test_review`.
+
+The draft uses `templates/test-scenarios-template.md` §B and §D without CSS. The styled file pastes `templates/document-style.md` §3 and drops the draft info table. Scenarios are main flow, minor flow, and edge case. The source is that feature's `feature.md` only. Review does not score either test file.
 
 ## Legacy text replies (fallback)
 

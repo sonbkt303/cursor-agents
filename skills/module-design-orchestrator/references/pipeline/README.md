@@ -1,8 +1,8 @@
 # Module Design Pipeline
 
-Step 3 of 3. Completed technical overview → platform, then coding conventions (or defer) → one module, chosen features → any open parameters → review (rubric) → module overview + feature designs. The next module is a new job.
+Step 3 of 3. Completed technical overview → platform, then coding conventions (or defer) → one module, chosen features → any open parameters → review (rubric) → module overview + feature designs. After a feature file is locked, the user is asked whether to write `test_scenarios.md` when that file is still missing. The next module is a new job.
 
 - Runtime: [`../../SKILL.md`](../../SKILL.md)
 - Artifacts: [`artifact-layout.md`](artifact-layout.md) · repo [`artifacts/README.md`](../../../../artifacts/README.md)
-- Templates: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md), [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
+- Templates: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md), [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md), [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md)
 - Guide: [`USER-GUIDE.md`](USER-GUIDE.md)

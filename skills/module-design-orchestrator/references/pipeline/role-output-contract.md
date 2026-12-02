@@ -90,7 +90,23 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 - **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`
 - **Must not**: Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Copy a platform or module `chosen` value into a feature. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
 - **Gate**: `user_gate.approved_for_writer: true` and module gate PASS or PASS_WITH_NOTES and security PASS, PASS_WITH_NOTES, or skipped — or `override_threshold: true`
-- **After write**: delete `module_overview_draft.md` and each `features/<id>/feature_draft.md` from this run unless the user said `Keep draft after final`
+- **After write**: delete `module_overview_draft.md` and each `features/<id>/feature_draft.md` from this run unless the user said `Keep draft after final`. Leave `test_scenarios.md` in place. A feature whose `feature.md` was replaced and already has `test_scenarios.md` is added to `tests.stale`
+
+### Test draft turn
+
+- **When**: `interactive.next_role` is `test_draft` and `tests.selected` lists one or more ids
+- **Output files**: `features/<id>/test_scenarios_draft.md` for each selected id
+- **Body**: `templates/test-scenarios-template.md` §B and §D, without the CSS block. Locale per the job. A draft info table names the project, locale, module, feature, and the `feature.md` path. Writer drops that table from the delivered file
+- **Must**: Read that feature's `feature.md` only. Main flow from mục 2's success path. Minor flow from the other branches, the common-error paragraph, and mục 3 events. Edge case from mục 3 and mục 4 boundaries, plus mục 6 when that section states a trust boundary. One `report-item` per scenario. Every mục 1 node appears in the trace table. A result the design does not state goes to Mục 5 instead of an invented value
+- **Must not**: Edit `feature.md`. Invent an error code, a column rule, or a branch. Paste CSS. Include a deferred feature. Copy another feature's scenarios
+
+### Test file turn
+
+- **When**: the user answered `yes` on `mod_test_review`
+- **Output files**: `features/<id>/test_scenarios.md` for each id in `tests.selected`
+- **Must**: Paste `templates/document-style.md` §3. Drop the draft info table. Keep the scenario text from the accepted draft
+- **Must not**: Change a scenario's meaning. Edit `feature.md`. Add a scenario the draft does not have
+- **After write**: delete each `test_scenarios_draft.md` from this run unless the user said `Keep draft after final`. Add the ids to `tests.delivered` and remove them from `tests.stale`
 
 ## User gates (not a role)
 
@@ -102,3 +118,4 @@ Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md)
 4. **Scope**: module, then features plus the note question
 5. **After the choice proposal**: one question per open row. Skip when `Open: none`
 6. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
+7. **After design finals**: `mod_test_scenarios` when a candidate remains, then `mod_test_review` after the test draft. Skip both when no candidate remains

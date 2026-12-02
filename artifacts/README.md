@@ -83,11 +83,12 @@ artifacts/03-modules/
       auth/                        # English folder
         feature_draft.md           # ephemeral — deleted after W
         feature.md
+        test_scenarios.md          # after the user accepts the test question
       permission/                  # only when in_scope
         feature.md
 ```
 
-One job, one module. Source: `artifacts/02-technical-overview/technical_overview.md` when that job is `completed`. A deferred feature has no folder. Feature folder names are English ids (`auth`, `permission`), not a transliteration of the section 4.1 group name. Files inside the folder are `feature.md` and `feature_draft.md`.
+One job, one module. Source: `artifacts/02-technical-overview/technical_overview.md` when that job is `completed`. A deferred feature has no folder. Feature folder names are English ids (`auth`, `permission`), not a transliteration of the section 4.1 group name. Design files inside the folder are `feature.md` and `feature_draft.md`. `test_scenarios.md` is added after the user accepts the test question.
 
 Filled sample of the tree: [`03-modules/_example/README.md`](03-modules/_example/README.md). That is not a running job.
 

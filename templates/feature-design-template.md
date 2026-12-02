@@ -12,6 +12,8 @@ Một file cho một nhóm chức năng ở mục 4.1 mà user chọn `in_scope`
 
 File này không tự chạy pipeline. Pipeline và cách chọn feature: [`templates/module-overview-template.md`](module-overview-template.md) §A.
 
+Sau khi file này được chốt, nếu `features/<id>/test_scenarios.md` chưa có, pipeline hỏi user có viết test case không. Khung file đó là [`templates/test-scenarios-template.md`](test-scenarios-template.md). File design này không chứa kịch bản test.
+
 ---
 
 ## B. Quy tắc Writer
@@ -37,6 +39,8 @@ Tóm tắt và Mục 1–6 luôn có. Không có mục ước lượng công vi�
 - Sau ER: bảng cột (tên, kiểu, khóa, rỗng được không, ghi chú) và bảng chỉ mục
 - Nhãn trong sơ đồ viết tiếng Anh: node, participant, entity, field, cạnh, tiêu đề subgraph. Caption và đoạn quanh sơ đồ theo `locale`
 - Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5: init gọn, chữ dài xuống dòng trong node, SVG co theo bề ngang panel. Không đặt trần số node và không cắt chữ để vừa khung
+- Sơ đồ ER dùng init gọn hơn flowchart, cùng §5: chữ 10px, `entityPadding: 4`. Giữ đủ cột trên từng bảng
+- Bảng cột, bảng chỉ mục và bảng khóa ngoại là `<table class="schema-table">`. Không dùng bảng markdown cho ba bảng này
 
 ### B.4. Ngôn ngữ
 
@@ -103,8 +107,8 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     ## Mục 4 — Dữ liệu vật lý
 
-    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa. Nhãn tiếng Anh.
-    Bảng cột. Bảng chỉ mục.
+    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa. Nhãn tiếng Anh. Init ER gọn ở `document-style.md` §5.
+    Bảng cột, bảng chỉ mục, bảng khóa ngoại: `<table class="schema-table">`.
     Khóa ngoại sang feature khác: bảng nguồn, cột, bảng đích, feature đích.
     Không tạo bảng cho feature hoãn.
 
@@ -134,3 +138,4 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 - [ ] Đã bỏ các mục chỉ dành cho draft
 - [ ] CSS §3 document-style đã dán
 - [ ] `locale` đúng job cho văn xuôi. Nhãn sơ đồ tiếng Anh, kích thước theo `document-style.md` §5, không cắt node hay chữ
+- [ ] Sơ đồ ER dùng init gọn §5. Bảng cột, chỉ mục và khóa ngoại là `schema-table`

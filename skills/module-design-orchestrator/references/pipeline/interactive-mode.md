@@ -21,10 +21,14 @@ preconditions + hashes
   → V (review_report + per-file scores + module gate) → Checkpoint
   → [S when security.required and the gate would pass] → Checkpoint
   → [summary + user: approve / feedback] → Checkpoint
-  → W (finals) → Checkpoint [done]
+  → W (design finals) → Checkpoint
+  → [user: test scenarios, when a candidate remains]
+  → W (test_scenarios_draft.md) → Checkpoint
+  → [user: accept the test draft]
+  → W (test_scenarios.md) → Checkpoint [done]
 ```
 
-This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
+This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
 
 Platform and conventions are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
 
@@ -57,7 +61,9 @@ Emit **at most one** primary deliverable per turn:
 | V | `review_report.md` + sync `job.yaml` (`review.*`) + `## Checkpoint` |
 | S | `security_report.md` + `## Checkpoint` |
 | User approve / feedback | Update `user_gate` + `## Checkpoint` |
-| W | finals + remove drafts (unless keep) + `status: completed` + `## Checkpoint` |
+| W | design finals + remove design drafts (unless keep) + `## Checkpoint`. `status: tests` when a test candidate remains, otherwise `completed` |
+| Test draft | `features/<id>/test_scenarios_draft.md` for each selected id + `## Checkpoint` |
+| Test file | `features/<id>/test_scenarios.md`, remove those test drafts (unless keep) + `## Checkpoint`. `status: completed` when no candidate remains |
 
 Agents read files from disk. The host passes paths, both source hashes, the feature scope, and the latest feedback. It does not paste a styled final.
 
@@ -71,6 +77,7 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
 - After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
+- After design finals, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -83,11 +90,12 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Job**: `<job_id>` or `(none)` before a module is chosen
 **Module**: `<Mxx> <slug>` or `(none)`
 **Completed**: platform | conventions | scope | A | V | S | ...
-**Next**: platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | done | blocked_on_source
+**Next**: platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids> · note `<scope.note or none>`
 **Platform**: ready | open
 **Conventions**: accepted | deferred | open
 **Choices**: resolved | open
+**Tests**: open | drafting | review | skipped | completed | (none before design W)
 **Source hashes**: business `<sha256>` · technical `<sha256>`
 **Stale**: yes `<feature ids>` | no
 **Review**: module `<n>` / 100 — gate `<PASS|FAIL|N/A>`
@@ -132,7 +140,11 @@ Resume from job.yaml.
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
-| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. Khi còn feature chưa có test case, form hỏi viết `test_scenarios.md` ngay trong reply đó. |
+| `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
+| `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt: main flow, minor flow, edge case. Chưa gắn CSS. Gửi khối Resume ở trên. |
+| `user_test_review` | Đọc bản nháp. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu feature id. |
+| `test_write` | Writer ghi `features/<id>/test_scenarios.md` và xóa bản nháp. Gửi khối Resume ở trên khi còn candidate. |
 | `done` | Job này xong. Nêu một module chưa `completed`. Module đó là job mới: `@module-design-orchestrator` và mã module, ví dụ M02. |
 | `blocked_on_source` | Sửa file nguồn nêu trong `upstream_change_request.md`, rồi gửi khối Resume ở trên. |
 
@@ -153,6 +165,10 @@ Only if `AskQuestion` cannot run:
 - `Revise business overview: <feedback>` — write the upstream request and stop
 - `Proceed anyway` — set `override_threshold: true` and go to W
 - `Abort` — stop; preserve the job
+- `Write tests` — select every current test candidate and continue at the test draft
+- `Write tests: auth, permission` — select those ids. Any other current candidate is skipped
+- `Skip tests` — append the current candidates to `tests.skipped` and complete
+- `Accept test draft` — accept the open test draft and continue at the test file
 
 ## Choices
 
@@ -194,6 +210,7 @@ When `source.business_hash` or `source.technical_hash` changes:
 4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion `mod_remove_feature` before deleting that folder and its `feature_draft.md`
 5. An added group becomes `deferred` until the user puts it in scope
 6. A rewrites changed in-scope drafts and refreshes the module ER index, then V scores every draft from this run plus the module overview
+7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written
 
 ## Resume after blocked_on_source
 
@@ -201,4 +218,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for an open platform row, open conventions, unresolved scope, unresolved choices, required security, or `require_user_approve` before W.
+Same order. Still **pause** for an open platform row, open conventions, unresolved scope, unresolved choices, required security, or `require_user_approve` before W. After design finals, still pause for the test question and the test-draft review before `status: completed`.

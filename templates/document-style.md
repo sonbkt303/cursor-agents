@@ -151,6 +151,13 @@ th { background: #f6f8fa; font-weight: 600; text-align: left; }
 th, td { border: 1px solid #d0d7de; padding: 6px 10px; vertical-align: top; }
 code { font-size: 0.88em; background: #eff1f3; padding: 1px 5px; border-radius: 4px; }
 
+/* ── Physical / logical schema tables ── */
+.schema-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; line-height: 1.28; margin: 0.25rem 0 0.65rem; }
+.schema-table th, .schema-table td { padding: 2px 6px; border: 1px solid #d0d7de; vertical-align: top; }
+.schema-table th { background: #f6f8fa; font-weight: 600; font-size: 0.7rem; }
+.schema-table code { font-size: 0.9em; padding: 0 2px; }
+.schema-table tr:nth-child(even) td { background: #f6f8fa; }
+
 /* ── Summary / impact table ── */
 .impact-table { width: 100%; table-layout: fixed; font-size: 0.78rem; line-height: 1.45; border-collapse: collapse; margin: 0.5rem 0 1.5rem; }
 .impact-table th { background: #24292f; color: #fff; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.02em; padding: 8px 6px; border: 1px solid #57606a; vertical-align: bottom; }
@@ -428,6 +435,8 @@ Feature design and module overview diagrams (`flowchart`, `sequenceDiagram`, `er
 
 Fit a technical diagram to one view by size. Keep every node and the full label text. Do not set a maximum node count and do not shorten labels to make the picture smaller. Use the compact init below: 12px type, long labels wrap inside the node, spacing stays tight, and the SVG scales to the panel (`useMaxWidth`, with `.diagram-panel svg { max-width: 100% }`). Prefer `flowchart TB` when a left-to-right row would run past the panel. Use `flowchart LR` when that row still fits after wrapping.
 
+Database diagrams (`erDiagram` in feature design and module overview) use a tighter init than flowcharts so each entity box stays short: 10px type, `entityPadding: 4`, `minEntityWidth: 72`, `minEntityHeight: 24`, `diagramPadding: 6`. Keep every column on the entity. Column, index, and foreign-key tables, and the module logical-data tables, are `<table class="schema-table">` (smaller type and cell padding than other tables). Do not use a markdown table for those.
+
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'primaryTextColor': '#1f2328'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}, 'sequence': {'useMaxWidth': true, 'wrap': true, 'actorMargin': 36, 'messageMargin': 28}, 'er': {'useMaxWidth': true}}}%%
 flowchart TB
@@ -448,7 +457,7 @@ Add domain colors from the table onto `themeVariables` when the panel has an acc
 ### ER diagram (entity attributes + relationships)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px'}, 'er': {'useMaxWidth': true}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '10px'}, 'er': {'useMaxWidth': true, 'fontSize': 10, 'entityPadding': 4, 'minEntityWidth': 72, 'minEntityHeight': 24, 'diagramPadding': 6}}}%%
 erDiagram
     Product {
         int id PK
