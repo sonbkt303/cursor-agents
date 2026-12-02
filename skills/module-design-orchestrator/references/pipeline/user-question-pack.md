@@ -88,9 +88,13 @@ Emit `## Checkpoint` with `Next: user_choices` or `Next: A` when resolved. `Next
 
 ## Platform rows
 
-Skip when `platform.ready` is true. This gate runs before the module question. Show the row questions after `platform_proposal.md` exists. If `platform_decisions.md` already exists and the four rows are `pending`, skip the row questions and ask `mod_platform_review`.
+Skip when `platform.ready` is true. This gate runs before the contract question and the module question. Show the row questions after `platform_proposal.md` exists. If `platform_decisions.md` already contains every pending `chosen` value, `ready` is false, and no required row is `open`, skip the row questions and ask `mod_platform_review`.
 
-One `AskQuestion` call contains one question per row whose `status` is `open`. `allow_multiple: false` on each. Question `id` is `mod_platform_` plus the row id in snake_case (`P-runtime` → `mod_platform_p_runtime`).
+A row already `accepted` is not asked. On resume, bullets already in the file stay `accepted`. Missing required IDs are `open`. A missing `platform.frontend` is `undecided`.
+
+One `AskQuestion` call contains one question per row whose `status` is `open`, except the three frontend rows while `platform.frontend` is `undecided`. `allow_multiple: false` on each. Question `id` is `mod_platform_` plus the row id in snake_case (`P-runtime` → `mod_platform_p_runtime`, `P-frontend-build` → `mod_platform_p_frontend_build`).
+
+While `platform.frontend` is `undecided`, the same call also contains `mod_platform_frontend` and does not contain `mod_platform_p_frontend`, `mod_platform_p_frontend_build`, or `mod_platform_p_frontend_style`.
 
 The form always offers **Other**. **Other** is one value for that row, such as `PostgreSQL 16`. It is not a rewrite of the file.
 
@@ -100,7 +104,26 @@ The form always offers **Other**. **Other** is one value for that row, such as `
 | `alternative` | Phương án kia: {rejected} |
 | `abort` | Dừng |
 
-The prompt names the area. Example: `Runtime nào cho cả project?`
+| question `id` | prompt |
+|---------------|--------|
+| `mod_platform_p_infra` | Hạ tầng chạy ứng dụng nào cho cả project? |
+| `mod_platform_p_database` | Database nào cho cả project? |
+| `mod_platform_p_runtime` | Runtime nào cho backend? |
+| `mod_platform_p_backend` | Framework backend nào? |
+| `mod_platform_p_api` | Kiểu API nào? |
+| `mod_platform_p_auth` | Cơ chế auth nào? |
+| `mod_platform_p_frontend` | UI framework nào? |
+| `mod_platform_p_frontend_build` | Công cụ build frontend nào? |
+| `mod_platform_p_frontend_style` | Cách viết style nào? |
+| `mod_platform_frontend` | Project có giao diện frontend không? |
+
+`mod_platform_frontend` options, `allow_multiple: false`:
+
+| option `id` | label |
+|-------------|-------|
+| `yes` | Có — chọn stack frontend |
+| `defer` | Không có frontend |
+| `abort` | Dừng |
 
 Before the form, one sentence lists rows marked `Uncertain: yes`.
 
@@ -108,13 +131,17 @@ Before the form, one sentence lists rows marked `Uncertain: yes`.
 
 `alternative`: set `pending`, swap `chosen` and `rejected`. Do not increment `rounds`.
 
+`yes` on `mod_platform_frontend`: set `platform.frontend` to `yes`. Leave the three frontend rows `open`. The next turn asks those three rows. Do not write `platform_decisions.md` in this turn.
+
+`defer` on `mod_platform_frontend`: set `platform.frontend` to `deferred` and `P-frontend`, `P-frontend-build`, and `P-frontend-style` to `deferred`. Leave `chosen` empty. Those three bullets are omitted from the file.
+
 `abort`: stop. Keep `index.yaml`.
 
 **Other**, when `rounds` is below 3: increment `rounds`, leave the row `open`, and have A rewrite only that section. Recommend becomes the **Other** text. Reject becomes the previous recommendation. Why is that the user specified this value. Ask that row again.
 
-**Other** when `rounds` is already 3: do not call A. Stop and summarize the four rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
+**Other** when `rounds` is already 3: do not call A. Stop and summarize the open rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
 
-When all four rows are `pending` and `platform_decisions.md` does not exist, do not ask another row question. The host writes the bullet file from each row's `chosen` value, deletes `platform_proposal.md`, leaves `ready` false, and leaves the rows `pending`. Then ask the review question. On resume, if that file exists, `ready` is false, and all four rows are `pending`, ask the review question and do not write a new proposal.
+When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Delete `platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. The form always offers **Other**. **Other** is one bullet, such as `P-database: PostgreSQL 17`. It is not a rewrite of the whole file.
 
@@ -122,13 +149,13 @@ One question, `allow_multiple: false`. The form always offers **Other**. **Other
 |----|--------|---------|
 | `mod_platform_review` | Đã hài lòng với `platform_decisions.md` hiện tại chưa? Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `platform.ready` true and each row `status` to `accepted`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+`yes` with empty **Other**: set `platform.ready` true and each non-deferred row `status` to `accepted`. Then ask `mod_contract_next` when `contract.status` is `open`. Otherwise ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: treat it as an edit. Apply it only when it names one of the four IDs and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
+`yes` or `no` with **Other**, when `review_rounds` is below 3: treat it as an edit. Apply it only when it names one required ID that is not deferred and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask `mod_platform_review` again.
 
-**Other** that names no ID, drops the major version of runtime or database, or contains more than one technology: do not edit and do not increment `review_rounds`. Ask again, and say which rule failed.
+**Other** that names no ID, names a deferred frontend ID, drops a required major version, or contains more than one technology: do not edit and do not increment `review_rounds`. Ask again, and say which rule failed.
 
 When `review_rounds` is already 3: do not edit. The options are `yes` and `abort` only. **Other** does not change the file.
 
@@ -136,7 +163,62 @@ When `review_rounds` is already 3: do not edit. The options are `yes` and `abort
 
 Do not confirm a file that contradicts a fact already stated in the business overview. Write `artifacts/03-modules/upstream_change_request.md`, set `index.yaml` `blocked_on_source: true`, and stop.
 
-After `ready` is true and `conventions.status` is `open`, one question, `allow_multiple: false`. Do not write `coding_convention_proposal.md` in this turn.
+## API contract
+
+Skip when `contract.status` is `accepted` or `deferred`. Run only after `platform.ready` is true. Ask the go-ahead before any proposal. Do not write `api_contract_proposal.md` in the turn that confirms the platform.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_contract_next` | Làm bước define API contract giữa backend và frontend nhé? | `start` (Làm API contract), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`start`: next role is `contract`. The next turn writes `api_contract_proposal.md`.
+
+`defer`: set `contract.status` to `deferred`. Set the Status line of `api_contract.md` to `deferred`, creating that file from the template when it is missing. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+
+`abort`: stop. Platform stays ready. The contract stays `open`. Resume asks `mod_contract_next` again.
+
+Show the section questions after `api_contract_proposal.md` exists. If `api_contract.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_contract_review`.
+
+One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_contract_success`, `mod_contract_error`, `mod_contract_codes`, `mod_contract_pagination`.
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất |
+| `alternative` | Phương án kia |
+| `abort` | Dừng |
+
+| question `id` | prompt |
+|---------------|--------|
+| `mod_contract_success` | Cấu trúc JSON khi API thành công? |
+| `mod_contract_error` | Cấu trúc JSON khi API lỗi? |
+| `mod_contract_codes` | Quy tắc mã lỗi dùng chung? |
+| `mod_contract_pagination` | Cách list API phân trang? |
+
+**Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section. Empty **Other** with `recommended` keeps the default in `job-schema.md`: fields `error`, `data`, `message`, `detail`; success has `error` null and `message` `success`; codes are `common_001` or `auth_001`, not `auth.validation_failed`.
+
+When every section is `pending` and `api_contract.md` is not already the review copy, the host writes that file with `Status: open` and the four section bodies, deletes `api_contract_proposal.md`, and leaves `contract.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `contract.status` is `open`, ask the review question and do not write a new proposal.
+
+One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`success`, `error`, `codes`, or `pagination`).
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_contract_review` | Đã hài lòng với `api_contract.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`yes` with empty **Other**: set `Status: accepted` and `contract.status` to `accepted`. Set each section `status` to `accepted`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+
+`defer`: set `Status: deferred` and `contract.status` to `deferred`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
+
+`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `contract.review_rounds`. Leave `Status: open`. Ask `mod_contract_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
+
+`no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
+
+When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
+
+`abort`: stop. Keep the file at `Status: open`.
+
+`Contract: resume` sets `contract.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `api_contract.md`, and returns to the proposal.
+
+After the contract is `accepted` or `deferred` and `conventions.status` is `open`, one question, `allow_multiple: false`. Do not write `coding_convention_proposal.md` in this turn.
 
 | id | prompt | options |
 |----|--------|---------|
@@ -146,11 +228,11 @@ After `ready` is true and `conventions.status` is `open`, one question, `allow_m
 
 `defer`: set `conventions.status` to `deferred`. Set the Status line of `coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Ask `mod_module` in this same response.
 
-`abort`: stop. Platform stays ready. Conventions stay `open`. Resume asks `mod_platform_next` again.
+`abort`: stop. Platform stays ready. The contract stays as confirmed. Conventions stay `open`. Resume asks `mod_platform_next` again.
 
 ## Conventions
 
-Skip when `conventions.status` is `accepted` or `deferred`. Run only after `platform.ready` is true and the user answered `mod_platform_next` with `start` (or conventions were already due on resume). Show the section questions after `coding_convention_proposal.md` exists. If `coding_conventions.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_conventions_review`.
+Skip when `conventions.status` is `accepted` or `deferred`. Run only after `platform.ready` is true, the contract is `accepted` or `deferred`, and the user answered `mod_platform_next` with `start` (or conventions were already due on resume). Show the section questions after `coding_convention_proposal.md` exists. If `coding_conventions.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_conventions_review`.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_convention_naming`, `mod_convention_source_tree`, `mod_convention_errors_logs_tests`.
 
@@ -174,7 +256,7 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 
 `defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_module` in this same response. Empty sections are allowed on defer.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes runtime, database, API style, or the auth mechanism does not edit this file. Tell the user that change is `Adjust platform`.
+`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
@@ -184,7 +266,7 @@ When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, 
 
 `Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `coding_conventions.md`, and returns to the proposal.
 
-When `Adjust platform` runs and conventions were `accepted`, set `conventions.status` to `open` after the new platform file is confirmed. `deferred` stays `deferred`.
+When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred.
 
 ## Remove a delivered feature
 
@@ -209,7 +291,7 @@ Each row is a parameter the accepted platform rows did not set:
 | Two or more `in_scope` features | `## Module` | Module overview, mục 3 |
 | One `in_scope` feature | `## Feature: <id>` | That feature, mục 5 |
 
-Do not propose runtime, database, API style, or the auth mechanism. Those are the accepted `P-runtime`, `P-database`, `P-api`, and `P-auth` rows. A login feature does not ask JWT or server session again. It may ask a parameter those rows left open, such as access lifetime, and only in the section that owns it.
+Do not propose a required platform row or a section of `api_contract.md`. Those are `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, and, unless deferred, `P-frontend`, `P-frontend-build`, and `P-frontend-style`. A login feature does not ask JWT or server session again. It may ask a parameter those rows left open, such as access lifetime, and only in the section that owns it.
 
 A deferred feature adds no row. One recommended value and one rejected value per row. When nothing is open, the file is `Open: none` and the tables are omitted. The host then sets `choices.resolved: true`, sets `choices.for_features` to the current `in_scope` ids, and does not call AskQuestion.
 
@@ -225,11 +307,11 @@ The prompt names the decision, the layer, and where it will be written. Module e
 
 On answer, append one `choices.accepted` row (`id`, `layer`, `feature_id`, `decision`, `chosen`, `rejected`, `status`). `recommended` stores the recommended value with `status: accepted`. `alternative` stores the rejected value as `chosen`, and the recommended value as `rejected`, with `status: accepted`. `undecided` stores `chosen: chưa chốt` when `locale` is `vi` (`not decided` when `en`) and `status: undecided`. Then set `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. Next is the design turn.
 
-The design turn writes each `accepted` row into the one layer above, with the rejected value kept. An `undecided` row stays in that same section and in the assumptions table. Every other file cites the ID and does not copy `chosen`. Platform rows are cited as `P-runtime`, `P-database`, `P-api`, and `P-auth` with no chosen value copied down.
+The design turn writes each `accepted` row into the one layer above, with the rejected value kept. An `undecided` row stays in that same section and in the assumptions table. Every other file cites the ID and does not copy `chosen`. Cite each accepted platform ID. Omit a frontend ID when that row is deferred. When `api_contract.md` is accepted, cite it for the success envelope, the error envelope, shared codes, and pagination. Do not copy those shapes into the feature.
 
 A later proposal, after a new `in_scope` feature, lists only new rows. It does not ask an ID already in `choices.accepted`.
 
-To change runtime, database, API style, or the auth mechanism, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal. Accepted conventions return to `open` after the new platform is accepted. Deferred conventions stay deferred.
+To change a stack row, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, sets `platform.frontend` to `undecided`, sets all nine rows to `open`, deletes `platform_decisions.md`, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal. An accepted contract returns to `open` after the new platform is accepted. A deferred contract stays deferred. Accepted conventions return to `open` after the new platform is accepted. Deferred conventions stay deferred.
 
 ## Review gate (after V, and after S when S ran)
 
@@ -241,7 +323,7 @@ Emit `## Tóm tắt` in the job `locale` (default Vietnamese). Technical terms s
 2. One line per scored file: id, score, verdict.
 3. Security verdict, or `Security: skipped`.
 4. Each Critical or High finding in one line, or `Không có finding Critical hoặc High`.
-5. Stored decisions by ID and home. Platform lines are `P-runtime`, `P-database`, `P-api`, `P-auth`, plus any accepted integration ID, each with its chosen value so the user can react. Module mục 3 and feature mục 5 lines show the ID, the home, and the chosen value. Do not add a second menu for a platform mechanism.
+5. Stored decisions by ID and home. Platform lines are every accepted required ID, plus any accepted integration ID (`P-id`, `P-time`), each with its chosen value so the user can react. When the contract is accepted, one line names `api_contract.md`. Module mục 3 and feature mục 5 lines show the ID, the home, and the chosen value. Do not add a second menu for a platform mechanism or for a contract section.
 
 Then the form. The form is the answer. Changing a platform mechanism is `Adjust platform`, not `revise_design`.
 

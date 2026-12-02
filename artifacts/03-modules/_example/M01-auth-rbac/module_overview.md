@@ -280,7 +280,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 This module owns identity, passwords, sessions, roles, and permissions. Other modules ask “does this person have this permission?” and do not store passwords themselves. Monitoring stays deferred: the entity name exists, and there is no table yet.
 
-Platform, quoted from [`platform_decisions.md`](../platform_decisions.md): Node.js 22, PostgreSQL 16, REST JSON, JWT.
+Platform IDs: `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, `P-frontend`, `P-frontend-build`, `P-frontend-style`. Values stay in [`platform_decisions.md`](../platform_decisions.md). JSON envelopes stay in [`api_contract.md`](../api_contract.md).
 
 </div>
 

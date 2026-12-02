@@ -68,11 +68,11 @@ Prompt: copy **§A** từ **[`templates/technical-overview-template.md`](./templ
 
 ### Module design
 
-Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay.
+Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay. Sau khi `feature.md` đã chốt, form hỏi có viết kịch bản test hay không. File là `features/<id>/test_scenarios.md`: main flow, minor flow, edge case. Đây là mô tả, không phải unit test.
 
 | Tool | Khi dùng |
 |------|----------|
-| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/03-modules/<Mxx>-<slug>/` |
+| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/03-modules/<Mxx>-<slug>/`, rồi hỏi viết `test_scenarios.md` |
 
 Hướng dẫn: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md)
 
@@ -254,7 +254,7 @@ Gate, retry, hash nguồn và artifact: [`skills/technical-overview-orchestrator
 
 ### 2d. ModuleDesign
 
-Một phân hệ sau technical overview đã `completed`. Skill: `@module-design-orchestrator`. Không qua adversarial. Phân hệ tiếp theo là một job mới. Không tự mở lại skill trước.
+Một phân hệ sau technical overview đã `completed`. Skill: `@module-design-orchestrator`. Không qua adversarial. Trước design, chốt stack Infra, Backend, Frontend, rồi hợp đồng JSON giữa backend và frontend nếu bạn chọn. Sau khi design đã chốt, form hỏi viết kịch bản test cho từng feature. Phân hệ tiếp theo là một job mới. Không tự mở lại skill trước.
 
 Gate, retry, platform, security và artifact: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md).
 
@@ -461,7 +461,7 @@ Mỗi lần `orchestrator` trả lời trong pipeline, bạn sẽ thấy block s
 | Ý tưởng feature mơ hồ → spec → design → code → docs | **FullFeature** | Entry point mặc định cho feature mới |
 | Ticket cần AC chuẩn, chưa cần arch | **RequirementsOnly** | Output: Requirements Spec |
 | Đã có business overview đã chốt, cần tổng quan kỹ thuật | **TechnicalOverview** | `@technical-overview-orchestrator`; không thêm phân hệ |
-| Đã có technical overview đã chốt, cần thiết kế một phân hệ | **ModuleDesign** | `@module-design-orchestrator`; chọn feature, không thêm nhóm 4.1 |
+| Đã có technical overview đã chốt, cần thiết kế một phân hệ | **ModuleDesign** | `@module-design-orchestrator`; chọn feature, không thêm nhóm 4.1; sau khi chốt có thể viết `test_scenarios.md` |
 | Đã có spec, cần thiết kế kỹ thuật | **ArchitectureOnly** | Đính kèm Requirements Spec |
 | Refactor / migration có kế hoạch | **RefactorOnly** | Nhẹ hơn FullFeature; optional migration doc |
 | Bug không trivial, cần regression ACs | **BugFixOnly** | Mini spec → fix → code review |
@@ -523,7 +523,7 @@ Technical overview: artifacts/02-technical-overview/technical_overview.md
 Output dir: artifacts/03-modules
 ```
 
-Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay.
+Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay. Sau khi `feature.md` đã chốt, form hỏi viết kịch bản test.
 
 ### 3. Đã có spec, cần architecture → ArchitectureOnly
 
@@ -818,11 +818,12 @@ Hợp lệ khi scope nhỏ và rõ:
 | `skills/appsec-research-orchestrator/references/pipeline/USER-GUIDE.md` | Hướng dẫn invoke orchestrator (tiếng Việt) |
 | `skills/kb-write-topic/SKILL.md` | Viết một KB topic nhanh, không qua multi-role pipeline |
 | `skills/technical-overview-orchestrator/SKILL.md` | Technical overview sau business overview |
-| `skills/module-design-orchestrator/SKILL.md` | Thiết kế một phân hệ sau technical overview |
+| `skills/module-design-orchestrator/SKILL.md` | Thiết kế một phân hệ sau technical overview, rồi kịch bản test nếu bạn chọn |
 | `agents/solution-decomposition-agent.md` | Draft `technical_overview_draft.md` |
 | `templates/technical-overview-template.md` | Khung bản `technical_overview.md` |
 | `templates/module-overview-template.md` | Khung bản `module_overview.md` |
 | `templates/feature-design-template.md` | Khung bản `features/<id>/feature.md` |
+| `templates/test-scenarios-template.md` | Khung kịch bản test `features/<id>/test_scenarios.md` |
 
 ---
 

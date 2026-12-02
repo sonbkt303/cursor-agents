@@ -5,11 +5,25 @@ blocked_on_source: false
 platform:
   ready: true
   review_rounds: 0
+  frontend: yes
   rows:
-    P-runtime: { status: accepted, chosen: "Node.js 22", rejected: "Bun", rounds: 0 }
+    P-infra: { status: accepted, chosen: "Docker Compose", rejected: "Kubernetes", rounds: 0 }
     P-database: { status: accepted, chosen: "PostgreSQL 16", rejected: "MySQL", rounds: 0 }
+    P-runtime: { status: accepted, chosen: "Node.js 22", rejected: "Bun", rounds: 0 }
+    P-backend: { status: accepted, chosen: "NestJS 11", rejected: "Express 5", rounds: 0 }
     P-api: { status: accepted, chosen: "REST JSON", rejected: "GraphQL", rounds: 0 }
     P-auth: { status: accepted, chosen: "JWT", rejected: "Server-side session cookie", rounds: 1 }
+    P-frontend: { status: accepted, chosen: "React 19", rejected: "Vue 3", rounds: 0 }
+    P-frontend-build: { status: accepted, chosen: "Vite 6", rejected: "webpack", rounds: 0 }
+    P-frontend-style: { status: accepted, chosen: "Tailwind CSS 4", rejected: "CSS Modules", rounds: 0 }
+contract:
+  status: accepted
+  review_rounds: 0
+  sections:
+    success: { status: accepted, rounds: 0 }
+    error: { status: accepted, rounds: 0 }
+    codes: { status: accepted, rounds: 0 }
+    pagination: { status: accepted, rounds: 0 }
 conventions:
   status: accepted
   review_rounds: 0

@@ -8,9 +8,11 @@ Real deliverables live in `artifacts/03-modules/`, not in this folder. `coding_c
 
 ```text
 artifacts/03-modules/_example/
-  index.yaml                     # platform rows, convention status, module list
-  platform_decisions.md          # keep — project-wide contract
+  index.yaml                     # platform rows, API contract, convention status, module list
+  platform_decisions.md          # keep — project-wide stack
   platform_proposal.md           # temporary — delete when platform_decisions.md is written for review
+  api_contract.md                # keep — JSON contract. Review does not score it
+  api_contract_proposal.md       # temporary — delete after accept or defer
   coding_conventions.md          # keep — accepted sample. Review does not score it
   coding_convention_proposal.md  # temporary — delete after accept or defer
   M01-auth-rbac/
@@ -37,7 +39,8 @@ artifacts/03-modules/_example/
 
 | Question | File |
 |----------|------|
-| Runtime, database, API style, auth mechanism, id, time, errors, pagination | `platform_decisions.md` |
+| Infra, database, runtime, backend framework, API style, auth, frontend, id, time | `platform_decisions.md` |
+| Response fields `error`, `data`, `message`, `detail`; opaque codes (`auth_001`, `common_001`); pagination | `api_contract.md` |
 | JWT parameters and claims shared by Authentication and Authorization | `M01-auth-rbac/module_overview.md` section 3 |
 | Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
 | Source file names, lint, logging | `coding_conventions.md` |

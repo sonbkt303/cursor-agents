@@ -6,46 +6,53 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
-- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the platform file review, the coding-convention go-ahead, convention sections, the convention file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form
-- **Must**: Write `platform_decisions.md` as English bullets when the four rows are `pending`, and write `coding_conventions.md` in English when the three sections are `pending`. Both files stay English even when `locale` is `vi`. Set `platform.ready` and `conventions.status` only after the user confirms that file
-- **Must**: Pass paths, both hashes, `platform_decisions.md`, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
-- **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and conventions are accepted or deferred
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form
+- **Must**: Write `platform_decisions.md` as English bullets when every non-deferred row is `pending` or already `accepted`, write `api_contract.md` in English when the four sections are `pending`, and write `coding_conventions.md` in English when the three sections are `pending`. These files stay English even when `locale` is `vi`. Set `platform.ready`, `contract.status`, and `conventions.status` only after the user confirms that file
+- **Must**: Pass paths, both hashes, `platform_decisions.md`, `api_contract.md` when it is accepted, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
+- **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, contract sections, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and the contract and conventions are accepted or deferred
 - **Resume**: Read `index.yaml` first. Read the module `job.yaml` when the output dir is a module folder. Re-hash. Set `stale` when a hash differs
 
 ## A — Architecture (`architecture-agent`)
 
 ### Platform turn
 
-- **When**: `platform.ready` is false and `platform_decisions.md` does not exist
+- **When**: `platform.ready` is false and the review copy is not already waiting
 - **Output file**: `artifacts/03-modules/platform_proposal.md` only
-- **Must**: One recommendation and one rejected option for runtime, database, api, and auth. Write the chosen technology in English, because the host copies it into `platform_decisions.md`. Match a fact the business overview already states. Mark `Uncertain: yes` when the overview does not decide that row. On a rewrite turn, change only the sections the host names
-- **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted. Propose choice parameters or coding conventions in this turn. Invent a module folder
+- **Must**: One recommendation and one rejected option for each `open` row, grouped Infra, Backend, then Frontend. Include the Frontend group while `platform.frontend` is `undecided` or `yes`. Omit it when `platform.frontend` is `deferred`. Write the chosen technology in English, because the host copies it into `platform_decisions.md`. Match a fact the business overview already states. Mark `Uncertain: yes` when the overview does not decide that row. On a rewrite turn, change only the sections the host names
+- **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted. Propose the JSON contract, choice parameters, or coding conventions in this turn. Invent a module folder. Rewrite a row that is already `accepted`
+
+### Contract turn
+
+- **When**: `platform.ready` is true, `contract.status` is `open`, and `api_contract.md` is not already the review copy (`Status: open` with every section `pending`)
+- **Output file**: `artifacts/03-modules/api_contract_proposal.md` only
+- **Must**: One recommended shape and one rejected shape for Success, Error, Codes, and Pagination, written in English. The host copies the recommended shape into `api_contract.md`. With no further user description, recommend the default in `job-schema.md`: fields `error`, `data`, `message`, `detail`; success has `error` null and `message` `success`; an error code is `auth_001` or `common_001`, never a descriptive token such as `auth.validation_failed`. Derive pagination from the accepted `P-api` bullet and place page fields inside `data`. On a rewrite turn, change only the section the host names
+- **Must not**: Choose a stack row. Write module or feature drafts. Mark the proposal as accepted. Write `api_contract.md` (the host writes that file for review)
 
 ### Convention turn
 
-- **When**: `platform.ready` is true, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy (`Status: open` with every section `pending`)
+- **When**: `platform.ready` is true, the contract is `accepted` or `deferred`, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy (`Status: open` with every section `pending`)
 - **Output file**: `artifacts/03-modules/coding_convention_proposal.md` only
-- **Must**: One recommended practice and one rejected practice for Naming, Source tree, and Errors, logs, tests, written in English. The host copies the recommended practice into `coding_conventions.md`. Derive them from the accepted platform rows. On a rewrite turn, change only the section the host names
-- **Must not**: Choose runtime, database, API style, or the auth mechanism. Write module or feature drafts. Mark the proposal as accepted. Write `coding_conventions.md` (the host writes that file for review)
+- **Must**: One recommended practice and one rejected practice for Naming, Source tree, and Errors, logs, tests, written in English. The host copies the recommended practice into `coding_conventions.md`. Derive them from the accepted platform rows and, when accepted, from `api_contract.md`. On a rewrite turn, change only the section the host names
+- **Must not**: Choose a stack row or a JSON envelope. Write module or feature drafts. Mark the proposal as accepted. Write `coding_conventions.md` (the host writes that file for review)
 
 ### Choices turn
 
-- **When**: `platform.ready` is true and `choices.resolved` is false
+- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, and `choices.resolved` is false
 - **Output file**: `choice_proposal.md` in the module folder only
 - **Must**: One recommended value and one rejected value for each parameter the accepted platform rows left open. A parameter used by two or more `in_scope` features goes under `## Module`. A parameter only one `in_scope` feature uses goes under `## Feature: <id>`. `Open: none` when every such parameter is already stored
-- **Must not**: Write drafts. Ask runtime, database, API style, or the auth mechanism again. Add a row for a deferred feature. Repeat an ID already in `choices.accepted`
+- **Must not**: Write drafts. Ask a required platform row or an API-contract section again. Add a row for a deferred feature. Repeat an ID already in `choices.accepted`
 
 ### Design turn
 
-- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `choices.accepted`, `scope.features`, `scope.note`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
+- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `api_contract.md` when accepted, `choices.accepted`, `scope.features`, `scope.note`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
 - **Output files**: `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature that this run is allowed to rewrite. `<id>` is the English folder name already on the job
 - **Body**: the assigned template §B and §D as raw markdown. No CSS, no report-meta HTML. Locale per the job
 - **Envelope**: **Draft envelope (A)** below
 - **Must**: Catalog every 4.1 group. Logical ER includes deferred entities with no columns. Physical columns live only in the owning feature draft. Refresh the module table index from those drafts and from untouched finals
 - **Must**: In module mục 3, record each `choices.accepted` row whose `layer` is `module`: a parameter of an accepted platform row, or a choice shared by two or more features in this module. Each row has one rejected option. A choice only one feature needs goes in that feature draft, from a `layer: feature` row
-- **Must**: Cite `P-runtime`, `P-database`, `P-api`, and `P-auth` by ID. Cite a module decision by ID from a feature file. Do not copy `chosen` into the lower file
+- **Must**: Cite every accepted platform ID. Omit a frontend ID when that row is deferred. When `api_contract.md` is accepted, cite it for the success envelope, the error envelope, shared codes, and pagination. Cite a module decision by ID from a feature file. Do not copy `chosen` into the lower file
 - **Must**: On retry, a disposition row for every finding: accept, rewrite, or reject, with a source citation. When `locale` is `vi` those values are chấp nhận, đổi cách viết, and bác. A Critical finding cannot disappear
-- **Must not**: Add or drop a 4.1 group. Treat `scope.note` as permission to merge, split, or rename a group. Contradict an accepted platform row or reopen its mechanism. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code or coding conventions. Invent a value for a row the user left `undecided`
+- **Must not**: Add or drop a 4.1 group. Treat `scope.note` as permission to merge, split, or rename a group. Contradict an accepted platform row or reopen its mechanism. Invent a second success or error envelope when `api_contract.md` is accepted. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code, the API contract, or coding conventions. Invent a value for a row the user left `undecided`
 
 ### Draft envelope (A)
 
@@ -60,15 +67,19 @@ File order for every draft. Writer copies only the body and drops the items in t
 
 ### platform_proposal.md
 
-Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each section has `Status` (`open` or `pending`), `Uncertain` (`yes` or `no`), the recommended choice, one rejected choice, and why. A final line `Conflicts:` is `None` or a citation into the business overview.
+Not a styled document. Groups, in order: Infra, Backend, Frontend. Infra holds Host and Database. Backend holds Runtime, Framework, API, and Auth. Frontend holds UI, Build, and Style, and is omitted when `platform.frontend` is `deferred`. Each section has `Status` (`open` or `pending`), `Uncertain` (`yes` or `no`), the recommended choice, one rejected choice, and why. A final line `Conflicts:` is `None` or a citation into the business overview. A row already `accepted` is absent.
+
+### api_contract_proposal.md
+
+Not a styled document. Sections, in order: Success, Error, Codes, Pagination. Each section has `Status`, one recommended shape, one rejected shape, and why. With no further user description, the recommended shapes are the default in `job-schema.md`: one object with `error`, `data`, `message`, and `detail`, and opaque codes such as `common_001`. Shapes follow the accepted `P-api` bullet.
 
 ### coding_convention_proposal.md
 
-Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. Practices follow accepted platform rows.
+Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. Practices follow accepted platform rows and, when accepted, `api_contract.md`.
 
 ## V — Review (`review-agent`)
 
-- **Input**: module draft, each in-scope feature draft this run produced, `platform_decisions.md`, technical overview for this module, job `scope` and `quality_gate`
+- **Input**: module draft, each in-scope feature draft this run produced, `platform_decisions.md`, `api_contract.md` when accepted, technical overview for this module, job `scope` and `quality_gate`
 - **Output file**: `review_report.md`
 - **Must**: Rubric tables per [`rubric.md`](rubric.md), one per file, then the module gate. Retry routing `A`
 - **Artifact type**: `Module Design`
@@ -85,7 +96,7 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 ## W — Writer (`writer-agent`)
 
-- **Input**: Approved drafts, `platform_decisions.md`, both templates, `templates/document-style.md` §3, job meta
+- **Input**: Approved drafts, `platform_decisions.md`, `api_contract.md` when accepted, both templates, `templates/document-style.md` §3, job meta
 - **Output files**: `module_overview.md` (template module §D) and each in-scope `features/<id>/feature.md` (template feature §D)
 - **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`
 - **Must not**: Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Copy a platform or module `chosen` value into a feature. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
@@ -98,7 +109,7 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 - **Output files**: `features/<id>/test_scenarios_draft.md` for each selected id
 - **Body**: `templates/test-scenarios-template.md` §B and §D, without the CSS block. Locale per the job. A draft info table names the project, locale, module, feature, and the `feature.md` path. Writer drops that table from the delivered file
 - **Must**: Read that feature's `feature.md` only. Main flow from mục 2's success path. Minor flow from the other branches, the common-error paragraph, and mục 3 events. Edge case from mục 3 and mục 4 boundaries, plus mục 6 when that section states a trust boundary. One `report-item` per scenario. Every mục 1 node appears in the trace table. A result the design does not state goes to Mục 5 instead of an invented value
-- **Must not**: Edit `feature.md`. Invent an error code, a column rule, or a branch. Paste CSS. Include a deferred feature. Copy another feature's scenarios
+- **Must not**: Edit `feature.md`. Invent an error code, a column rule, or a branch. When `api_contract.md` is accepted, a code in a scenario is one that file or this `feature.md` already names. Paste CSS. Include a deferred feature. Copy another feature's scenarios
 
 ### Test file turn
 
@@ -113,9 +124,10 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md). Prompts and option labels are Vietnamese. Technical terms stay in English.
 
 1. **Before any write**: project-name conflict
-2. **Platform**: one question per open row, then accept when all four are pending
-3. **Conventions**: one question per open section, then accept or defer
-4. **Scope**: module, then features plus the note question
-5. **After the choice proposal**: one question per open row. Skip when `Open: none`
-6. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
-7. **After design finals**: `mod_test_scenarios` when a candidate remains, then `mod_test_review` after the test draft. Skip both when no candidate remains
+2. **Platform**: the frontend question while that group is undecided, one question per other open row, then accept when every non-deferred row is pending
+3. **API contract**: the go-ahead, then one question per open section, then accept or defer
+4. **Conventions**: one question per open section, then accept or defer
+5. **Scope**: module, then features plus the note question
+6. **After the choice proposal**: one question per open row. Skip when `Open: none`
+7. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
+8. **After design finals**: `mod_test_scenarios` when a candidate remains, then `mod_test_review` after the test draft. Skip both when no candidate remains

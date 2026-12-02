@@ -115,7 +115,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
     Bảng đếm: số nhóm 4.1, số đang làm, số hoãn, số thực thể.
     Một conclusion-panel: phân hệ này sở hữu gì và gọi gì từ láng giềng.
-    Dòng nền tảng: trích ID `P-runtime`, `P-database`, `P-api`, `P-auth`. Không chép giá trị đã chọn và không chọn lại.
+    Dòng nền tảng: trích mọi ID platform đã accepted. Bỏ ID frontend khi nhóm đó deferred. Không chép giá trị đã chọn và không chọn lại. Khi `api_contract.md` đã accepted, trích file đó cho envelope và pagination. Không chép JSON.
 
     ## Mục 1 — Phạm vi
 

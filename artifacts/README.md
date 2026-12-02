@@ -67,9 +67,11 @@ Detail SSoT: [`skills/module-design-orchestrator/references/pipeline/artifact-la
 
 ```text
 artifacts/03-modules/
-  index.yaml                       # platform rows, convention status, module list
+  index.yaml                       # platform rows, API contract, convention status, module list
   platform_decisions.md
-  platform_proposal.md             # only while the four bullets are still being chosen
+  platform_proposal.md             # only while the stack rows are still being chosen
+  api_contract.md                  # review, accepted, or deferred. Review does not score this file
+  api_contract_proposal.md         # only while contract sections are still being chosen
   coding_conventions.md            # review, accepted, or deferred. Review does not score this file
   coding_convention_proposal.md    # only while convention sections are still being chosen
   M01-auth-rbac/

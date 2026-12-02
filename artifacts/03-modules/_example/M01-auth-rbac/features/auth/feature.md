@@ -294,7 +294,7 @@ sequenceDiagram
   Auth-->>Client: access token and refresh token
 ```
 
-Wrong password: return `auth.invalid_credentials`, and do not say whether the identifier exists. Five failures in fifteen minutes lock sign-in for that identifier.
+Wrong password: return `auth_001`. The same code is returned when the identifier does not exist. `message` and `detail` do not say which case it was. Five failures in fifteen minutes lock sign-in for that identifier.
 
 ## 3. Contract
 

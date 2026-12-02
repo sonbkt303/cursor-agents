@@ -23,7 +23,8 @@ Sau khi file này được chốt, nếu `features/<id>/test_scenarios.md` chưa
 | Nội dung | Nguồn | Bản này |
 |----------|--------|---------|
 | Nhóm chức năng và việc bên trong nhóm | Technical overview mục 4.1 | Đúng một nhóm. Không kéo nhóm kế bên vào |
-| Nền tảng | `platform_decisions.md` | Trích ID `P-runtime`, `P-database`, `P-api`, `P-auth`. Không chép giá trị đã chọn |
+| Nền tảng | `platform_decisions.md` | Trích mọi ID đã accepted. Bỏ ID frontend khi nhóm đó deferred. Không chép giá trị đã chọn |
+| Hợp đồng JSON | `api_contract.md` khi accepted | Trích file cho success, error, mã dùng chung, pagination. Không bịa envelope thứ hai |
 | Quyết định của phân hệ | `module_overview.md` mục 3 | Trích ID. Không chép giá trị đã chọn |
 | Chủ bảng, ER logic | `module_overview.md` | Bảng trong file này phải có trên mục lục của overview |
 | Cột, khóa, chỉ mục | Draft đã duyệt | Chỉ bảng do feature này sở hữu |
@@ -92,7 +93,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
     ## Mục 1 — Nguồn
 
     Đúng một nhóm 4.1. Liên kết tới overview của phân hệ và tới mục technical overview.
-    Một dòng ID platform đã accepted: `P-runtime`, `P-database`, `P-api`, `P-auth`. Không chép giá trị đã chọn.
+    Một dòng ID platform đã accepted. Bỏ ID frontend khi nhóm đó deferred. Không chép giá trị đã chọn.
     Bảng việc: node trong nhóm, một câu cho mỗi node.
 
     ## Mục 2 — Luồng
@@ -102,7 +103,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     ## Mục 3 — Hợp đồng
 
-    Bảng API hoặc thao tác: tên, ai gọi, đầu vào, đầu ra.
+    Bảng API hoặc thao tác: tên, ai gọi, đầu vào, đầu ra. Khi `api_contract.md` đã accepted, success và error theo file đó. Mã lỗi riêng feature dùng quy tắc mã trong file đó. Không bịa envelope thứ hai.
     Bảng sự kiện: tên, khi nào phát, ai nhận. Để trống có một dòng «không phát sự kiện» khi nhóm không phát.
 
     ## Mục 4 — Dữ liệu vật lý
@@ -116,7 +117,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     Bảng: ID, quyết định, đã chọn, phương án loại, vì sao.
     Chỉ việc riêng feature này, mà platform và mục 3 của overview chưa chốt.
-    Không có dòng runtime, database, kiểu API, cơ chế xác thực, hoặc một dòng đã có ở mục 3 của overview.
+    Không có dòng infra, database, runtime, framework backend, kiểu API, cơ chế xác thực, frontend, hoặc một dòng đã có ở mục 3 của overview. Không có envelope JSON khi `api_contract.md` đã accepted.
     Nhắc một dòng đã chốt bằng ID. Không chép giá trị đã chọn.
 
     ## Mục 6 — Vận hành
@@ -134,6 +135,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 - [ ] Mọi bảng ở mục 4 có trên mục lục của module overview
 - [ ] Không có cột của bảng thuộc feature khác
 - [ ] Quyết định riêng không lặp mục 3 của overview, không chép giá trị `P-*` hoặc mục 3, và không mâu thuẫn platform decisions
+- [ ] Khi `api_contract.md` đã accepted, success và error trích file đó, không bịa envelope thứ hai
 - [ ] Feature đụng danh tính hoặc quyền có ranh giới tin cậy ở mục 6
 - [ ] Đã bỏ các mục chỉ dành cho draft
 - [ ] CSS §3 document-style đã dán

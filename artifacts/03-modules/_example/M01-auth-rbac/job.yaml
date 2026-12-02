@@ -50,6 +50,8 @@ artifacts:
   index: "artifacts/03-modules/_example/index.yaml"
   platform_decisions: "artifacts/03-modules/_example/platform_decisions.md"
   platform_proposal: "artifacts/03-modules/_example/platform_proposal.md"
+  api_contract: "artifacts/03-modules/_example/api_contract.md"
+  api_contract_proposal: "artifacts/03-modules/_example/api_contract_proposal.md"
   module_overview_draft: "artifacts/03-modules/_example/M01-auth-rbac/module_overview_draft.md"
   module_overview: "artifacts/03-modules/_example/M01-auth-rbac/module_overview.md"
   review_report: "artifacts/03-modules/_example/M01-auth-rbac/review_report.md"

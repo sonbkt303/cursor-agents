@@ -2,7 +2,7 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, coding conventions, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
+The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
 
 Project identity lives in `project_name`, `customer_name`, and `job_id` **inside** `job.yaml` and `index.yaml`.
 
@@ -12,7 +12,9 @@ Project identity lives in `project_name`, `customer_name`, and `job_id` **inside
 artifacts/03-modules/
   index.yaml                         # project gates + module list
   platform_decisions.md              # bullets. Review copy, then locked when platform.ready is true
-  platform_proposal.md               # only while the four required rows are still being chosen
+  platform_proposal.md               # only while required rows are still being chosen
+  api_contract.md                    # review copy, then accepted or deferred. Review does not score it
+  api_contract_proposal.md           # only while contract sections are still being chosen
   coding_conventions.md              # review copy, then accepted or deferred. Review does not score it
   coding_convention_proposal.md      # only while convention sections are still being chosen
   upstream_change_request.md         # only when a project gate contradicts a source, before a module folder exists
@@ -44,7 +46,7 @@ A `deferred` feature has no folder. Sources live outside this folder: `artifacts
 | | |
 |---|---|
 | **Contents** | Same schema as the chat block `## ModuleDesignJob` ([`job-schema.md`](job-schema.md)) |
-| **Created** | After platform is ready, conventions are accepted or deferred, and the user locks the module and its features |
+| **Created** | After platform is ready, the API contract and conventions are accepted or deferred, and the user locks the module and its features |
 | **Updated** | After **every** checkpoint once the job exists. Project gates update `index.yaml` before that |
 | **Resume** | `artifacts/03-modules` reads `index.yaml`. A module dir reads `job.yaml`. Recompute both source hashes |
 | **Other project** | `index.yaml` has a different `project_name` — ask archive or overwrite of all of `artifacts/03-modules/` |
@@ -86,6 +88,7 @@ After the disk sync, the checkpoint includes:
 
 - `artifacts/03-modules/index.yaml`
 - `artifacts/03-modules/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when that copy is written
+- `artifacts/03-modules/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when that copy is written. Review does not score either file
 - `artifacts/03-modules/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when that copy is written. Review does not score either file
 - The module `job.yaml`
 - `review_report.md` — the last review

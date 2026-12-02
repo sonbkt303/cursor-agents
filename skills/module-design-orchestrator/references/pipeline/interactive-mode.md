@@ -10,7 +10,9 @@
 
 ```text
 preconditions + hashes
-  → [platform proposal → one question per open row → review file → satisfied?]  # only when platform.ready is false
+  → [platform proposal → one question per open row → frontend? → review file → satisfied?]  # only when platform.ready is false
+  → [ask: define API contract?]                                                 # skip when accepted or deferred
+  → [contract proposal → one question per section → review file → satisfied or defer]
   → [ask: define coding convention?]                                            # skip when accepted or deferred
   → [convention proposal → one question per section → review file → satisfied or defer]
   → [user: module, with one recommendation]
@@ -30,7 +32,7 @@ preconditions + hashes
 
 This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
 
-Platform and conventions are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
+Platform, the API contract, and conventions are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
 
 Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0. It edits the row that owns the decision. It does not open the choices form again and does not copy the value into a second file.
 
@@ -47,7 +49,13 @@ Emit **at most one** primary deliverable per turn:
 | Platform row answers | `index.yaml` row status. **Other** rewrites that section of `platform_proposal.md` only |
 | Platform review copy | `platform_decisions.md` bullets. Delete `platform_proposal.md`. `ready` stays false |
 | Platform review edit | That one bullet. Increment `platform.review_rounds` |
-| Platform confirm | `platform.ready: true`. Then ask `mod_platform_next` or `mod_module` |
+| Platform confirm | `platform.ready: true`. Then ask `mod_contract_next`, `mod_platform_next`, or `mod_module` |
+| Contract go-ahead | No proposal in this turn. `start` leads to the contract proposal. `defer` records `deferred` and asks the convention question or `mod_module` |
+| Contract proposal | `api_contract_proposal.md` only |
+| Contract answers | `index.yaml`. **Other** rewrites that section of the proposal only |
+| Contract review copy | `api_contract.md` with `Status: open`. Delete the proposal |
+| Contract review edit | That one section. Increment `contract.review_rounds` |
+| Contract confirm | `Status: accepted` or `deferred`, then ask `mod_platform_next` or `mod_module` |
 | Convention go-ahead | No file. `start` leads to the convention proposal. `defer` records `deferred` and asks `mod_module` |
 | Convention proposal | `coding_convention_proposal.md` only |
 | Convention answers | `index.yaml`. **Other** rewrites that section of the proposal only |
@@ -72,7 +80,8 @@ Agents read files from disk. The host passes paths, both source hashes, the feat
 Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md). Prompts and option labels are Vietnamese. Technical terms stay in English. Option `id`s stay English.
 
 - Before any write: project conflict if needed
-- When platform is open: one question per open row, then the review question on `platform_decisions.md`, then the coding-convention question
+- When platform is open: one question per open row, the frontend question while that group is undecided, then the review question on `platform_decisions.md`, then the API-contract question
+- When the contract is open: one question per open section, then the review question on `api_contract.md`, then the coding-convention question
 - When conventions are open: one question per open section, then the review question on `coding_conventions.md`
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
@@ -89,10 +98,11 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Mode**: interactive
 **Job**: `<job_id>` or `(none)` before a module is chosen
 **Module**: `<Mxx> <slug>` or `(none)`
-**Completed**: platform | conventions | scope | A | V | S | ...
-**Next**: platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
+**Completed**: platform | contract | conventions | scope | A | V | S | ...
+**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids> · note `<scope.note or none>`
 **Platform**: ready | open
+**Contract**: accepted | deferred | open
 **Conventions**: accepted | deferred | open
 **Choices**: resolved | open
 **Tests**: open | drafting | review | skipped | completed | (none before design W)
@@ -127,15 +137,19 @@ Resume from job.yaml.
 
 | Next | Tell the user |
 |------|----------------|
-| `platform` | Architecture viết `platform_proposal.md` (runtime, database, API, auth). Gửi khối Resume với `Output dir: artifacts/03-modules`. |
-| `user_platform` | Mỗi dòng còn mở: giữ đề xuất, phương án kia, hoặc Other với một giá trị. Khi đủ bốn dòng, file `platform_decisions.md` được ghi và form hỏi đã hài lòng chưa. |
+| `platform` | Architecture viết `platform_proposal.md` (Infra, Backend, Frontend). Gửi khối Resume với `Output dir: artifacts/03-modules`. |
+| `user_platform` | Mỗi dòng còn mở: giữ đề xuất, phương án kia, hoặc Other với một giá trị. Khi frontend chưa chốt, form hỏi project có giao diện không. Khi mọi dòng bắt buộc đã có giá trị hoặc được bỏ qua, file `platform_decisions.md` được ghi và form hỏi đã hài lòng chưa. |
 | `user_platform_review` | Đọc `platform_decisions.md`. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. |
+| `user_contract_next` | Chọn Làm API contract, Để sau, hoặc Dừng. |
+| `contract` | Architecture viết `api_contract_proposal.md` (success, error, codes, pagination) theo `P-api` đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
+| `user_contract` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, file `api_contract.md` được ghi và form hỏi đã hài lòng chưa. |
+| `user_contract_review` | Đọc `api_contract.md`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_platform_next` | Chọn Làm coding convention, Để sau, hoặc Dừng. |
 | `conventions` | Architecture viết `coding_convention_proposal.md` theo platform đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
 | `user_conventions` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, file `coding_conventions.md` được ghi và form hỏi đã hài lòng chưa. |
 | `user_conventions_review` | Đọc `coding_conventions.md`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_scope` | Đọc module được đề xuất, rồi chọn trên form. Feature không chọn là deferred. Ghi chú nằm ở câu hỏi riêng và không đổi danh sách feature. |
-| `user_choices` | Đọc từng dòng còn mở. Chọn đề xuất, phương án kia, hoặc Để chưa chốt. Không hỏi lại runtime, database, API, hoặc cơ chế auth. |
+| `user_choices` | Đọc từng dòng còn mở. Chọn đề xuất, phương án kia, hoặc Để chưa chốt. Không hỏi lại stack đã chốt hoặc API contract. |
 | `A` | Architecture viết `module_overview_draft.md` và `feature_draft.md` cho từng feature in_scope. Gửi khối Resume ở trên. |
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
@@ -154,11 +168,14 @@ Only if `AskQuestion` cannot run:
 
 - `Scope: M01 features: auth, permission` — resolve scope. Ids are the English file names
 - `Accept platform` — write `platform_decisions.md` as bullets from the pending rows and set `platform.ready` true
+- `Accept contract` — set `api_contract.md` to `Status: accepted`
+- `Defer contract` — set `contract.status` to `deferred` and continue to the convention question
+- `Contract: resume` — set `contract.status` to `open` and return to the contract proposal
 - `Accept conventions` — set `coding_conventions.md` to `Status: accepted`
 - `Defer conventions` — set `conventions.status` to `deferred` and continue to scope
 - `Conventions: resume` — set `conventions.status` to `open` and return to the convention proposal
 - `Accept recommended choices` — copy every choice-proposal row as recommended
-- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set the four rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change runtime, database, API style, or the auth mechanism. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred
+- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred
 - `Approve writer` — gate OK and proceed to W
 - `Revise design: <feedback>` — retry A (does not increment `retry.architecture`)
 - `Revise technical overview: <feedback>` — write the upstream request and stop
@@ -172,25 +189,29 @@ Only if `AskQuestion` cannot run:
 
 ## Choices
 
-When `platform.ready` is true, conventions are `accepted` or `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
+When `platform.ready` is true, the contract is `accepted` or `deferred`, conventions are `accepted` or `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
 
 `Open: none` sets `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. No form. Next is the design turn.
 
 Adding an `in_scope` feature that is missing from `choices.for_features` sets `choices.resolved` false. The next proposal lists only the new rows. Rows already in `choices.accepted` stay and are not asked again.
 
-`Adjust platform` clears `choices.accepted`, sets `choices.resolved` false, deletes `platform_decisions.md`, and returns to the platform proposal. Accepted conventions return to `open` after the new platform file is confirmed. Deferred conventions stay deferred.
+`Adjust platform` clears `choices.accepted`, sets `choices.resolved` false, sets `platform.frontend` to `undecided`, deletes `platform_decisions.md`, and returns to the platform proposal. An accepted contract returns to `open` after the new platform file is confirmed. A deferred contract stays deferred. Accepted conventions return to `open` after the new platform file is confirmed. Deferred conventions stay deferred.
 
 ## Platform rows
 
-When `platform.ready` is false and `platform_decisions.md` is absent, A writes `platform_proposal.md` only. Questions, **Other**, and the three-rewrite cap: [`user-question-pack.md`](user-question-pack.md). Rounds live on `index.yaml`, per row. Picking the recommendation or the other option does not increment the round. **Other** does.
+When `platform.ready` is false and the review copy is not already waiting, A writes `platform_proposal.md` only. The proposal has a section for each `open` row, grouped Infra, Backend, then Frontend. The Frontend group is included while `platform.frontend` is `undecided` or `yes`, and omitted when it is `deferred`. Questions, **Other**, and the three-rewrite cap: [`user-question-pack.md`](user-question-pack.md). Rounds live on `index.yaml`, per row. Picking the recommendation or the other option does not increment the round. **Other** does.
 
-A fourth **Other** on the same row does not call A. Stop, summarize the four rows, and offer the current recommendation or abort.
+A fourth **Other** on the same row does not call A. Stop, summarize the open rows, and offer the current recommendation or abort.
 
-When all four rows are `pending`, the host writes the bullet file and asks `mod_platform_review`. File edits do not call A. `platform.review_rounds` caps those edits at 3. Confirming the file asks `mod_platform_next` when conventions are still `open`.
+When no required row is `open` and at least one row is `pending`, the host writes the bullet file and asks `mod_platform_review`. Rows already `accepted` stay in the file. File edits do not call A. `platform.review_rounds` caps those edits at 3. Confirming the file asks `mod_contract_next` when the contract is still `open`.
+
+## API contract
+
+When `platform.ready` is true, the user chose `start`, and `contract.status` is `open`, the next A turn writes `api_contract_proposal.md` only. With no further description the recommended body is `error`, `data`, `message`, and `detail`: success has `error` null and `message` `success`, and a failure uses `auth_001` or `common_001` instead of a descriptive code. The host then writes `api_contract.md` for review and asks `mod_contract_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the coding-convention question when conventions are still `open`, and otherwise asks the module question. Review does not score either file. The design turn cites an accepted contract and does not invent a second envelope.
 
 ## Conventions
 
-When `platform.ready` is true, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `coding_convention_proposal.md` only. The host then writes `coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
+When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `coding_convention_proposal.md` only. The host then writes `coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
 
 ## Retry
 
