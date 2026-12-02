@@ -35,10 +35,12 @@ Tóm tắt và Mục 1–6 luôn có. Không có mục ước lượng công vi�
 - Luồng là Mermaid `flowchart` hoặc `sequenceDiagram`, bọc `diagram-caption` + `diagram-panel diagram-panel--flow`
 - Schema là Mermaid `erDiagram` có khóa, bọc `diagram-panel diagram-panel--context`
 - Sau ER: bảng cột (tên, kiểu, khóa, rỗng được không, ghi chú) và bảng chỉ mục
+- Nhãn trong sơ đồ viết tiếng Anh: node, participant, entity, field, cạnh, tiêu đề subgraph. Caption và đoạn quanh sơ đồ theo `locale`
+- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5: init gọn, chữ dài xuống dòng trong node, SVG co theo bề ngang panel. Không đặt trần số node và không cắt chữ để vừa khung
 
 ### B.4. Ngôn ngữ
 
-Theo `locale` của job. `vi`: văn tiếng Việt. `en`: cùng cây mục bằng tiếng Anh. Chưa quyết định: `chưa chốt` hoặc `not decided`.
+Văn xuôi theo `locale` của job. `vi`: văn tiếng Việt. `en`: cùng cây mục bằng tiếng Anh. Chưa quyết định: `chưa chốt` hoặc `not decided`. Nhãn sơ đồ kỹ thuật luôn tiếng Anh, kể cả khi `locale` là `vi` (mục B.3).
 
 ### B.5. Phần chỉ có trong draft
 
@@ -91,7 +93,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     ## Mục 2 — Luồng
 
-    Hình 2.1: luồng chính của nhóm này.
+    Hình 2.1: luồng chính của nhóm này. Nhãn trong hình là tiếng Anh.
     Một đoạn lỗi thường gặp trên luồng đó (từ chối, hết hạn, mất phụ thuộc).
 
     ## Mục 3 — Hợp đồng
@@ -101,7 +103,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     ## Mục 4 — Dữ liệu vật lý
 
-    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa.
+    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa. Nhãn tiếng Anh.
     Bảng cột. Bảng chỉ mục.
     Khóa ngoại sang feature khác: bảng nguồn, cột, bảng đích, feature đích.
     Không tạo bảng cho feature hoãn.
@@ -131,4 +133,4 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 - [ ] Feature đụng danh tính hoặc quyền có ranh giới tin cậy ở mục 6
 - [ ] Đã bỏ các mục chỉ dành cho draft
 - [ ] CSS §3 document-style đã dán
-- [ ] `locale` đúng job
+- [ ] `locale` đúng job cho văn xuôi. Nhãn sơ đồ tiếng Anh, kích thước theo `document-style.md` §5, không cắt node hay chữ

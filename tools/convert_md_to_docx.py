@@ -17,6 +17,7 @@ is missing it is installed globally via npm (requires Node.js). Use
 
 import argparse
 import html
+import json
 import os
 import re
 import shutil
@@ -109,11 +110,38 @@ class MarkdownToDocxConverter:
 
         src = workdir / f"diagram_{index}.mmd"
         out = workdir / f"diagram_{index}.png"
+        config = workdir / "mermaid-config.json"
         src.write_text(code, encoding="utf-8")
+        if not config.exists():
+            config.write_text(
+                json.dumps({
+                    "theme": "base",
+                    "themeVariables": {
+                        "fontFamily": "Segoe UI, system-ui, sans-serif",
+                        "fontSize": "12px",
+                    },
+                    "flowchart": {
+                        "htmlLabels": True,
+                        "nodeSpacing": 28,
+                        "rankSpacing": 36,
+                        "padding": 8,
+                        "wrappingWidth": 200,
+                        "useMaxWidth": True,
+                    },
+                    "sequence": {
+                        "useMaxWidth": True,
+                        "wrap": True,
+                        "actorMargin": 36,
+                        "messageMargin": 28,
+                    },
+                    "er": {"useMaxWidth": True},
+                }),
+                encoding="utf-8",
+            )
 
         try:
             result = subprocess.run(
-                [mmdc, "-i", str(src), "-o", str(out), "-b", "white", "-s", "2"],
+                [mmdc, "-i", str(src), "-o", str(out), "-b", "white", "-s", "2", "-w", "1100", "-c", str(config)],
                 capture_output=True,
                 text=True,
                 encoding="utf-8",

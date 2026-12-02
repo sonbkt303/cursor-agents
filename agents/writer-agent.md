@@ -268,13 +268,15 @@ After a successful write, remove `technical_overview_draft.md` unless the user a
 
 ## Mermaid rules (from document-style §5)
 
-These rules apply to architecture, spec, ADR, and technical overview documents. They do not apply to Customer BRD. Customer BRD uses only `templates/brd-template.md` §B.1: a `mindmap`, or a table. Technical overview uses `flowchart` and `subgraph` per `templates/technical-overview-template.md` §B.3.
+These rules apply to architecture, spec, ADR, technical overview, module overview, and feature design documents. They do not apply to Customer BRD. Customer BRD uses only `templates/brd-template.md` §B.1: a `mindmap`, or a table. Technical overview uses `flowchart` and `subgraph` per `templates/technical-overview-template.md` §B.3.
 
 1. Always wrap in `diagram-caption` + `diagram-panel diagram-panel--*`
 2. ER diagrams: `%%{init: themeVariables…}%%` matching domain color; entity blocks with PK/FK
 3. Flowcharts: `classDef` for node types; `subgraph` for phases or actors
 4. Cross-domain links: dashed arrows (`-.->`) with FK labels
 5. Number figures: `Figure 1`, `Figure 2.1`, `Figure 6.1`. Customer BRD uses `Hình` when `locale` is `vi` and `Figure` when `locale` is `en`. Technical overview uses `Hình` when `locale` is `vi` and `Figure` when `locale` is `en`.
+6. Feature design and module overview: diagram labels are English (node, participant, entity, field, edge, subgraph title). Captions and prose follow the job locale. BRD mind maps stay in the job locale.
+7. Fit technical diagrams to one view with the compact init in `templates/document-style.md` §5 (12px type, labels wrap inside the node, tight spacing, `useMaxWidth`, panel SVG at `max-width: 100%`). Keep every node and the full label. Do not cap the node count and do not shorten label text. Use `flowchart TB` when a left-to-right row would overflow the panel.
 
 ## Mandatory section for pipeline integration
 

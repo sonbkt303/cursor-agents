@@ -261,6 +261,12 @@ h3 { margin-top: 1.25em; color: #24292f; }
   margin: 0 0 1.25rem;
   overflow-x: auto;
 }
+.diagram-panel svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
 .diagram-caption {
   font-size: 0.88rem;
   color: #57606a;
@@ -418,6 +424,18 @@ This overview is the architecture summary. <a href="./spec.md">spec.md</a> is ca
 
 Always wrap diagrams in `diagram-panel` + `diagram-caption`. Pick a panel variant that matches the domain.
 
+Feature design and module overview diagrams (`flowchart`, `sequenceDiagram`, `erDiagram`) use English for every node, participant, entity, field, edge, and subgraph title. Captions and surrounding prose follow the job locale. Customer BRD mind maps stay in the job locale.
+
+Fit a technical diagram to one view by size. Keep every node and the full label text. Do not set a maximum node count and do not shorten labels to make the picture smaller. Use the compact init below: 12px type, long labels wrap inside the node, spacing stays tight, and the SVG scales to the panel (`useMaxWidth`, with `.diagram-panel svg { max-width: 100% }`). Prefer `flowchart TB` when a left-to-right row would run past the panel. Use `flowchart LR` when that row still fits after wrapping.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'primaryTextColor': '#1f2328'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}, 'sequence': {'useMaxWidth': true, 'wrap': true, 'actorMargin': 36, 'messageMargin': 28}, 'er': {'useMaxWidth': true}}}%%
+flowchart TB
+    A["Full label, wrapped inside the node"] --> B["Next step"]
+```
+
+Add domain colors from the table onto `themeVariables` when the panel has an accent. Keep the size keys above.
+
 | Panel class | Use for | Mermaid `themeVariables` accent |
 |-------------|---------|----------------------------------|
 | `diagram-panel--catalog` | Product / catalog ER | `primaryColor: #ddf4ff`, `lineColor: #0969da` |
@@ -430,7 +448,7 @@ Always wrap diagrams in `diagram-panel` + `diagram-caption`. Pick a panel varian
 ### ER diagram (entity attributes + relationships)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontSize': '14px'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px'}, 'er': {'useMaxWidth': true}}}%%
 erDiagram
     Product {
         int id PK
@@ -452,7 +470,7 @@ Follow each ER diagram with a **Join keys** table:
 ### Context flowchart (parallel paths)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}}}%%
 flowchart TB
     subgraph pathA ["Path A"]
         direction TB
@@ -472,7 +490,7 @@ flowchart TB
 Use `diagram-panel--flow`. Group steps in `subgraph` blocks (phases or actors). Apply `classDef` for terminal, process, decision, and success nodes.
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px', 'lineColor': '#57606a'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}}}%%
 flowchart TD
     Start([Start]) --> A
     subgraph Phase1 ["Phase 1 — Setup"]
@@ -527,7 +545,7 @@ Emit §3 CSS at top; wrap sections in `section-header`; wrap entities/items in `
 - [ ] TOC with anchors
 - [ ] Executive summary: `stats-wrap` + `conclusion-panel`
 - [ ] Sections: `section-header`; items: `report-item` cards
-- [ ] Diagrams: `diagram-caption` + `diagram-panel--*` + themed Mermaid
+- [ ] Diagrams: `diagram-caption` + `diagram-panel--*` + themed Mermaid. Technical diagrams use the compact init in §5 and scale to the panel. Labels stay complete
 - [ ] ER diagrams followed by join-keys table
 - [ ] Callouts via `.callout` / `.change-box` (no GitHub admonitions)
 - [ ] Secrets redacted; arrays sampled

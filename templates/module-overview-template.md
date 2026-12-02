@@ -46,12 +46,14 @@ Mâu thuẫn với business overview hoặc technical overview: không tự sử
 
 - Sơ đồ ranh giới là Mermaid `flowchart`. Sơ đồ dữ liệu là Mermaid `erDiagram`
 - Bọc `diagram-caption` + `diagram-panel diagram-panel--context` (ranh giới) hoặc `diagram-panel--flow` (ER)
-- Trong hình ranh giới chỉ ghi **tên** phân hệ láng giềng. Mã `Mxx` ở bảng và tiêu đề
-- Thực thể hoãn có hậu tố `(hoãn)` trong tên thực thể. Không kê khai thuộc tính
+- Trong hình ranh giới chỉ ghi **tên** phân hệ láng giềng bằng tiếng Anh (slug hoặc tên ngắn đã có trên job). Mã `Mxx` ở bảng và tiêu đề. Tên tiếng Việt, nếu có, nằm ở bảng và văn xuôi
+- Thực thể hoãn có hậu tố `(deferred)` trên sơ đồ. Không kê khai thuộc tính
+- Nhãn node, entity, field, cạnh và tiêu đề subgraph là tiếng Anh. Caption theo `locale`
+- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5. Không đặt trần số node và không cắt chữ để vừa khung
 
 ### B.4. Ngôn ngữ
 
-Theo `locale` của job. `vi`: văn tiếng Việt, không trộn câu Anh–Việt. `en`: cùng cây mục bằng tiếng Anh. Chưa quyết định: `chưa chốt` hoặc `not decided`.
+Văn xuôi theo `locale` của job. `vi`: văn tiếng Việt, không trộn câu Anh–Việt. `en`: cùng cây mục bằng tiếng Anh. Chưa quyết định: `chưa chốt` hoặc `not decided`. Nhãn sơ đồ kỹ thuật luôn tiếng Anh (mục B.3).
 
 ### B.5. Phần chỉ có trong draft
 
@@ -121,7 +123,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
     ## Mục 2 — Ranh giới
 
     Việc phân hệ sở hữu. Việc phân hệ gọi từ phân hệ khác. Láng giềng chỉ những tên có trong mục 4 của technical overview.
-    Hình 2.1: flowchart. Phụ thuộc một chiều. Chiều ngược là mũi tên đứt nét.
+    Hình 2.1: flowchart. Phụ thuộc một chiều. Chiều ngược là mũi tên đứt nét. Nhãn tiếng Anh.
 
     ## Mục 3 — Quyết định của phân hệ
 
@@ -134,7 +136,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
     ## Mục 4 — Dữ liệu logic
 
-    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính.
+    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính; trên sơ đồ hậu tố là `(deferred)`. Nhãn tiếng Anh.
     Bảng thực thể: Thực thể, feature sở hữu, trạng thái, ghi chú.
     Bảng mục lục: Bảng, feature sở hữu, trạng thái. Chỉ bảng của feature đang làm. Không có cột.
 
@@ -157,4 +159,4 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 - [ ] Không có thư mục cho feature hoãn
 - [ ] Đã bỏ các mục chỉ dành cho draft
 - [ ] CSS §3 document-style và §C đã dán
-- [ ] `locale` đúng job
+- [ ] `locale` đúng job cho văn xuôi. Nhãn sơ đồ tiếng Anh, kích thước theo `document-style.md` §5, không cắt node hay chữ
