@@ -18,7 +18,7 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, scope, platform accept, open choices, review gate |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, coding-convention go-ahead, conventions, convention file review, scope, open choices, review gate |
 | `orchestrator` (ModuleDesign) | Same gates |
 
 ## Project conflict (before any write)
@@ -29,11 +29,17 @@ When `artifacts/03-modules/index.yaml` exists and `project_name` ≠ the technic
 |----|--------|---------|
 | `mod_project_conflict` | Thư mục `artifacts/03-modules/` đang chứa project khác. Bạn muốn làm gì? | `overwrite` (Tôi đã copy thư mục cũ ra ngoài — ghi đè), `abort` (Dừng) |
 
-## Scope (before the job file)
+## Scope (after platform is ready and conventions are accepted or deferred)
 
 Skip when `scope.resolved` is true **because the user answered** `mod_features`, the single-group now/later question, or a legacy `Scope:` reply. A job file that set `resolved: true` from a host guess does not skip this step. Set `scope.resolved: false` and `interactive.next_role: user_scope`, then show the breakdown and ask again.
 
-Ask the module question first. Ask the feature question only after the module is known. Do not put both in one form. Naming the module in the prompt skips only question 1.
+Do not ask scope while `platform.ready` is false or `conventions.status` is `open`.
+
+Ask the module question first. Ask the feature question only after the module is known. Do not put the module question and the feature question in one form. The note question rides with the feature question. Naming the module in the prompt skips only question 1.
+
+### Module recommendation (same message, before question 1)
+
+Name one module from mục 3. It is the first row that is not `completed` on `index.yaml` and whose mục 4 upstream modules are `completed` or absent. If several qualify, pick the one the most other modules depend on. State the id, the name, and that dependency reason in one sentence. The form still lists every mục 3 row. Do not omit a row. Do not invent a module.
 
 ### Feature breakdown (same message, before the form)
 
@@ -64,25 +70,121 @@ When mục 3 has a single row, skip the module question and record that `Mxx`. W
 
 The host assigns each id before the form. An unlisted label gets a short English kebab-case id. Two groups in one module do not share an id. After the answer, the job stores `name` as the 4.1 label and `id` as the English file name. The user may correct an id in chat only before that feature's first draft exists.
 
+In the same AskQuestion call, after `mod_features` or the single-group now/later question, add one note question. `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_scope_note` | Ghi chú cho đợt thiết kế này? Gõ vào Other. Ghi chú không thêm, không gộp, và không đổi tên feature. | `none` (Không ghi chú) |
+
+`none` stores `scope.note` as empty. **Other** stores that text as `scope.note`. **Other** is one sentence of emphasis. It is not a new feature list.
+
+A note that adds, drops, merges, splits, or renames a 4.1 group is `technical_source`. Write `upstream_change_request.md`, set the new job to `blocked_on_source`, and do not open choices. Examples: gộp hai nhóm thành một feature, tách đăng nhập ra khỏi xác thực, đổi tên nhóm. A note such as `ưu tiên luồng đăng nhập` stays `scope.note` and passes to the design turn as emphasis inside the existing groups.
+
 Set `security_sensitive` from the group name. Identity and access groups are true. Monitoring, audit, and reporting (Giám sát, audit, báo cáo) are false.
 
 If the user is adding features on resume, show only groups that are still `deferred`, plus one option: `unchanged` — label `Giữ nguyên — không thêm feature`.
 
-Emit `## Checkpoint` with `Next: platform` or `Next: A` when resolved.
+Emit `## Checkpoint` with `Next: user_choices` or `Next: A` when resolved. `Next: blocked_on_source` when the note changes a 4.1 group.
 
-## Platform accept
+## Platform rows
 
-Skip when `platform.ready` is true. Show this after `platform_proposal.md` exists. One question, `allow_multiple: false`.
+Skip when `platform.ready` is true. This gate runs before the module question. Show the row questions after `platform_proposal.md` exists. If `platform_decisions.md` already exists and the four rows are `pending`, skip the row questions and ask `mod_platform_review`.
+
+One `AskQuestion` call contains one question per row whose `status` is `open`. `allow_multiple: false` on each. Question `id` is `mod_platform_` plus the row id in snake_case (`P-runtime` → `mod_platform_p_runtime`).
+
+The form always offers **Other**. **Other** is one value for that row, such as `PostgreSQL 16`. It is not a rewrite of the file.
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất: {recommended} |
+| `alternative` | Phương án kia: {rejected} |
+| `abort` | Dừng |
+
+The prompt names the area. Example: `Runtime nào cho cả project?`
+
+Before the form, one sentence lists rows marked `Uncertain: yes`.
+
+`recommended`: set that index row to `pending`. `chosen` is the recommendation. `rejected` is the rejected option. Do not increment `rounds`.
+
+`alternative`: set `pending`, swap `chosen` and `rejected`. Do not increment `rounds`.
+
+`abort`: stop. Keep `index.yaml`.
+
+**Other**, when `rounds` is below 3: increment `rounds`, leave the row `open`, and have A rewrite only that section. Recommend becomes the **Other** text. Reject becomes the previous recommendation. Why is that the user specified this value. Ask that row again.
+
+**Other** when `rounds` is already 3: do not call A. Stop and summarize the four rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
+
+When all four rows are `pending` and `platform_decisions.md` does not exist, do not ask another row question. The host writes the bullet file from each row's `chosen` value, deletes `platform_proposal.md`, leaves `ready` false, and leaves the rows `pending`. Then ask the review question. On resume, if that file exists, `ready` is false, and all four rows are `pending`, ask the review question and do not write a new proposal.
+
+One question, `allow_multiple: false`. The form always offers **Other**. **Other** is one bullet, such as `P-database: PostgreSQL 17`. It is not a rewrite of the whole file.
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_platform` | Chấp nhận platform proposal (runtime, database, API, auth)? | `accept` (Chấp nhận và dùng lại cho mọi module), `adjust` (Chỉnh proposal), `abort` (Dừng) |
+| `mod_platform_review` | Đã hài lòng với `platform_decisions.md` hiện tại chưa? Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `abort` (Dừng) |
 
-`accept`: host writes the four accepted rows into `platform_decisions.md` from the proposal. Set `platform.ready: true`. Next is the choice proposal, not the design drafts.
+`yes` with empty **Other**: set `platform.ready` true and each row `status` to `accepted`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
-`adjust`: increment `platform.proposal_rounds`. A rewrites the proposal. After round 2, only `accept` and `abort` remain.
+`yes` or `no` with **Other**, when `review_rounds` is below 3: treat it as an edit. Apply it only when it names one of the four IDs and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
 
-Do not accept a proposal that contradicts a fact already stated in the business overview. Stop with an upstream request instead.
+`no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask `mod_platform_review` again.
+
+**Other** that names no ID, drops the major version of runtime or database, or contains more than one technology: do not edit and do not increment `review_rounds`. Ask again, and say which rule failed.
+
+When `review_rounds` is already 3: do not edit. The options are `yes` and `abort` only. **Other** does not change the file.
+
+`abort`: stop. Keep the file. Leave `ready` false.
+
+Do not confirm a file that contradicts a fact already stated in the business overview. Write `artifacts/03-modules/upstream_change_request.md`, set `index.yaml` `blocked_on_source: true`, and stop.
+
+After `ready` is true and `conventions.status` is `open`, one question, `allow_multiple: false`. Do not write `coding_convention_proposal.md` in this turn.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_platform_next` | Làm bước define coding convention nhé? | `start` (Làm coding convention), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`start`: next role is `conventions`. The next turn writes `coding_convention_proposal.md`.
+
+`defer`: set `conventions.status` to `deferred`. Set the Status line of `coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Ask `mod_module` in this same response.
+
+`abort`: stop. Platform stays ready. Conventions stay `open`. Resume asks `mod_platform_next` again.
+
+## Conventions
+
+Skip when `conventions.status` is `accepted` or `deferred`. Run only after `platform.ready` is true and the user answered `mod_platform_next` with `start` (or conventions were already due on resume). Show the section questions after `coding_convention_proposal.md` exists. If `coding_conventions.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_conventions_review`.
+
+One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_convention_naming`, `mod_convention_source_tree`, `mod_convention_errors_logs_tests`.
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất |
+| `alternative` | Phương án kia |
+| `abort` | Dừng |
+
+**Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section.
+
+When every section is `pending` and `coding_conventions.md` is not already the review copy, the host writes that file with `Status: open` and the three section bodies, deletes `coding_convention_proposal.md`, and leaves `conventions.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `conventions.status` is `open`, ask the review question and do not write a new proposal.
+
+One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`naming`, `source_tree`, or `errors_logs_tests`).
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_conventions_review` | Đã hài lòng với `coding_conventions.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_module` in this same response.
+
+`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_module` in this same response. Empty sections are allowed on defer.
+
+`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes runtime, database, API style, or the auth mechanism does not edit this file. Tell the user that change is `Adjust platform`.
+
+`no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
+
+When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
+
+`abort`: stop. Keep the file at `Status: open`.
+
+`Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `coding_conventions.md`, and returns to the proposal.
+
+When `Adjust platform` runs and conventions were `accepted`, set `conventions.status` to `open` after the new platform file is confirmed. `deferred` stays `deferred`.
 
 ## Remove a delivered feature
 
@@ -94,7 +196,7 @@ When a 4.1 group was removed from the technical overview but `features/<id>/feat
 
 `delete`: remove `features/<id>/` and continue the stale path. `keep` or `abort`: stop. Do not delete the folder.
 
-## Open choices (after platform is ready, before drafts)
+## Open choices (after scope, before drafts)
 
 Skip when `choices.resolved` is true and every current `in_scope` id is in `choices.for_features`.
 
@@ -127,7 +229,7 @@ The design turn writes each `accepted` row into the one layer above, with the re
 
 A later proposal, after a new `in_scope` feature, lists only new rows. It does not ask an ID already in `choices.accepted`.
 
-To change runtime, database, API style, or the auth mechanism, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal.
+To change runtime, database, API style, or the auth mechanism, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal. Accepted conventions return to `open` after the new platform is accepted. Deferred conventions stay deferred.
 
 ## Review gate (after V, and after S when S ran)
 

@@ -2,7 +2,7 @@
 
 Used by `review-agent` when `Artifact type: Module Design`.
 
-Score **each** draft file. Then set the **module gate**. Do not score styled finals. Do not score `platform_proposal.md` or `choice_proposal.md` (the user accepts those files).
+Score **each** draft file. Then set the **module gate**. Do not score styled finals. Do not score `platform_proposal.md`, `coding_convention_proposal.md`, `coding_conventions.md`, or `choice_proposal.md` (the user accepts those files).
 
 **Pass bar for one file**: overall ≥ `quality_gate.score_threshold` (default 75) AND no dimension below `min_dimension_score` (default 60) AND no Critical on that file.
 

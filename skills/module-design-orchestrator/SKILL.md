@@ -4,8 +4,9 @@ description: >-
   Module and feature design after an approved technical overview. Coordinates
   architecture-agent, review-agent (rubric), security-agent when a feature
   touches identity or access, and writer-agent. One module per job. The user
-  picks which mục 4.1 groups to design. Locks platform stack once, then writes
-  a module overview and in-scope feature designs under artifacts/03-modules/.
+  picks which mục 4.1 groups to design. Locks the shared platform once, then
+  optionally the coding conventions, then writes a module overview and in-scope
+  feature designs under artifacts/03-modules/.
 disable-model-invocation: true
 ---
 
@@ -17,7 +18,7 @@ Turn **one** module of a completed `technical_overview.md` into reviewed design 
 
 A **module** is one `Mxx`. A **feature** is one capability group in that module's mục 4.1. Nodes inside the group (for example login inside authentication) stay in that feature file.
 
-Pipeline: **[user: scope] → [platform, if open] → [choices, if a parameter is still open] → A → V → [S, if required] → [user] → W**
+Pipeline: **[platform, if open] → [confirm platform_decisions] → [coding convention?] → [conventions, unless accepted or deferred] → [confirm coding_conventions] → [user: module] → [user: features] → [choices, if a parameter is still open] → A → V → [S, if required] → [user] → W**
 
 Do **not** call `solution-decomposition-agent` or `adversarial-critic`. Do **not** edit `business_overview.md` or `technical_overview.md`.
 
@@ -40,8 +41,8 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 
 | Mode | When |
 |------|------|
-| `interactive` (**default**) | Scope, platform accept, review gate, user approves before Writer |
-| `batch` | A then V in one response; still stop for scope, platform accept, security when required, and `require_user_approve` |
+| `interactive` (**default**) | Platform rows, conventions, scope, review gate, user approves before Writer |
+| `batch` | A then V in one response; still stop for platform rows, conventions, scope, security when required, and `require_user_approve` |
 | `single-role` | One of A / V only. The module `job.yaml` must already exist |
 
 ## Canonical references
@@ -70,20 +71,23 @@ Alternatively: `@orchestrator` with `Pipeline: ModuleDesign`.
 
 1. Read both source jobs. Copy `locale` (default `vi`), `project_name`, and `customer_name` from the technical-overview job.
 2. Compute SHA-256 of `business_overview.md` and of `technical_overview.md`.
-3. **Scope.** Read mục 3 and the selected module's 4.1 groups. Naming a module in the prompt skips only the module question. In the same user-visible message, before **AskQuestion**, show the feature breakdown from `user-question-pack.md`: one row per 4.1 group (name, English id, nodes inside the group, one sentence). Do not merge or split groups. Do not set `scope.resolved` until the user answers `mod_features` (or the single-group now/later question, or a legacy `Scope:` reply). A host guess is not an answer. If `scope.resolved` is true without that answer, set it back to false and ask. Unselected groups are `deferred`.
-4. **`## ModuleDesignJob`** — YAML per `job-schema.md`. **Write** `job.yaml` under `artifacts/03-modules/<Mxx>-<slug>/` and update `artifacts/03-modules/index.yaml`.
-5. **Platform.** If `platform_decisions.md` lacks an accepted row for runtime, database, api, and auth, next role is `platform`. **A** writes `platform_proposal.md` only. The user accepts or adjusts it. Accepted rows are written to `platform_decisions.md`. Do not write feature drafts in this turn.
-6. **Choices.** When `platform.ready` is true and `choices.resolved` is false, **A** writes `choice_proposal.md` only. The user answers one question per open row. The host stores the answers on the job. Do not write drafts in this turn. `Open: none` sets `choices.resolved: true` with no form. Skip this step when `choices.resolved` is true for the current `in_scope` ids. A proposal never asks runtime, database, API style, or the auth mechanism again.
-7. If either source hash differs from the job, set `status: stale`. Rewrite drafts only for changed in-scope features and refresh the module ER index. Keep accepted platform rows, accepted choice rows, and finished feature files that are outside `stale.changed_features`.
-8. **A** writes `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature. `<id>` is the English folder name from `job-schema.md`. No folder for a `deferred` feature. Place each accepted choice in the one layer named on the job. Cite a platform or module decision by ID. Do not copy its chosen value into a lower file.
-9. **V** writes `review_report.md` with one rubric table per file and a module gate (artifact type **Module Design**).
-10. **`## Checkpoint`** after every step — **update** `job.yaml`. Then emit **`## Bước tiếp theo`** per `interactive-mode.md`. Name the next step in plain language and give the exact message or form action. Do not stop at `Next:` alone.
-11. Below threshold, any file FAIL, or any Critical: retry A with Re-review Criteria verbatim, max `retry.max_per_role` (2). Then escalate. User feedback that stays in this pipeline resets `retry.architecture` to 0. That retry edits drafts. It does not open the choices form again.
-12. At or above the module gate: if any in-scope feature has `security_sensitive: true`, run **S** (Advise, App) **before** the user gate. S FAIL (Critical or High) retries A, then V, then S, and counts toward the same retry max. S PASS or PASS_WITH_NOTES continues.
-13. Wait for the user gate unless `require_user_approve` is false. In that message, before **AskQuestion**, emit **`## Tóm tắt`** per `user-question-pack.md`: gate, per-file scores, Critical and High findings, and each stored decision by ID and home. The form is still the answer.
-14. User feedback class `design`: revise the owning row, then V again. Do not copy that value into a second file. Class `technical_source` or `business_source`: write `upstream_change_request.md`, set `status: blocked_on_source`, and stop. Do not edit the source files. A different runtime, database, API style, or auth mechanism is `Adjust platform`, not a feature edit.
-15. **W** writes `module_overview.md` and each in-scope `features/<id>/feature.md` only when the module gate is PASS or PASS_WITH_NOTES (or `override_threshold`) and `user_gate.approved_for_writer: true`.
-16. On **completed**: delete drafts unless the user asked to keep them. Leave `deferred` features with no folder. Keep `choice_proposal.md`. This is the last stage. Another module is a new job of this skill. Stop.
+3. **Project index.** Read or create `artifacts/03-modules/index.yaml` per `job-schema.md`. Platform rows and convention status live here, before any module folder exists. A missing `conventions` key is `open`, unless `coding_conventions.md` already says `Status: accepted` or `Status: deferred`.
+4. **Platform.** If `platform.ready` is false and `platform_decisions.md` is not already the review copy, next role is `platform`. **A** writes `platform_proposal.md` only. Ask one question per open row. A row the user sets with the recommendation or the other option becomes `pending`. **Other** is one value for that row. **A** rewrites only that section, at most 3 times. When all four rows are `pending`, the host writes `platform_decisions.md` as English bullets and deletes the proposal. The file stays English even when `locale` is `vi`. `platform.ready` stays false. Ask whether that file is satisfactory. **Other** on that question is an edit to one bullet, at most 3 times. **Yes** sets `platform.ready` true. Do not create a module job in this turn.
+5. **Next step.** After platform is confirmed, if `conventions.status` is `open`, ask whether to define coding conventions, defer them, or stop. Do not write the convention proposal in that same turn. Skip the question when conventions are already `accepted` or `deferred` and ask the module question instead.
+6. **Conventions.** When the user chose to define them, **A** writes `coding_convention_proposal.md` only. The proposal follows the locked platform bullets and does not choose a runtime, database, API style, or auth mechanism. The user answers one question per open section. When every section is `pending`, the host writes `coding_conventions.md` in English and deletes the proposal. The file stays English even when `locale` is `vi`. Ask whether that file is satisfactory. **Other** edits one section, at most 3 times. **Yes** sets `conventions.status` to `accepted`. **Defer** records `deferred` and does not block design. Review does not score this file. Skip when status is `accepted` or `deferred`. `Conventions: resume` sets status back to `open`. After yes or defer, ask the module question.
+7. **Scope.** Recommend one module from mục 3 whose upstream dependencies are already `completed` or absent. The form still lists every mục 3 row. Naming a module in the prompt skips only the module question. After the module is known, show the feature breakdown from `user-question-pack.md`: one row per 4.1 group (name, English id, nodes inside the group, one sentence). Do not merge or split groups. Do not set `scope.resolved` until the user answers `mod_features` (or the single-group now/later question, or a legacy `Scope:` reply). A host guess is not an answer. Store `scope.note` from the note question. A note that adds, drops, merges, splits, or renames a 4.1 group writes `upstream_change_request.md` and stops. Unselected groups are `deferred`.
+8. **`## ModuleDesignJob`** — YAML per `job-schema.md`. **Write** `job.yaml` under `artifacts/03-modules/<Mxx>-<slug>/` and update the module row on `index.yaml`. Copy `platform.ready` from the index. Do not write the job before the platform gate and the convention gate have both finished.
+9. **Choices.** When `platform.ready` is true and `choices.resolved` is false, **A** writes `choice_proposal.md` only. The user answers one question per open row. The host stores the answers on the job. Do not write drafts in this turn. `Open: none` sets `choices.resolved: true` with no form. Skip this step when `choices.resolved` is true for the current `in_scope` ids. A proposal never asks runtime, database, API style, or the auth mechanism again.
+10. If either source hash differs from the job, set `status: stale`. Rewrite drafts only for changed in-scope features and refresh the module ER index. Keep accepted platform rows, accepted or deferred conventions, accepted choice rows, and finished feature files that are outside `stale.changed_features`.
+11. **A** writes `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature. `<id>` is the English folder name from `job-schema.md`. No folder for a `deferred` feature. Place each accepted choice in the one layer named on the job. Cite a platform or module decision by ID. Do not copy its chosen value into a lower file. Treat `scope.note` as emphasis inside the existing groups.
+12. **V** writes `review_report.md` with one rubric table per file and a module gate (artifact type **Module Design**).
+13. **`## Checkpoint`** after every step — **update** `index.yaml`. **Update** `job.yaml` once the module job exists. Then emit **`## Bước tiếp theo`** per `interactive-mode.md`. Name the next step in plain language and give the exact message or form action. Do not stop at `Next:` alone.
+14. Below threshold, any file FAIL, or any Critical: retry A with Re-review Criteria verbatim, max `retry.max_per_role` (2). Then escalate. User feedback that stays in this pipeline resets `retry.architecture` to 0. That retry edits drafts. It does not open the choices form again.
+15. At or above the module gate: if any in-scope feature has `security_sensitive: true`, run **S** (Advise, App) **before** the user gate. S FAIL (Critical or High) retries A, then V, then S, and counts toward the same retry max. S PASS or PASS_WITH_NOTES continues.
+16. Wait for the user gate unless `require_user_approve` is false. In that message, before **AskQuestion**, emit **`## Tóm tắt`** per `user-question-pack.md`: gate, per-file scores, Critical and High findings, and each stored decision by ID and home. The form is still the answer.
+17. User feedback class `design`: revise the owning row, then V again. Do not copy that value into a second file. Class `technical_source` or `business_source`: write `upstream_change_request.md`, set `status: blocked_on_source`, and stop. Do not edit the source files. A different runtime, database, API style, or auth mechanism is `Adjust platform`, not a feature edit. `Adjust platform` clears `choices.accepted`, sets `platform.review_rounds` to 0, and deletes `platform_decisions.md`. When conventions were `accepted`, set them back to `open` so they are proposed again after the new platform is confirmed. A `deferred` convention stays deferred.
+18. **W** writes `module_overview.md` and each in-scope `features/<id>/feature.md` only when the module gate is PASS or PASS_WITH_NOTES (or `override_threshold`) and `user_gate.approved_for_writer: true`.
+19. On **completed**: delete drafts unless the user asked to keep them. Leave `deferred` features with no folder. Keep `choice_proposal.md`. Name one next module that is still not `completed`, using the same dependency rule as the scope step, and stop. Another module is a new job of this skill. Do not start it.
 
 ### Batch
 
@@ -95,9 +99,9 @@ Same gates. Emit paths per `artifact-layout.md`. Final files exist only when app
 |---------|--------|------------|
 | Goals, process, roles, pain, subsystem list | `business_overview.md` | Link. Do not copy paragraphs |
 | `Mxx`, slug, dependency, 4.1 groups | `technical_overview.md` + `decisions.md` | Do not add, drop, or rename a group |
-| Runtime, database, API style, auth mechanism, plus an accepted integration row (id type, time, error envelope, pagination) | `artifacts/03-modules/platform_decisions.md` | Cited by ID. Not reopened and not copied into a feature. `platform.ready` needs only the four required rows |
-| A parameter of an accepted platform row, or a choice shared by two or more in-scope features | Module overview, mục 3 | Asked once on the choices form. One rejected option. A feature cites the ID |
-| Coding conventions | `artifacts/03-modules/coding_conventions.md` | Not read or scored by this pipeline |
+| Runtime, database, API style, auth mechanism, plus an accepted integration bullet (id type, time, error envelope, pagination) | `artifacts/03-modules/platform_decisions.md` | English bullets. Cited by ID. Not reopened and not copied into a feature. `platform.ready` needs only the four required bullets |
+| A parameter of an accepted platform bullet, or a choice shared by two or more in-scope features | Module overview, mục 3 | Asked once on the choices form. One rejected option. A feature cites the ID |
+| Coding conventions | `artifacts/03-modules/coding_conventions.md` | English. Written for review, then locked when the user confirms that file. `deferred` does not block design. Review does not score this file. A design turn does not copy it into a feature |
 | A choice only one in-scope feature needs | That feature, mục 5 | Asked once on the choices form. Absent from the module overview |
 | Logical ER and table ownership | Module overview | Entity names for every 4.1 group. Columns are not written here |
 | Columns, keys, indexes | The owning feature file | Only `in_scope` features. One table, one owner. Path `features/<id>/feature.md` |
@@ -120,7 +124,7 @@ Set `security_sensitive: true` when the 4.1 group name is about identity or acce
 
 Repo: [`artifacts/README.md`](../../artifacts/README.md). Pipeline SSoT: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md).
 
-**Resume:** `Output dir: artifacts/03-modules/<Mxx>-<slug>` — read that `job.yaml` first. Recompute both source hashes. If either changed, `status: stale` before A. `blocked_on_source` stays blocked until a hash changes and the user says to resume.
+**Resume:** `Output dir: artifacts/03-modules` continues at the first open project gate on `index.yaml`. `Output dir: artifacts/03-modules/<Mxx>-<slug>` reads that `job.yaml` first. If platform is not ready, return to the platform gate before choices or drafts. If conventions are `open`, run that gate before choices or drafts. Recompute both source hashes. If either changed, `status: stale` before A. `blocked_on_source` stays blocked until a hash changes and the user says to resume.
 
 ## Orchestrator integration
 

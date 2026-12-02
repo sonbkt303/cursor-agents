@@ -102,7 +102,7 @@ Draft: `technical_overview_draft.md`, checked against `business_overview.md` má»
 
 ### Module Design
 
-Adversarial self-revision is not required. The pipeline skips adversarial-critic. Do not score `platform_proposal.md`, `choice_proposal.md`, or styled finals.
+Adversarial self-revision is not required. The pipeline skips adversarial-critic. Do not score `platform_proposal.md`, `coding_convention_proposal.md`, `coding_conventions.md`, `choice_proposal.md`, or styled finals.
 
 Rubric, and the only checklist: `skills/module-design-orchestrator/references/pipeline/rubric.md`. Read it. Score only what it lists.
 

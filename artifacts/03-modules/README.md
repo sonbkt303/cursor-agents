@@ -4,7 +4,7 @@ Step 3 of 3. Requires completed jobs in `artifacts/01-business-discovery/` and `
 
 One job = **one module** in an `Mxx-slug` folder. The index and platform decisions are shared.
 
-Each feature in progress is an English folder: `features/auth/feature.md`, with a draft at `features/auth/feature_draft.md`. A deferred feature has no folder. `coding_conventions.md` is the project-wide code guide. The module-design pipeline does not read or score that file.
+Each feature in progress is an English folder: `features/auth/feature.md`, with a draft at `features/auth/feature_draft.md`. A deferred feature has no folder. Platform rows and coding conventions are project gates on `index.yaml`, before the first module folder. `coding_conventions.md` is written when you accept that proposal. You can defer it. Review does not score it.
 
 Schema and file lifecycle: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
 

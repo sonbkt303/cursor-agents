@@ -6,19 +6,27 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
-- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for scope, platform accept, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form
-- **Must**: Pass paths, both hashes, `platform_decisions.md`, `choices.accepted`, and `scope.features` to delegated agents. Do not paste a styled final
-- **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file
-- **Resume**: Read the module `job.yaml`. Re-hash. Set `stale` when a hash differs
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the platform file review, the coding-convention go-ahead, convention sections, the convention file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form
+- **Must**: Write `platform_decisions.md` as English bullets when the four rows are `pending`, and write `coding_conventions.md` in English when the three sections are `pending`. Both files stay English even when `locale` is `vi`. Set `platform.ready` and `conventions.status` only after the user confirms that file
+- **Must**: Pass paths, both hashes, `platform_decisions.md`, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
+- **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and conventions are accepted or deferred
+- **Resume**: Read `index.yaml` first. Read the module `job.yaml` when the output dir is a module folder. Re-hash. Set `stale` when a hash differs
 
 ## A — Architecture (`architecture-agent`)
 
 ### Platform turn
 
-- **When**: `platform.ready` is false
+- **When**: `platform.ready` is false and `platform_decisions.md` does not exist
 - **Output file**: `artifacts/03-modules/platform_proposal.md` only
-- **Must**: One recommendation and one rejected option for runtime, database, api, and auth. Match a fact the business overview already states. Label a conflict instead of overriding it
-- **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted. Propose choice parameters in this turn
+- **Must**: One recommendation and one rejected option for runtime, database, api, and auth. Write the chosen technology in English, because the host copies it into `platform_decisions.md`. Match a fact the business overview already states. Mark `Uncertain: yes` when the overview does not decide that row. On a rewrite turn, change only the sections the host names
+- **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted. Propose choice parameters or coding conventions in this turn. Invent a module folder
+
+### Convention turn
+
+- **When**: `platform.ready` is true, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy (`Status: open` with every section `pending`)
+- **Output file**: `artifacts/03-modules/coding_convention_proposal.md` only
+- **Must**: One recommended practice and one rejected practice for Naming, Source tree, and Errors, logs, tests, written in English. The host copies the recommended practice into `coding_conventions.md`. Derive them from the accepted platform rows. On a rewrite turn, change only the section the host names
+- **Must not**: Choose runtime, database, API style, or the auth mechanism. Write module or feature drafts. Mark the proposal as accepted. Write `coding_conventions.md` (the host writes that file for review)
 
 ### Choices turn
 
@@ -29,7 +37,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 ### Design turn
 
-- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `choices.accepted`, `scope.features`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
+- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `choices.accepted`, `scope.features`, `scope.note`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
 - **Output files**: `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature that this run is allowed to rewrite. `<id>` is the English folder name already on the job
 - **Body**: the assigned template §B and §D as raw markdown. No CSS, no report-meta HTML. Locale per the job
 - **Envelope**: **Draft envelope (A)** below
@@ -37,7 +45,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 - **Must**: In module mục 3, record each `choices.accepted` row whose `layer` is `module`: a parameter of an accepted platform row, or a choice shared by two or more features in this module. Each row has one rejected option. A choice only one feature needs goes in that feature draft, from a `layer: feature` row
 - **Must**: Cite `P-runtime`, `P-database`, `P-api`, and `P-auth` by ID. Cite a module decision by ID from a feature file. Do not copy `chosen` into the lower file
 - **Must**: On retry, a disposition row for every finding: accept, rewrite, or reject, with a source citation. When `locale` is `vi` those values are chấp nhận, đổi cách viết, and bác. A Critical finding cannot disappear
-- **Must not**: Add or drop a 4.1 group. Contradict an accepted platform row or reopen its mechanism. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code or coding conventions. Invent a value for a row the user left `undecided`
+- **Must not**: Add or drop a 4.1 group. Treat `scope.note` as permission to merge, split, or rename a group. Contradict an accepted platform row or reopen its mechanism. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code or coding conventions. Invent a value for a row the user left `undecided`
 
 ### Draft envelope (A)
 
@@ -52,7 +60,11 @@ File order for every draft. Writer copies only the body and drops the items in t
 
 ### platform_proposal.md
 
-Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each section has the recommended choice, one rejected choice, and why. A final line `Conflicts:` is `None` or a citation into the business overview.
+Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each section has `Status` (`open` or `pending`), `Uncertain` (`yes` or `no`), the recommended choice, one rejected choice, and why. A final line `Conflicts:` is `None` or a citation into the business overview.
+
+### coding_convention_proposal.md
+
+Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. Practices follow accepted platform rows.
 
 ## V — Review (`review-agent`)
 
@@ -84,7 +96,9 @@ Not a styled document. Sections, in order: Runtime, Database, API, Auth. Each se
 
 Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md). Prompts and option labels are Vietnamese. Technical terms stay in English.
 
-1. **Before the job**: scope, after any project-name conflict
-2. **After the proposal**: accept or adjust platform
-3. **After the choice proposal**: one question per open row. Skip when `Open: none`
-4. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
+1. **Before any write**: project-name conflict
+2. **Platform**: one question per open row, then accept when all four are pending
+3. **Conventions**: one question per open section, then accept or defer
+4. **Scope**: module, then features plus the note question
+5. **After the choice proposal**: one question per open row. Skip when `Open: none`
+6. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort

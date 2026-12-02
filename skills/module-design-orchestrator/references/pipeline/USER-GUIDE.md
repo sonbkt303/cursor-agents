@@ -13,7 +13,7 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 - Overview: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md)
 - Feature: [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
 - Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
-- Language comes from the technical overview job (`locale`, default Vietnamese)
+- Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md` and `coding_conventions.md` are always English
 - Folder tree: [`artifact-layout.md`](artifact-layout.md)
 
 ## How to invoke
@@ -33,8 +33,8 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 - **Draft**: markdown and mermaid for review. Do not send it out.
 - **Delivery**: `module_overview.md` and `features/<id>/feature.md`, after the module gate passes and you approve. `<id>` is an English folder (`features/auth/`), not the mục 4.1 label.
 - After the delivery is written, the skill **deletes drafts** unless you say `Keep draft after final`.
-- **`platform_decisions.md`**: runtime, database, API style, and auth mechanism. Shared integration rows (id type, time, error envelope, pagination) can be added one at a time after you accept that row. Accepted once, reused by every module.
-- **`coding_conventions.md`**: project-wide code style. It sits next to the platform file. This pipeline does not write or score that file.
+- **`platform_decisions.md`**: four bullets — runtime, database, API style, and auth mechanism. You confirm the file before it is locked. Shared integration bullets (id type, time, error envelope, pagination) can be added one at a time after you accept that bullet. Locked once, reused by every module.
+- **`coding_conventions.md`**: project-wide code style. You confirm the file, or defer it and still design modules. Review does not score it.
 - A feature you do not select has no folder. The overview still names that feature's entities, with no columns and no technology decision.
 
 ## Output
@@ -43,7 +43,9 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 artifacts/03-modules/
   index.yaml
   platform_decisions.md
+  platform_proposal.md            # only while the four bullets are still being chosen
   coding_conventions.md
+  coding_convention_proposal.md   # only while convention sections are still being chosen
   M01-auth-rbac/
     job.yaml
     module_overview.md
@@ -65,6 +67,8 @@ Output dir: artifacts/03-modules/M01-auth-rbac
 Resume from job.yaml.
 ```
 
+To continue a project gate before any module is chosen, use `Output dir: artifacts/03-modules` and `Resume from index.yaml.`
+
 The skill recomputes the SHA-256 of the business overview and the technical overview. If a hash changed, it rewrites only the changed features, then scores again.
 
 To add a feature to a module that already has a delivery: `Add features: <mục 4.1 group name>`. Existing feature files stay.
@@ -73,22 +77,24 @@ To add a feature to a module that already has a delivery: `Add features: <mục 
 
 AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vietnamese. Technical terms (module, feature, runtime, API, auth, ER, gate) stay in English.
 
-1. The agent shows how that module's mục 4.1 groups break into features (name, English id, nodes inside each group). You choose which features to design now. A feature you do not select is deferred.
-2. If the platform is not accepted: agent A proposes runtime, database, API style, and the auth mechanism. You accept or adjust. Those four are not asked again inside a feature.
-3. Agent A lists parameters those rows left open (for example access lifetime, or how many failed logins lock the account). You pick the recommendation, the other option, or leave it undecided. A value shared by two features is stored once on the module overview. A value only one feature uses is stored in that feature. Drafts cite the ID and do not copy the value. If nothing is open, this step is skipped.
-4. Agent A writes the overview draft and a draft for each selected feature.
-5. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
-6. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
-7. You read a short summary (scores, findings, decisions already stored), then approve, send design feedback, or ask for a source change.
-8. Design feedback sends A back to revise the row that owns the decision, then V scores again. It does not copy that value into a second file.
-9. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first. A different runtime, database, API style, or auth mechanism is `Adjust platform`, which asks the platform again and clears the parameter choices that hung off it.
-10. When you approve, Writer writes the finals.
+1. If the platform is not locked: agent A proposes runtime, database, API style, and the auth mechanism. Each row offers the recommendation, the other option, or Other with one value you type. Other rewrites that row only, at most 3 times. When all four rows have a value, the host writes `platform_decisions.md` as four bullets and asks if you are satisfied. Other on that question edits one bullet, at most 3 times. Yes locks the file. Those four are not asked again inside a feature.
+2. The next question asks whether to define coding conventions. If you say yes, agent A proposes naming, source tree, and errors, logs, tests. When every section has a value, the host writes `coding_conventions.md` and asks if you are satisfied. You confirm, edit one section, defer, or stop. Để sau does not block design. Review does not score this file.
+3. The agent recommends one module whose dependencies are already done, then you pick the module on the form. You can pick a different row.
+4. The agent shows how that module's mục 4.1 groups break into features (name, English id, nodes inside each group). You choose which features to design now. A feature you do not select is deferred. The note question is emphasis for this run. A note that merges, splits, or renames a group stops the job so the technical overview can change.
+5. Agent A lists parameters those rows left open (for example access lifetime, or how many failed logins lock the account). You pick the recommendation, the other option, or leave it undecided. A value shared by two features is stored once on the module overview. A value only one feature uses is stored in that feature. Drafts cite the ID and do not copy the value. If nothing is open, this step is skipped.
+6. Agent A writes the overview draft and a draft for each selected feature.
+7. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
+8. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
+9. You read a short summary (scores, findings, decisions already stored), then approve, send design feedback, or ask for a source change.
+10. Design feedback sends A back to revise the row that owns the decision, then V scores again. It does not copy that value into a second file.
+11. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first. A different runtime, database, API style, or auth mechanism is `Adjust platform`, which asks the platform again, clears the parameter choices that hung off it, and proposes coding conventions again when those were already accepted.
+12. When you approve, Writer writes the finals. The reply names one module that is still not done. That module is a new job.
 
 ## Roles
 
 | Role | Output |
 |------|--------|
-| A | `platform_proposal.md`, `choice_proposal.md`, or the drafts |
+| A | `platform_proposal.md`, `coding_convention_proposal.md`, `choice_proposal.md`, or the drafts |
 | V | `review_report.md` |
 | S | `security_report.md` when a feature touches identity or access |
 | W | `module_overview.md`, `features/<id>/feature.md` |

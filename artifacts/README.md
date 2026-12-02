@@ -67,10 +67,11 @@ Detail SSoT: [`skills/module-design-orchestrator/references/pipeline/artifact-la
 
 ```text
 artifacts/03-modules/
-  index.yaml
+  index.yaml                       # platform rows, convention status, module list
   platform_decisions.md
-  coding_conventions.md            # code conventions. The pipeline does not read or score this file
-  platform_proposal.md             # only while the platform is not accepted
+  platform_proposal.md             # only while the four bullets are still being chosen
+  coding_conventions.md            # review, accepted, or deferred. Review does not score this file
+  coding_convention_proposal.md    # only while convention sections are still being chosen
   M01-auth-rbac/
     job.yaml
     choice_proposal.md             # open parameters; kept after delivery

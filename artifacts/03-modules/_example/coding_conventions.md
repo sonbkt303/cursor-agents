@@ -1,6 +1,8 @@
 # Coding conventions
 
-Guide for implementers. The module-design pipeline does not read, write, or score this file.
+Status: accepted
+
+Guide for implementers. The module-design pipeline writes this file when you accept the convention proposal. Review does not score it.
 
 The integration contract is [`platform_decisions.md`](platform_decisions.md). This file only describes how to write code.
 

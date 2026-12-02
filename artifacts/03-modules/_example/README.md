@@ -2,16 +2,17 @@
 
 Illustration of the folder tree. Not a running job. Do not run the pipeline against `_example`.
 
-Real deliverables live in `artifacts/03-modules/`, not in this folder. `coding_conventions.md` here is a filled sample. The blank file for implementers is `artifacts/03-modules/coding_conventions.md`.
+Real deliverables live in `artifacts/03-modules/`, not in this folder. `coding_conventions.md` here is an accepted sample. The open file for a new project is `artifacts/03-modules/coding_conventions.md`.
 
 ## Tree
 
 ```text
 artifacts/03-modules/_example/
-  index.yaml
+  index.yaml                     # platform rows, convention status, module list
   platform_decisions.md          # keep — project-wide contract
-  coding_conventions.md          # keep — the pipeline does not read it
-  platform_proposal.md           # temporary — delete after the user accepts the four rows
+  platform_proposal.md           # temporary — delete when platform_decisions.md is written for review
+  coding_conventions.md          # keep — accepted sample. Review does not score it
+  coding_convention_proposal.md  # temporary — delete after accept or defer
   M01-auth-rbac/
     job.yaml
     choice_proposal.md           # keep — parameters the user picked before the drafts

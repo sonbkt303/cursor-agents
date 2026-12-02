@@ -6,19 +6,27 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md). Interactive protocol: [`i
 
 ## Emit contract
 
-1. **When**: After the scope gate, except `single-role` (the job already exists).
+1. **When**: After the scope gate, except `single-role` (the job already exists). Platform and conventions finish first and do not emit this job.
 2. **Where (chat)**: Fenced YAML under heading `## ModuleDesignJob`.
-3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update `artifacts/03-modules/index.yaml` in the same turn.
-4. **Gate**: No design body in chat until the job is emitted, `scope.resolved` is true, platform rows are accepted, and `choices.resolved` is true. A platform turn emits only `platform_proposal.md`. A choices turn emits only `choice_proposal.md`.
+3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update the module row on `artifacts/03-modules/index.yaml` in the same turn.
+4. **Gate**: No design body in chat until the job is emitted, `platform.ready` is true, conventions are `accepted` or `deferred`, `scope.resolved` is true, and `choices.resolved` is true. A platform turn emits only `platform_proposal.md`. The host writes `platform_decisions.md`. A convention turn emits only `coding_convention_proposal.md`. The host writes `coding_conventions.md`. A choices turn emits only `choice_proposal.md`.
 
 ## Disk sync contract
 
-After **every** `## Checkpoint`, rewrite `job.yaml` (full job, not a one-field patch) and the matching `index.yaml` status row.
+After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exists, also rewrite `job.yaml` (full job, not a one-field patch).
 
 | Event | Minimum update |
 |-------|----------------|
-| Scope answered | Full job + `source.*` hashes + `scope.features` |
-| Platform accepted | `platform.ready: true` |
+| Platform proposal written | `index.yaml` `platform.rows` stay `open` |
+| Platform row answered | That row `pending`, or `open` with `rounds` incremented on **Other** |
+| Platform review copy written | `platform_decisions.md` bullets. Rows stay `pending`. `ready` stays false. Delete `platform_proposal.md` |
+| Platform review edit | That bullet and its `chosen` value. Increment `platform.review_rounds` |
+| Platform confirmed | `platform.ready: true`, four rows `accepted` |
+| Convention proposal written | `conventions.status` stays `open` |
+| Convention review copy written | `coding_conventions.md` with `Status: open`. Sections stay `pending`. Delete `coding_convention_proposal.md` |
+| Convention review edit | That section only. Increment `conventions.review_rounds` |
+| Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md` |
+| Scope answered | Full job + `source.*` hashes + `scope.features` + `scope.note` |
 | Choice proposal written | `interactive.next_role` → `user_choices`, or `A` when `Open: none` |
 | Choices answered | `choices.resolved: true`, `choices.accepted`, `choices.for_features` |
 | Hash mismatch | `status: stale`, `stale.changed_features`, `stale.is_stale: true` |
@@ -31,7 +39,7 @@ After **every** `## Checkpoint`, rewrite `job.yaml` (full job, not a one-field p
 | W done | `status: completed`, `interactive.next_role: done` |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** Read `output_dir/job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before choices or drafts. If conventions are `open`, run that gate before choices or drafts.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -69,8 +77,7 @@ source:
     section: "4.1.n"
 
 platform:
-  ready: false  # true when P-runtime, P-database, P-api, P-auth are accepted
-  proposal_rounds: 0  # max 2
+  ready: false  # copy of index.yaml. True when P-runtime, P-database, P-api, P-auth are accepted
 
 choices:
   resolved: false  # true after the user answers, or when the proposal says Open: none
@@ -80,6 +87,7 @@ choices:
 
 scope:
   resolved: false
+  note: ""  # emphasis for this design run. Does not add, drop, merge, or rename a 4.1 group
   features:
     - id: auth              # English kebab-case, stable once a draft exists
       name: "Xác thực"
@@ -132,16 +140,20 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: user_scope  # user_scope | platform | user_choices | A | V | S | user_review | W | done | blocked_on_source
+  next_role: platform  # platform | user_platform | user_platform_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | done | blocked_on_source
   completed_roles: []
 ```
 
 ## Status transitions
 
 ```text
+(no job) → platform (four platform bullets are not confirmed)
+platform → conventions (user confirmed platform_decisions.md, chose to define conventions, and conventions are open)
+conventions → (no job) scope (user confirmed or deferred coding_conventions.md)
 (no job) → draft (scope resolved)
-draft → platform (four platform rows are not all accepted)
-platform → draft (user accepted the proposal)
+draft → platform (Adjust platform, or a resume whose four bullets are not confirmed)
+platform → draft (user confirmed the new platform file and this module job already exists)
+draft → conventions (accepted conventions were cleared by Adjust platform, after the new platform file is confirmed)
 draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
@@ -154,11 +166,27 @@ blocked_on_source → stale (a source hash changed and the user said resume)
 
 ## index.yaml
 
-One row per module. The host updates `status` to match the job.
+Project gates live on this file. `modules` has one row per module. The host updates that row's `status` to match the job.
 
 ```yaml
 project_name: "<same as the jobs>"
 customer_name: "<same as the jobs>"
+blocked_on_source: false
+platform:
+  ready: false
+  review_rounds: 0   # edits of platform_decisions.md. max 3. Not the per-row rounds
+  rows:
+    P-runtime: { status: open, chosen: "", rejected: "", rounds: 0 }    # open | pending | accepted. rounds max 3
+    P-database: { status: open, chosen: "", rejected: "", rounds: 0 }
+    P-api: { status: open, chosen: "", rejected: "", rounds: 0 }
+    P-auth: { status: open, chosen: "", rejected: "", rounds: 0 }
+conventions:
+  status: open   # open | accepted | deferred
+  review_rounds: 0   # edits of coding_conventions.md. max 3
+  sections:
+    naming: { status: open, rounds: 0 }             # open | pending | accepted
+    source_tree: { status: open, rounds: 0 }
+    errors_logs_tests: { status: open, rounds: 0 }
 modules:
   - id: M01
     slug: auth-rbac
@@ -167,33 +195,73 @@ modules:
     status: draft
 ```
 
+`platform.ready` and `conventions.status` on the index are the project source of truth. A module job copies `platform.ready`. A row `rounds` increments only when the user sends **Other** on that row and A rewrites that section of the proposal. `review_rounds` increments only when the host writes a valid edit to the review file.
+
+A missing `conventions` key is `open`, unless `coding_conventions.md` already says `Status: accepted` or `Status: deferred`. A missing `platform` key is `open` unless `platform_decisions.md` already contains the four required IDs. Do not require a Status column. An older table that still contains those four IDs counts as locked until the next platform review rewrites it as bullets.
+
 ## platform_decisions.md
 
-System-wide. Survives every module job. A and W read it. Only the host appends an accepted row, and only after the user accepts the proposal.
+System-wide. Survives every module job. A and W read it. The host writes it. A does not. The file is the locked contract once `platform.ready` is true. Until then it is the review copy: the four bullets exist, the rows stay `pending`, and `ready` stays false.
+
+Rejected options, status, and dates stay on `index.yaml` and in `platform_proposal.md`. They are not fields of this file.
+
+Language: the whole file is English. Headings, the intro, labels, and the technology after each colon stay English even when `locale` is `vi`. Chat questions and `## Tóm tắt` still follow `locale`. Do not translate this file into Vietnamese.
 
 ```markdown
 # Platform decisions
 
-| ID | Area | Chosen | Rejected | Status | Date |
-|----|------|--------|----------|--------|------|
-| P-runtime | runtime | | | accepted | YYYY-MM-DD |
-| P-database | database | | | accepted | YYYY-MM-DD |
-| P-api | api | | | accepted | YYYY-MM-DD |
-| P-auth | auth | | | accepted | YYYY-MM-DD |
+Shared contract for every module. One technology per item. Runtime and database include a major version. Naming and source layout are not in this file.
+
+- **P-runtime** — Runtime: Node.js 22
+- **P-database** — Database: PostgreSQL 16
+- **P-api** — API: REST JSON
+- **P-auth** — Auth: JWT
 ```
 
-`platform.ready` is true only when those four IDs exist and each Status is `accepted`. Later jobs reuse them. A new engine is a new proposal the user must accept; it replaces the row instead of adding a second accepted engine. `Adjust platform` clears `choices.accepted` and sets `choices.resolved` false, because those parameters hang off the mechanism.
+Rules for every bullet:
 
-Optional integration rows, one at a time, only after the user accepts that row. They do not change `platform.ready`.
+- Exactly these four IDs, in this order, one bullet each, until an integration bullet is added later.
+- The text after the colon is one technology, in English. No `or`, no Vietnamese wording, no `TBD`, no `latest`.
+- `P-runtime` and `P-database` include a major version (`Node.js 22`, `PostgreSQL 16`). A name alone is not valid.
+- `P-api` and `P-auth` include a version only when the mechanism has one (`OAuth 2.1`). `REST JSON` and `JWT` need none.
+- A constraint is a nested bullet under that ID. Do not put naming, source tree, or tests here.
 
-| ID | Area | When to add |
-|----|------|-------------|
-| P-id | id | Every module uses the same identifier type |
-| P-time | time | Every module uses the same time standard |
-| P-error | error | Every API uses the same error envelope |
-| P-pagination | pagination | Every list API paginates the same way |
+`platform.ready` becomes true only when the user confirms this file. Later jobs reuse the four bullets. A new engine is a new proposal the user must confirm. It replaces that bullet. `Adjust platform` sets `ready` false, sets `review_rounds` to 0, sets the four rows back to `open`, deletes this file, clears `choices.accepted`, and sets `choices.resolved` false. When conventions were `accepted`, set `conventions.status` back to `open` after the new file is confirmed. A `deferred` convention stays deferred.
 
-Coding conventions are not rows here. They live in `artifacts/03-modules/coding_conventions.md`. This pipeline does not read, write, or score that file.
+Optional integration bullets, one at a time, only after the user accepts that bullet. Same shape. They sit below the four required bullets. They do not change `platform.ready`.
+
+| ID | Label | When to add |
+|----|-------|-------------|
+| P-id | Id | Every module uses the same identifier type |
+| P-time | Time | Every module uses the same time standard |
+| P-error | Error | Every API uses the same error envelope |
+| P-pagination | Pagination | Every list API paginates the same way |
+
+## coding_conventions.md
+
+Project-wide. Not a platform bullet. The host writes it when every convention section is `pending`, with `Status: open`, and deletes the proposal. `conventions.status` stays `open` until the user confirms the file. Review does not score it. A design turn does not copy it into a feature.
+
+Language: the whole file is English, including section headings and the practices copied from the proposal. This does not follow `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
+
+```markdown
+# Coding conventions
+
+Status: open | accepted | deferred
+
+Guide for implementers. Follows the locked platform bullets. Describes how to write code.
+
+## Naming
+
+## Source tree
+
+## Errors, logs, tests
+```
+
+`Status: deferred` does not block scope or design. `Conventions: resume` sets the index back to `open` and A writes a new proposal.
+
+## coding_convention_proposal.md
+
+Temporary. A writes it only when `platform.ready` is true and `conventions.status` is `open` and `coding_conventions.md` is not already the review copy. Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. The practices follow the locked platform bullets. The file does not choose runtime, database, API style, or the auth mechanism. The host deletes it when the review copy of `coding_conventions.md` is written.
 
 ## choice_proposal.md
 

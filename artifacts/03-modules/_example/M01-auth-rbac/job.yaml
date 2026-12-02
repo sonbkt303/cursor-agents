@@ -25,9 +25,9 @@ source:
     section: "4.1.1"
 platform:
   ready: true
-  proposal_rounds: 1
 scope:
   resolved: true
+  note: ""
   features:
     - id: auth
       name: "Authentication"
@@ -85,4 +85,4 @@ retry:
   max_per_role: 2
 interactive:
   next_role: done
-  completed_roles: [user_scope, platform, architecture, review, security, user_gate, writer]
+  completed_roles: [platform, conventions, user_scope, architecture, review, security, user_gate, writer]

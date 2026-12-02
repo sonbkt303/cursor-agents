@@ -1,6 +1,22 @@
 # Example only — sample output tree. Not a running job.
 project_name: "Balitex Garment ERP"
 customer_name: "Balitex"
+blocked_on_source: false
+platform:
+  ready: true
+  review_rounds: 0
+  rows:
+    P-runtime: { status: accepted, chosen: "Node.js 22", rejected: "Bun", rounds: 0 }
+    P-database: { status: accepted, chosen: "PostgreSQL 16", rejected: "MySQL", rounds: 0 }
+    P-api: { status: accepted, chosen: "REST JSON", rejected: "GraphQL", rounds: 0 }
+    P-auth: { status: accepted, chosen: "JWT", rejected: "Server-side session cookie", rounds: 1 }
+conventions:
+  status: accepted
+  review_rounds: 0
+  sections:
+    naming: { status: accepted, rounds: 0 }
+    source_tree: { status: accepted, rounds: 0 }
+    errors_logs_tests: { status: accepted, rounds: 0 }
 modules:
   - id: M01
     slug: auth-rbac

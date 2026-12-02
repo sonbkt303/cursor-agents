@@ -102,7 +102,7 @@ The skill files win if this file disagrees. Before the first delegation, read bo
 - `skills/module-design-orchestrator/SKILL.md`
 - `skills/module-design-orchestrator/references/pipeline/interactive-mode.md`
 
-Follow them for scope, platform, open choices, security, stale rewrite, upstream requests, gates, and retry. Emit Pipeline Status. Pass paths, both source hashes, and the feature scope. Do not paste styled finals.
+Follow them for platform rows, coding conventions, scope, open choices, security, stale rewrite, upstream requests, gates, and retry. Emit Pipeline Status. Pass paths, both source hashes, and the feature scope. Do not paste styled finals.
 
 On completed, name the finished module and stop. The next module is another ModuleDesign job. Do not start it.
 
