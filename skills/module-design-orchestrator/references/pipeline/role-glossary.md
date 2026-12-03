@@ -8,7 +8,7 @@
 | **S** | Security | `security-agent` | `security_report.md` when any in-scope feature is `security_sensitive` |
 | **W** | Writer | `writer-agent` | `module_overview.md` and in-scope `features/<id>/feature.md` files. After the user accepts the flow-preview question: `ui-preview/<id>.html`. After the user accepts the test question: `test_scenarios_draft.md`, then `test_scenarios.md` |
 
-Order: `[platform] → [confirm platform file] → [API contract?] → [contract] → [confirm api_contract] → [coding convention?] → [conventions] → [confirm convention file] → [design system?] → [design system] → [confirm design system] → [user: module] → [user: features] → [choices] → A → V → [S] → [summary + user] → W → [user: flow preview, when the design system is accepted] → [W ui-preview] → [user] → [user: test scenarios, when a locked feature has no test file] → [W test draft] → [user] → [W test file]` — see [`artifact-layout.md`](artifact-layout.md).
+Order: `[platform] → [confirm platform file] → [API contract?] → [contract] → [confirm api_contract] → [coding convention?] → [conventions] → [confirm convention file] → [design system?] → [design system] → [confirm design system] → [user: module] → [user: features] → [choices] → A → V → [S] → [summary + user] → W → [user: flow preview, when the design system is accepted] → [W ui-preview] → [user] → [user: test scenarios, when a locked feature has no test file] → [W test draft] → [user] → [W test file] → [consistency, when a locked ID disagrees]` — see [`artifact-layout.md`](artifact-layout.md) and [`consistency.md`](consistency.md).
 
 Rubric: [`rubric.md`](rubric.md).
 

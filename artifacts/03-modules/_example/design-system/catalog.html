@@ -18,6 +18,7 @@
 
 @theme {
   --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --color-canvas: #f1f5f9;
   --color-surface: #ffffff;
   --color-ink: #0f172a;
@@ -33,6 +34,10 @@
   --color-ok-soft: #d1fae5;
   --color-warn: #b45309;
   --color-warn-soft: #fef3c7;
+  --spacing-ds-2xs: 0.375rem;
+  --spacing-ds-xs: 0.5rem;
+  --spacing-ds-sm: 1rem;
+  --spacing-ds-md: 0.75rem;
   --shadow-frame: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.06);
 }
 
@@ -42,6 +47,9 @@
   .ds-nav { @apply border-b border-line bg-surface px-4 py-4 md:border-r md:border-b-0; }
   .ds-brand { @apply text-sm font-semibold tracking-tight; }
   .ds-brand-mark { @apply mr-2 inline-block size-2 rounded-full bg-brand align-middle; }
+  .ds-logo { @apply inline-flex items-center gap-ds-xs; }
+  .ds-logo-mark { @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-brand text-brand-fg; }
+  .ds-logo-wordmark { @apply text-sm font-semibold tracking-tight text-ink; }
   .ds-nav-note { @apply mt-1 text-xs leading-5 text-muted; }
   .ds-nav-list { @apply mt-4 flex flex-wrap gap-1 md:flex-col; }
   .ds-nav-link { @apply rounded-md px-2.5 py-1.5 text-sm text-muted no-underline hover:bg-canvas hover:text-ink; }
@@ -54,6 +62,10 @@
   .ds-meta-value { @apply text-xs leading-5 text-ink; }
   .ds-meta-link { @apply font-medium text-brand no-underline hover:underline; }
   .ds-meta-mono { @apply font-mono text-muted; }
+  .ds-type-kicker { @apply text-xs font-medium tracking-wide text-brand uppercase; }
+  .ds-type-title { @apply text-lg font-semibold tracking-tight text-ink; }
+  .ds-type-body { @apply text-sm leading-6 text-ink; }
+  .ds-type-caption { @apply text-xs leading-5 text-muted; }
   .ds-kicker { @apply text-xs font-medium tracking-wide text-brand uppercase; }
   .ds-title { @apply mt-1 text-lg font-semibold tracking-tight; }
   .ds-lead { @apply mt-1 max-w-2xl text-sm leading-6 text-muted; }
@@ -64,24 +76,34 @@
   .ds-frame-wide { @apply max-w-3xl; }
   .ds-frame-h { @apply text-base font-semibold tracking-tight; }
   .ds-frame-sub { @apply mt-1 text-sm leading-6 text-muted; }
-  .ds-stack { @apply mt-4 grid gap-3; }
-  .ds-field { @apply grid gap-1.5; }
+  .ds-stack { @apply mt-4 grid gap-ds-sm; }
+  .ds-field { @apply grid w-full gap-ds-2xs; }
   .ds-label { @apply text-xs font-medium; }
   .ds-input { @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand; }
+  .ds-select { @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand; }
+  .ds-textarea { @apply min-h-24 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand; }
   .ds-input-error { @apply border-danger focus:border-danger focus:ring-danger; }
   .ds-hint { @apply text-xs leading-5 text-muted; }
   .ds-error { @apply text-xs leading-5 text-danger; }
-  .ds-actions { @apply mt-4 flex flex-wrap items-center gap-2; }
+  .ds-actions { @apply mt-4 flex flex-wrap items-center gap-ds-xs; }
   .ds-btn { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium no-underline; }
   .ds-btn-primary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg no-underline hover:bg-brand-hover; }
   .ds-btn-secondary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-canvas; }
   .ds-btn-ghost { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-muted no-underline hover:bg-canvas hover:text-ink; }
   .ds-btn-danger { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-danger px-3 text-sm font-medium text-white no-underline hover:opacity-90; }
-  .ds-btn-disabled { @apply inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg opacity-40; }
+  .ds-btn-sm { @apply h-7 px-2.5 text-xs; }
+  .ds-btn-md { @apply h-9 px-3 text-sm; }
+  .ds-btn-lg { @apply h-11 px-4 text-base; }
+  .ds-btn-disabled { @apply cursor-not-allowed opacity-40; }
   .ds-table-wrap { @apply mt-4 overflow-hidden rounded-md border border-line; }
   .ds-table { @apply w-full border-collapse text-left text-sm; }
-  .ds-table th { @apply bg-canvas px-3 py-2 text-xs font-medium text-muted; }
-  .ds-table td { @apply border-t border-line px-3 py-2 align-middle; }
+  .ds-table th { @apply bg-canvas px-ds-md py-ds-xs text-xs font-medium text-muted; }
+  .ds-table td { @apply border-t border-line px-ds-md py-ds-xs align-middle; }
+  .ds-table th.ds-table-actions,
+  .ds-table td.ds-table-actions { @apply text-right; }
+  .ds-pagination { @apply mt-3 flex items-center justify-end gap-ds-xs; }
+  .ds-page-btn { @apply inline-flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-2 text-xs text-ink; }
+  .ds-page-btn[aria-current="page"] { @apply border-brand bg-brand-soft font-medium text-brand; }
   .ds-badge-ok { @apply inline-flex items-center rounded-full bg-ok-soft px-2 py-0.5 text-xs font-medium text-ok; }
   .ds-badge-danger { @apply inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger; }
   .ds-badge-warn { @apply inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn; }
@@ -89,10 +111,21 @@
   .ds-callout-danger { @apply mt-3 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger; }
   .ds-callout-ok { @apply mt-3 rounded-md border border-ok bg-ok-soft px-3 py-2 text-sm text-ok; }
   .ds-callout-info { @apply mt-3 rounded-md border border-line bg-canvas px-3 py-2 text-sm leading-6 text-ink; }
-  .ds-check { @apply flex items-start gap-2 text-sm leading-6; }
-  .ds-dialog { @apply mt-4 rounded-md border border-line bg-canvas p-4; }
+  .ds-toast { @apply flex items-start gap-ds-xs rounded-md border px-ds-md py-ds-xs text-sm shadow-frame; }
+  .ds-toast-ok { @apply border-ok bg-ok-soft text-ok; }
+  .ds-toast-danger { @apply border-danger bg-danger-soft text-danger; }
+  .ds-toast-info { @apply border-line bg-surface text-ink; }
+  .ds-check { @apply flex items-start gap-ds-xs text-sm leading-6; }
+  .ds-dialog { @apply mt-4 overflow-hidden rounded-lg border border-line bg-surface; }
+  .ds-dialog-header { @apply flex items-start justify-between gap-ds-sm border-b border-line px-ds-md pt-ds-md pb-ds-sm; }
+  .ds-dialog-title { @apply text-base font-semibold tracking-tight text-ink; }
+  .ds-dialog-sub { @apply mt-1 text-sm leading-6 text-muted; }
+  .ds-dialog-close { @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-canvas hover:text-ink; }
+  .ds-dialog-body { @apply grid gap-ds-sm px-ds-md py-ds-sm; }
+  .ds-dialog-footer { @apply flex items-center justify-end gap-ds-xs border-t border-line px-ds-md pt-ds-sm pb-ds-md; }
+  .ds-icon { @apply inline-block size-4 shrink-0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .ds-spec { @apply mt-3 font-mono text-xs leading-5 text-muted; }
-  .ds-empty { @apply px-3 py-8 text-center text-sm text-muted; }
+  .ds-empty { @apply px-ds-md py-8 text-center text-sm text-muted; }
   .ds-catalog { @apply mt-6 grid gap-4; }
   .ds-card { @apply rounded-lg border border-line bg-surface p-4 shadow-frame; }
   .ds-card-h { @apply text-sm font-semibold; }
@@ -102,14 +135,15 @@
   .ds-swatch i { @apply block size-8 rounded-md border border-line; }
   .ds-pair { @apply mt-3 grid gap-4 md:grid-cols-2; }
   .ds-list { @apply mt-3 grid gap-2; }
+  .ds-icon-row { @apply mt-3 flex flex-wrap gap-4; }
+  .ds-icon-item { @apply grid justify-items-center gap-1 text-xs text-muted; }
 }
-
-  </style>
+</style>
 </head>
 <body class="ds-page">
   <div class="ds-shell">
     <nav class="ds-nav" aria-label="Preview">
-      <div class="ds-brand"><span class="ds-brand-mark"></span>Balitex</div>
+      <div class="ds-brand"><span class="ds-logo"><span class="ds-logo-mark" aria-hidden="true"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/></svg></span><span class="ds-logo-wordmark">Balitex</span></span></div>
       <p class="ds-nav-note">Flow preview · Tailwind CSS 4</p>
       <div class="ds-nav-list">
         <a class="ds-nav-link" href="../design-system/catalog.html" aria-current="page">Catalog</a>
@@ -146,7 +180,7 @@
           </div>
         </dl>
       </section>
-      <div class="ds-swatches" aria-label="Tokens">
+      <div class="ds-swatches" aria-label="Color roles">
         <span class="ds-swatch"><i class="bg-canvas"></i>canvas</span>
         <span class="ds-swatch"><i class="bg-surface"></i>surface</span>
         <span class="ds-swatch"><i class="bg-ink"></i>ink</span>
@@ -159,71 +193,169 @@
       </div>
       <div class="ds-catalog">
         <section class="ds-card">
-          <h2 class="ds-card-h">Button</h2>
-          <p class="ds-card-sub">ds-btn-primary · ds-btn-secondary · ds-btn-ghost · ds-btn-danger · ds-btn-disabled</p>
-          <div class="ds-actions">
-            <button class="ds-btn-primary" type="button">Save</button>
-            <button class="ds-btn-secondary" type="button">Cancel</button>
-            <button class="ds-btn-ghost" type="button">Back</button>
-            <button class="ds-btn-danger" type="button">Revoke</button>
-            <span class="ds-btn-disabled">Disabled</span>
-          </div>
+          <h2 class="ds-card-h">Logo</h2>
+          <p class="ds-card-sub">ds-logo · ds-logo-mark · ds-logo-wordmark</p>
+          <div class="ds-list"><span class="ds-logo"><span class="ds-logo-mark" aria-hidden="true"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/></svg></span><span class="ds-logo-wordmark">Balitex</span></span></div>
+          <p class="ds-type-caption">Placeholder mark until a brand file exists.</p>
         </section>
         <section class="ds-card">
-          <h2 class="ds-card-h">Text field</h2>
-          <p class="ds-card-sub">ds-field · ds-input · ds-input-error · ds-hint · ds-error</p>
-          <div class="ds-pair">
+          <h2 class="ds-card-h">Type</h2>
+          <p class="ds-card-sub">ds-type-kicker · ds-type-title · ds-type-body · ds-type-caption · font-sans · font-mono</p>
+          <p class="ds-type-kicker">Kicker</p>
+          <p class="ds-type-title">Title</p>
+          <p class="ds-type-body">Body copy for a screen.</p>
+          <p class="ds-type-caption">Caption under a control.</p>
+          <p class="ds-type-caption font-mono">mono · auth_001</p>
+        </section>
+        <section class="ds-card">
+          <h2 class="ds-card-h">Spacing</h2>
+          <p class="ds-card-sub">gap-ds-2xs · gap-ds-xs · gap-ds-sm · px-ds-md</p>
+          <p class="ds-type-body">2xs label to control. xs between buttons. sm between fields and between dialog header and body. md dialog padding and table cell padding.</p>
+        </section>
+        <section class="ds-card">
+          <h2 class="ds-card-h">Button</h2>
+          <p class="ds-card-sub">ds-btn-primary · ds-btn-secondary · ds-btn-ghost · ds-btn-danger · ds-btn-sm · ds-btn-md · ds-btn-lg · ds-btn-disabled</p>
+            <p class="ds-type-caption">sm</p>
+            <div class="ds-actions">
+              <button class="ds-btn-primary ds-btn-sm" type="button">Save</button>
+              <button class="ds-btn-secondary ds-btn-sm" type="button">Cancel</button>
+              <button class="ds-btn-ghost ds-btn-sm" type="button">Back</button>
+              <button class="ds-btn-danger ds-btn-sm" type="button">Revoke</button>
+            </div>
+            <p class="ds-type-caption">md</p>
+            <div class="ds-actions">
+              <button class="ds-btn-primary ds-btn-md" type="button">Save</button>
+              <button class="ds-btn-secondary ds-btn-md" type="button">Cancel</button>
+              <button class="ds-btn-ghost ds-btn-md" type="button">Back</button>
+              <button class="ds-btn-danger ds-btn-md" type="button">Revoke</button>
+            </div>
+            <p class="ds-type-caption">lg</p>
+            <div class="ds-actions">
+              <button class="ds-btn-primary ds-btn-lg" type="button">Save</button>
+              <button class="ds-btn-secondary ds-btn-lg" type="button">Cancel</button>
+              <button class="ds-btn-ghost ds-btn-lg" type="button">Back</button>
+              <button class="ds-btn-danger ds-btn-lg" type="button">Revoke</button>
+            </div>
+            <p class="ds-type-caption">disabled</p>
+            <div class="ds-actions">
+              <button class="ds-btn-primary ds-btn-md ds-btn-disabled" type="button" disabled>Save</button>
+              <button class="ds-btn-secondary ds-btn-md ds-btn-disabled" type="button" disabled>Cancel</button>
+              <button class="ds-btn-ghost ds-btn-md ds-btn-disabled" type="button" disabled>Back</button>
+              <button class="ds-btn-danger ds-btn-md ds-btn-disabled" type="button" disabled>Revoke</button>
+            </div>
+        </section>
+        <section class="ds-card">
+          <h2 class="ds-card-h">Field</h2>
+          <p class="ds-card-sub">ds-field · ds-input · ds-select · ds-textarea · ds-check · ds-input-error</p>
+          <div class="ds-stack">
             <label class="ds-field">
               <span class="ds-label">Login</span>
               <input class="ds-input" value="lan.nguyen" readonly />
               <span class="ds-hint">Default</span>
             </label>
             <label class="ds-field">
+              <span class="ds-label">Role</span>
+              <select class="ds-select"><option>admin</option><option>clerk</option></select>
+            </label>
+            <label class="ds-field">
+              <span class="ds-label">Note</span>
+              <textarea class="ds-textarea" readonly>Shift lead</textarea>
+            </label>
+            <label class="ds-field">
               <span class="ds-label">Password</span>
               <input class="ds-input ds-input-error" value="••••••••" readonly />
               <span class="ds-error">Request failed</span>
             </label>
+            <label class="ds-check"><input type="checkbox" checked /> admin</label>
           </div>
         </section>
         <section class="ds-card">
-          <h2 class="ds-card-h">Callout and badge</h2>
-          <p class="ds-card-sub">ds-callout-ok · ds-callout-danger · ds-callout-info · ds-badge-*</p>
+          <h2 class="ds-card-h">Icon</h2>
+          <p class="ds-card-sub">ds-icon · add · edit · delete · search · close · warning</p>
+          <div class="ds-icon-row">
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>add</span></span>
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a1.5 1.5 0 0 0-2.1-2.1L6 17.8V20z"/><path d="M13.5 6.5l3 3"/></svg><span>edit</span></span>
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M8 7l1 13h6l1-13"/></svg><span>delete</span></span>
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5"/></svg><span>search</span></span>
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>close</span></span>
+            <span class="ds-icon-item"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><span>warning</span></span>
+          </div>
+        </section>
+        <section class="ds-card">
+          <h2 class="ds-card-h">Dialog</h2>
+          <p class="ds-card-sub">ds-dialog-header · ds-dialog-body · ds-dialog-footer</p>
+          <div class="ds-dialog">
+            <div class="ds-dialog-header">
+              <div>
+                <p class="ds-dialog-title">Create role</p>
+                <p class="ds-dialog-sub">Attach the permissions this role may grant.</p>
+              </div>
+              <button class="ds-dialog-close" type="button" aria-label="Close"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div class="ds-dialog-body">
+              <label class="ds-field">
+                <span class="ds-label">Name</span>
+                <input class="ds-input" value="clerk" readonly />
+              </label>
+              <label class="ds-field">
+                <span class="ds-label">Permission</span>
+                <select class="ds-select"><option>order.read</option><option>order.write</option></select>
+              </label>
+            </div>
+            <div class="ds-dialog-footer">
+              <button class="ds-btn-secondary ds-btn-md" type="button">Cancel</button>
+              <button class="ds-btn-primary ds-btn-md" type="button">Save</button>
+            </div>
+          </div>
+        </section>
+        <section class="ds-card">
+          <h2 class="ds-card-h">Toast and callout</h2>
+          <p class="ds-card-sub">ds-toast-* is transient. ds-callout-* stays in the frame. ds-badge-*</p>
+          <div class="ds-list">
+            <p class="ds-toast ds-toast-ok"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Role created</p>
+            <p class="ds-toast ds-toast-danger"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg> Request failed</p>
+            <p class="ds-toast ds-toast-info">Client-safe message only.</p>
+          </div>
+          <p class="ds-callout-ok">success</p>
+          <p class="ds-callout-danger">Request failed</p>
+          <p class="ds-callout-info">The error code stays in the spec line.</p>
           <div class="ds-actions">
             <span class="ds-badge-ok">Allowed</span>
             <span class="ds-badge-danger">Denied</span>
             <span class="ds-badge-warn">Revoked</span>
             <span class="ds-badge-muted">Active</span>
           </div>
-          <p class="ds-callout-ok">success</p>
-          <p class="ds-callout-danger">Request failed</p>
-          <p class="ds-callout-info">Client-safe message only. The error code stays in the spec line.</p>
         </section>
         <section class="ds-card">
           <h2 class="ds-card-h">Table</h2>
-          <p class="ds-card-sub">ds-table-wrap · ds-table · ds-empty</p>
+          <p class="ds-card-sub">ds-table · ds-table-actions · ds-pagination · ds-empty</p>
           <div class="ds-table-wrap">
             <table class="ds-table">
-              <thead><tr><th>Code</th><th>Status</th></tr></thead>
+              <thead>
+                <tr><th>Code</th><th>Name</th><th>Status</th><th class="ds-table-actions">Actions</th></tr>
+              </thead>
               <tbody>
-                <tr><td>admin</td><td><span class="ds-badge-muted">role</span></td></tr>
-                <tr><td>clerk</td><td><span class="ds-badge-muted">role</span></td></tr>
+                <tr>
+                  <td>admin</td>
+                  <td>Administrator</td>
+                  <td><span class="ds-badge-muted">role</span></td>
+                  <td class="ds-table-actions"><button class="ds-btn-ghost ds-btn-sm" type="button"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a1.5 1.5 0 0 0-2.1-2.1L6 17.8V20z"/><path d="M13.5 6.5l3 3"/></svg></button> <button class="ds-btn-ghost ds-btn-sm" type="button"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M8 7l1 13h6l1-13"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td>clerk</td>
+                  <td>Clerk</td>
+                  <td><span class="ds-badge-ok">active</span></td>
+                  <td class="ds-table-actions"><button class="ds-btn-ghost ds-btn-sm" type="button"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a1.5 1.5 0 0 0-2.1-2.1L6 17.8V20z"/><path d="M13.5 6.5l3 3"/></svg></button> <button class="ds-btn-ghost ds-btn-sm" type="button"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M8 7l1 13h6l1-13"/></svg></button></td>
+                </tr>
               </tbody>
             </table>
           </div>
+          <nav class="ds-pagination" aria-label="Pages">
+            <button class="ds-page-btn" type="button">1</button>
+            <button class="ds-page-btn" type="button" aria-current="page">2</button>
+            <button class="ds-page-btn" type="button">3</button>
+          </nav>
           <div class="ds-table-wrap"><p class="ds-empty">No rows</p></div>
-        </section>
-        <section class="ds-card">
-          <h2 class="ds-card-h">Choice and confirm</h2>
-          <p class="ds-card-sub">ds-check · ds-dialog</p>
-          <label class="ds-check"><input type="checkbox" checked /> admin</label>
-          <div class="ds-dialog">
-            <p class="ds-frame-h">Revoke this session?</p>
-            <p class="ds-frame-sub">The refresh token is revoked. Authorization drops the cache for that sub.</p>
-            <div class="ds-actions">
-              <button class="ds-btn-danger" type="button">Revoke</button>
-              <button class="ds-btn-secondary" type="button">Cancel</button>
-            </div>
-          </div>
         </section>
       </div>
 

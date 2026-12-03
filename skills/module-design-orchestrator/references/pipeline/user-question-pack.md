@@ -18,8 +18,8 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, scope, open choices, review gate, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after design finals when `design_system.status` is `accepted`**, test scenarios |
-| `orchestrator` (ModuleDesign) | Same gates, including flow preview — **do not end the turn after Writer without `mod_ui_preview` when a preview candidate remains** |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios |
+| `orchestrator` (ModuleDesign) | Same gates, including consistency and flow preview — **do not end the turn after Writer without the consistency gate, and without `mod_ui_preview` when that gate is `clear` or `stopped` and a preview candidate remains** |
 
 ## Project conflict (before any write)
 
@@ -137,9 +137,9 @@ Before the form, one sentence lists rows marked `Uncertain: yes`.
 
 `abort`: stop. Keep `index.yaml`.
 
-**Other**, when `rounds` is below 3: increment `rounds`, leave the row `open`, and have A rewrite only that section. Recommend becomes the **Other** text. Reject becomes the previous recommendation. Why is that the user specified this value. Ask that row again.
+**Other**, when `rounds` is below 6: increment `rounds`, leave the row `open`, and have A rewrite only that section. Recommend becomes the **Other** text. Reject becomes the previous recommendation. Why is that the user specified this value. Ask that row again.
 
-**Other** when `rounds` is already 3: do not call A. Stop and summarize the open rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
+**Other** when `rounds` is already 6: do not call A. Stop and summarize the open rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
 
 When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Delete `platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
 
@@ -151,13 +151,13 @@ One question, `allow_multiple: false`. The form always offers **Other**. **Other
 
 `yes` with empty **Other**: set `platform.ready` true and each non-deferred row `status` to `accepted`. Then ask `mod_contract_next` when `contract.status` is `open`. Otherwise ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: treat it as an edit. Apply it only when it names one required ID that is not deferred and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
+`yes` or `no` with **Other**, when `review_rounds` is below 6: treat it as an edit. Apply it only when it names one required ID that is not deferred and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask `mod_platform_review` again.
 
 **Other** that names no ID, names a deferred frontend ID, drops a required major version, or contains more than one technology: do not edit and do not increment `review_rounds`. Ask again, and say which rule failed.
 
-When `review_rounds` is already 3: do not edit. The options are `yes` and `abort` only. **Other** does not change the file.
+When `review_rounds` is already 6: do not edit. The options are `yes` and `abort` only. **Other** does not change the file.
 
 `abort`: stop. Keep the file. Leave `ready` false.
 
@@ -208,11 +208,11 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 
 `defer`: set `Status: deferred` and `contract.status` to `deferred`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `contract.review_rounds`. Leave `Status: open`. Ask `mod_contract_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
+`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section. Increment `contract.review_rounds`. Leave `Status: open`. Ask `mod_contract_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
-When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
+When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
 
 `abort`: stop. Keep the file at `Status: open`.
 
@@ -256,11 +256,11 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 
 `defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_design_system_next` when the design system is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
+`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
-When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
+When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, and `abort`. **Other** does not change the file.
 
 `abort`: stop. Keep the file at `Status: open`.
 
@@ -281,7 +281,7 @@ The go-ahead is one question, `allow_multiple: false`.
 
 `start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred` and asks `mod_module`. `abort` stops.
 
-One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_design_tokens`, `mod_design_components`, `mod_design_preview`.
+One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_design_tokens`, `mod_design_components`, `mod_design_preview`. Do not add a question per component. The Components proposal is the minimum kit in `job-schema.md`. An **Other** that names a missing group, such as toast, button sizes, or dialog spacing, edits that one section.
 
 | option `id` | label |
 |-------------|-------|
@@ -289,7 +289,7 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 | `alternative` | Phương án kia |
 | `abort` | Dừng |
 
-**Other** is the replacement text for that section. A rewrites only that section, at most 3 times.
+**Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
 
 When every section is `pending` and the review copy does not exist yet, the host writes `design-system/design-system.md`, `theme.css`, and `catalog.html`, deletes `design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
 
@@ -301,7 +301,7 @@ When every section is `pending` and the review copy does not exist yet, the host
 
 `defer`: set `Status: deferred` and `design_system.status` to `deferred`. Ask `mod_module` in this same response.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
+`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
 **Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
 
@@ -312,7 +312,7 @@ Do not ask `mod_ui_preview` until the user accepts the design system again (`yes
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
-When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`.
+When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, and `abort`.
 
 `abort`: stop. Keep the file at `Status: open`.
 
@@ -437,7 +437,7 @@ When no candidate remains, continue to test scenarios in the same response.
 
 When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
 
-List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer vẽ **đủ màn hình** cho từng feature (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …) cụ thể theo feature, không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
+List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer lập **dải kịch bản sử dụng** theo thứ tự phụ thuộc trong `feature.md`, rồi vẽ đủ màn cho từng bước design đã có (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …). Dữ liệu mẫu nối từ bước trước sang bước sau. Bước design chưa có được ghi là lỗ và không có màn. Không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
 
 **Question 1** — `allow_multiple: false`.
 
@@ -467,13 +467,15 @@ Ask after `ui-preview/<id>.html` exists for every id in `ui.selected`. One quest
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (đủ màn hình: list, tạo/sửa, xóa, toast, lỗi…, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Hình chưa khớp hoặc thiếu màn hình), `flow` (Luồng nghiệp vụ sai — sửa feature), `abort` (Dừng) |
+| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (dải kịch bản đúng thứ tự, đủ màn từng bước, dữ liệu mẫu nối, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Sai thứ tự, thiếu màn, hoặc mẫu không nối), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
 
 `yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
 
-`redraw`, when `ui.review_rounds` is below 3: **Other** says what does not match (including missing screen types or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md` with **screen completeness**. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
+`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md` with the **usage-scenario strip** and **screen completeness**. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
 
-`flow`: design feedback. Return to A. Do not edit the business flow in the HTML. The next design **W** adds that id to `ui.stale`.
+When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `flow`, and `abort`. **Other** does not change the HTML.
+
+`flow`: design feedback, including a gap step the user wants added to the feature. Return to A. Do not edit the business flow in the HTML and do not draw a screen for a step the design does not name. The next design **W** adds that id to `ui.stale`.
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
@@ -524,15 +526,37 @@ Ask after `test_scenarios_draft.md` exists for every id in `tests.selected`. One
 
 `yes` with empty **Other**: set `interactive.next_role` to `test_write`. The next turn writes `test_scenarios.md` for each selected id, deletes `test_scenarios_draft.md` unless the user said `Keep draft after final`, adds those ids to `tests.delivered`, and removes them from `tests.stale` and from `tests.selected`. Ask `mod_test_scenarios` again when a candidate remains. Otherwise set `status: completed` and `interactive.next_role: done`.
 
-`yes` or `no` with **Other**, when `tests.review_rounds` is below 3: rewrite only the named feature's draft. Increment `tests.review_rounds`. Leave `tests.status` at `review`. Ask `mod_test_review` again. An **Other** that names no selected id does not edit and does not increment the round. When only one feature is in `tests.selected`, a note without an id still revises that feature.
+`yes` or `no` with **Other**, when `tests.review_rounds` is below 6: rewrite only the named feature's draft. Increment `tests.review_rounds`. Leave `tests.status` at `review`. Ask `mod_test_review` again. An **Other** that names no selected id does not edit and does not increment the round. When only one feature is in `tests.selected`, a note without an id still revises that feature.
 
 `no` with empty **Other**: do not edit and do not increment `tests.review_rounds`. Ask again.
 
-When `tests.review_rounds` is already 3: do not edit. The options are `yes` and `abort`. **Other** does not change the draft.
+When `tests.review_rounds` is already 6: do not edit. The options are `yes` and `abort`. **Other** does not change the draft.
 
 `abort`: stop. Keep the drafts. Leave `status: tests` and `interactive.next_role: user_test_review`.
 
-The draft uses `templates/test-scenarios-template.md` §B and §D without CSS. The styled file pastes `templates/document-style.md` §3 and drops the draft info table. Scenarios are main flow, minor flow, and edge case. The source is that feature's `feature.md` only. Review does not score either test file.
+The draft uses `templates/test-scenarios-template.md` §B and §D without CSS. The styled file pastes `templates/document-style.md` §3 and drops the draft info table. Each scenario is one observable outcome in one sentence, one design operation per card, in mục 1 dependency order, classed as main flow, minor flow, or edge case. The source is that feature's `feature.md` only. Review does not score either test file.
+
+## Consistency (after an accepted change)
+
+Rules: [`consistency.md`](consistency.md). Skip this form when the break list is empty, when `consistency.expected` is true, or when `consistency.round` is already 6. At round 6, list the remaining breaks and continue at `consistency.resume_next`.
+
+List every break in the message, upper layer first. One sentence per layer names the files and the two values. Also name any module in `consistency.noted`. Noted modules are not questions.
+
+Emit one question per layer that still has a break. `allow_multiple: false`. The question id is `mod_consistency_` plus the layer: `business`, `technical`, `platform`, `contract`, `conventions`, `design_system`, `module`, `feature`, `ui`, `tests`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_consistency_<layer>` | Lớp {layer} đang lệch với thay đổi vừa chốt: {files and the two values}. Sửa lớp này? | `now` (Sửa ngay), `later` (Để sau), `keep` (Giữ nguyên) |
+
+Then one exit question. `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_consistency_exit` | Tiếp tục với các lựa chọn trên, hay đầu ra đã đúng? | `continue` (Làm các mục vừa chọn), `expected` (Đầu ra đã đúng) |
+
+`expected` sets `consistency.expected` true and `consistency.status` to `stopped`. Do not apply `now`. Continue at `consistency.resume_next`.
+
+`continue` records `now`, `later`, and `keep` per [`consistency.md`](consistency.md), increments `consistency.round`, and applies the uppermost `now` layer. No `now` answer continues at `consistency.resume_next`.
 
 ## Legacy text replies (fallback)
 

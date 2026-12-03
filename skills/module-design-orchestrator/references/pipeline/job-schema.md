@@ -46,13 +46,16 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | User gate | `user_gate.*`, `status` → `approved_for_write` when writer is approved |
 | Design feedback | `user_gate.feedback_class: design`, `retry.architecture: 0`, `status: draft` |
 | Source feedback | `user_gate.feedback_class`, `status: blocked_on_source` |
-| W design done | `status: ui` and `interactive.next_role: user_ui` when the design system is accepted and a preview candidate remains; otherwise `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` |
+| W design done | Run the consistency gate before preview or tests. `status: ui` and `interactive.next_role: user_ui` when that gate is `clear` or `stopped`, the design system is accepted, and a preview candidate remains; otherwise `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` |
+| Consistency scan | `index.yaml` `consistency.*`. Ask when a break remains and `round` is below 6. Store `resume_next` |
+| Consistency answer | `consistency.items`, `kept`, `later`, `round`. `now` queues that layer. `expected` sets `expected` true and does not apply |
+| Consistency apply | One queued layer. Another module sets `consistency.handoff` and that index row to `consistency` |
 | Test question | `tests.selected` or `tests.skipped`. Skip with no candidate left sets `status: completed` |
 | Test draft written | `tests.status: review`, `interactive.next_role: user_test_review` |
 | Test file written | `tests.delivered`, drop those ids from `tests.stale`. `status: completed` when no candidate remains |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before choices or drafts. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before choices or drafts. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A. When `consistency.status` is `applying`, continue the handoff or the reopened gate first. When `later` is non-empty, `asked_later` is false, and `expected` is false, ask the consistency form before preview or tests.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -166,7 +169,7 @@ ui:
   selected: []
   delivered: []
   stale: []
-  review_rounds: 0  # rewrites of a preview that did not match feature.md. max 3
+  review_rounds: 0  # rewrites of a preview that did not match feature.md. max 6
 
 tests:
   status: open  # open | drafting | review | skipped | completed
@@ -174,14 +177,14 @@ tests:
   selected: []   # ids being written this round
   delivered: []  # ids whose test_scenarios.md was written by this gate
   stale: []      # ids whose feature.md changed after a test file existed
-  review_rounds: 0  # edits of the test draft. max 3
+  review_rounds: 0  # edits of the test draft. max 6
 
 retry:
   architecture: 0  # consecutive review or security FAILs; design feedback resets to 0
   max_per_role: 2
 
 interactive:
-  next_role: platform  # platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
+  next_role: platform  # platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | user_consistency | done | blocked_on_source
   completed_roles: []
 ```
 
@@ -195,7 +198,8 @@ contract → conventions (user confirmed or deferred api_contract.md, chose to d
 contract → (no job) scope (user confirmed or deferred api_contract.md, and conventions are already accepted or deferred)
 conventions → design_system (user confirmed or deferred coding_conventions.md, chose to define the design system, and it is open)
 conventions → (no job) scope (user confirmed or deferred coding_conventions.md, and the design system is already accepted or deferred)
-design_system → (no job) scope (user confirmed or deferred the design system)
+design_system → (no job) scope (user confirmed or deferred the design system, and the consistency gate is clear or stopped)
+project gate accept → user_consistency (platform, the API contract, conventions, or the design system was just accepted and the scan found a break)
 (no job) → draft (scope resolved)
 draft → platform (Adjust platform, or a resume whose required rows are not confirmed)
 platform → draft (user confirmed the new platform file, the contract and conventions are accepted or deferred, and this module job already exists)
@@ -205,13 +209,16 @@ draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
-approved_for_write → ui (design finals exist, the design system is accepted, and a preview candidate remains)
-approved_for_write → tests (design finals exist, no preview candidate remains, and a test candidate remains)
+approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains)
+approved_for_write → tests (design finals exist, the consistency gate is clear or stopped, no preview candidate remains, and a test candidate remains)
 ui → tests (the user skips the preview candidates, or every selected preview is accepted, and a test candidate remains)
 ui → completed (no preview candidate remains and no test candidate remains)
 ui → ui (the preview is written, or the user asks to redraw it so it matches feature.md)
 ui → draft (the user says the business flow is wrong)
-approved_for_write → completed (design finals exist, no preview candidate remains, and no test candidate remains)
+approved_for_write → user_consistency (design finals exist and the consistency scan found a break)
+user_consistency → platform | contract | conventions | design_system | draft | ui | tests | blocked_on_source | resume_next
+user_consistency → resume_next (the user chose đầu ra đã đúng, or the round cap stopped the loop, or nothing was queued)
+approved_for_write → completed (design finals exist, the consistency gate is clear or stopped, no preview candidate remains, and no test candidate remains)
 tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
 tests → tests (the test draft is written, or the user asks to revise it)
 completed → ui (resume finds an accepted design system and a preview candidate — missing preview or ui.stale, including after design-system revise)
@@ -220,6 +227,8 @@ draft → blocked_on_source (feedback class is technical_source or business_sour
 blocked_on_source → stale (a source hash changed and the user said resume)
 * → aborted
 ```
+
+A project-gate arrow above is taken only when the consistency gate is `clear` or `stopped`. A break sets `interactive.next_role` to `user_consistency` first.
 
 ## index.yaml
 
@@ -231,10 +240,10 @@ customer_name: "<same as the jobs>"
 blocked_on_source: false
 platform:
   ready: false
-  review_rounds: 0   # edits of platform_decisions.md. max 3. Not the per-row rounds
+  review_rounds: 0   # edits of platform_decisions.md. max 6. Not the per-row rounds
   frontend: undecided   # undecided | yes | deferred. Missing means undecided
   rows:
-    P-infra: { status: open, chosen: "", rejected: "", rounds: 0 }          # open | pending | accepted | deferred. rounds max 3
+    P-infra: { status: open, chosen: "", rejected: "", rounds: 0 }          # open | pending | accepted | deferred. rounds max 6
     P-database: { status: open, chosen: "", rejected: "", rounds: 0 }
     P-runtime: { status: open, chosen: "", rejected: "", rounds: 0 }
     P-backend: { status: open, chosen: "", rejected: "", rounds: 0 }
@@ -245,7 +254,7 @@ platform:
     P-frontend-style: { status: open, chosen: "", rejected: "", rounds: 0 }
 contract:
   status: open   # open | accepted | deferred
-  review_rounds: 0   # edits of api_contract.md. max 3
+  review_rounds: 0   # edits of api_contract.md. max 6
   sections:
     success: { status: open, rounds: 0 }       # open | pending | accepted
     error: { status: open, rounds: 0 }
@@ -253,24 +262,37 @@ contract:
     pagination: { status: open, rounds: 0 }
 conventions:
   status: open   # open | accepted | deferred
-  review_rounds: 0   # edits of coding_conventions.md. max 3
+  review_rounds: 0   # edits of coding_conventions.md. max 6
   sections:
     naming: { status: open, rounds: 0 }             # open | pending | accepted
     source_tree: { status: open, rounds: 0 }
     errors_logs_tests: { status: open, rounds: 0 }
 design_system:
   status: open   # open | accepted | deferred
-  review_rounds: 0   # edits of design-system.md. max 3
+  review_rounds: 0   # edits of design-system.md. max 6
   sections:
     tokens: { status: open, rounds: 0 }        # open | pending | accepted
     components: { status: open, rounds: 0 }
     preview: { status: open, rounds: 0 }
+consistency:
+  round: 0
+  max_rounds: 6
+  status: clear    # clear | review | applying | stopped
+  expected: false
+  asked_later: false
+  resume_next: done
+  origin: { layer: "", module: "", feature: "", summary: "" }
+  handoff: { module: "", path: "", features: [] }
+  kept: []         # fingerprints. A kept pair is not asked again
+  later: []        # fingerprints hidden until the next resume
+  noted: []        # { module, reason }. No folder, so no design job
+  items: []        # { id, layer, module, feature, path, fingerprint, summary, decision, status }
 modules:
   - id: M01
     slug: auth-rbac
     name: "Người dùng và Phân quyền"
     path: artifacts/03-modules/M01-auth-rbac
-    status: draft
+    status: draft   # plus consistency while a handoff is waiting on this module
 ```
 
 `platform.ready`, `contract.status`, and `conventions.status` on the index are the project source of truth. A module job copies `platform.ready`. A row `rounds` increments only when the user sends **Other** on that row and A rewrites that section of the proposal. `review_rounds` increments only when the host writes a valid edit to the review file.
@@ -401,7 +423,7 @@ Temporary. A writes it only when `platform.ready` is true, the contract is `acce
 
 ## design-system.md
 
-Project-wide. Not a platform bullet. The host writes `artifacts/03-modules/design-system/design-system.md` and `theme.css` when every design-system section is `pending`, with `Status: open`, and deletes the proposal. The same turn writes `catalog.html` by inlining `theme.css`. `design_system.status` stays `open` until the user confirms the files. Review does not score them. A feature preview uses `ds-*` and does not add a color, a type size, or a one-off class.
+Project-wide. Not a platform bullet. The host writes `artifacts/03-modules/design-system/design-system.md` and `theme.css` when every design-system section is `pending`, with `Status: open`, and deletes the proposal. The same turn writes `catalog.html` by inlining `theme.css`. `design_system.status` stays `open` until the user confirms the files. Review does not score them. A feature preview uses `ds-*` and does not add a color, a type size, a spacing step, or a one-off class. The Components section is a minimum kit, not one component. It names a logo mark and wordmark, the color roles, one sans and one mono with the type scale kicker, title, body, and caption, button sizes sm, md, and lg on each intent plus a disabled state, input, select, and textarea at one height and full width inside a dialog, checkbox, a confirm dialog split into header, body, and footer, a transient toast separate from an inline callout, table, empty, badge, pagination, and six icons at one size and one stroke: add, edit, delete, search, close, warning. Tokens include only four spacing steps: 2xs from label to control, xs between buttons, sm between fields and between dialog header and body, md for dialog padding and table cell padding. Table columns use that horizontal cell padding. Rows use the xs vertical padding. The actions column is end-aligned. Tables use border-collapse and have no gap between columns. catalog.html renders every variant. A missing group is a Components edit. Do not add a review question per component. A feature page only composes these classes.
 
 Language: the markdown file is English. This does not follow `locale`. Visible copy inside later feature HTML follows the job `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
 
@@ -419,6 +441,10 @@ Visual language for flow previews and for the later UI. Follows the locked P-fro
 ## Preview
 ```
 
+The Components section is a minimum kit, not one component. It names a logo mark and wordmark, the color roles, one sans and one mono with the type scale kicker, title, body, and caption, button sizes sm, md, and lg on each intent plus a disabled state, input, select, and textarea at one height and full width inside a dialog, checkbox, a confirm dialog split into header, body, and footer, a transient toast separate from an inline callout, table, empty, badge, pagination, and six icons at one size and one stroke: add, edit, delete, search, close, warning. Tokens include only four spacing steps: 2xs from label to control, xs between buttons, sm between fields and between dialog header and body, md for dialog padding and table cell padding. Table columns use that horizontal cell padding. Rows use the xs vertical padding. The actions column is end-aligned. Tables use border-collapse and have no gap between columns. catalog.html renders every variant. A missing group is a Components edit. Do not add a review question per component. A feature page only composes these classes.
+
+The rejected Components choice is a thin set: one button size, one font, a dot for a logo, and a dialog that is only a padded box.
+
 `theme.css` follows `P-frontend-style`:
 
 - The bullet names Tailwind, including a major version. `theme.css` is that major's stylesheet. It starts with `@import "tailwindcss"`, then one `@theme` block, then `@layer components`. Each component is one `ds-*` class that `@apply`s utilities from that major. `catalog.html` and every feature preview load `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@<major>` and inline this file in `<style type="text/tailwindcss">`. The browser build rejects a local `@import`, so the style tag is a copy. Do not edit tokens in the HTML. When `theme.css` changes, copy it into every preview again.
@@ -428,15 +454,15 @@ A later UI copies `theme.css` and the `ds-*` names. It does not restyle a featur
 
 ## design_system_proposal.md
 
-Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system.md` is not already the review copy. Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked `P-frontend-style` bullet. The file does not choose a stack row. The host deletes it when the review copy is written.
+Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system.md` is not already the review copy. Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked `P-frontend-style` bullet. The file does not choose a stack row. The Components choice is the minimum kit above, not a single component. The host deletes it when the review copy is written.
 
 ## ui-preview
 
 One module. Written by W after design finals, and only when the design system is `accepted`. Paths: `ui-preview/index.html` and `ui-preview/<id>.html` for each selected in-scope feature. `<id>` is the English feature id. Do not prefix the file name with the module code. A deferred feature has no page. Each page opens with `ds-banner`, then `ds-meta` (module, feature on feature pages, preview path, `P-frontend-style`, source links, spec precedence), then the title block.
 
-A page is a **screen-complete** sequence of `ds-frame` screens: every user-visible surface the feature already names in mục 1 and its stated branches — not one placeholder frame per node. When the feature implies them, include concrete list or index, create, edit, delete confirm, detail, empty state, validation, and toast or banner frames with real labels, fields, columns, and sample data. Each failure or alternate branch gets its own frame. Fields, operations, and messages come from that feature and, when accepted, from `api_contract.md`. The on-screen error text is the client-safe `message`. The code stays in the `ds-spec` line. Markup uses `ds-*` classes only. Sample values are labeled as samples and use columns the feature already names. Sketches that omit a named screen type or collapse distinct surfaces into one generic panel are incomplete and belong in `redraw`.
+A page opens its screens with a **usage-scenario strip**: `ds-steps` and one `ds-step` per user task, in dependency order taken from mục 1, mục 2, mục 3, and mục 6. A later step uses only an entity an earlier step creates. Then a **screen-complete** sequence of `ds-frame` screens for every step the feature already names — not one placeholder frame per node. When the step implies them, include concrete list or index, create, edit, delete confirm, detail, empty state, validation, and toast or banner frames with real labels, fields, columns, and sample data. Sample rows continue: a later frame shows the entity an earlier frame created. Each failure or alternate branch gets its own frame. A task the design does not name is a gap step and has no frame. Fields, operations, and messages come from that feature and, when accepted, from `api_contract.md`. The on-screen error text is the client-safe `message`. The code stays in the `ds-spec` line, which also cites the scenario step. Markup uses `ds-*` classes only. A dialog uses `ds-dialog-header`, `ds-dialog-body`, and `ds-dialog-footer` from the kit. Do not set a margin on a field or a cell padding outside `ds-table`. Sample values are labeled as samples and use columns the feature already names. Sketches that omit a named screen, break step order, or collapse distinct surfaces into one generic panel are incomplete and belong in `redraw`.
 
-The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A business-flow change goes back to A and is not edited into the HTML as a second spec.
+The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec.
 
 When `theme.css` or `design-system.md` changes, W resyncs every existing preview in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those ids on `ui.stale`, and removes them from `ui.delivered`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw from `feature.md` when class markup must change.
 

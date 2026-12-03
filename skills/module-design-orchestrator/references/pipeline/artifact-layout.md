@@ -10,7 +10,7 @@ Project identity lives in `project_name`, `customer_name`, and `job_id` **inside
 
 ```text
 artifacts/03-modules/
-  index.yaml                         # project gates + module list
+  index.yaml                         # project gates, consistency, module list
   platform_decisions.md              # bullets. Review copy, then locked when platform.ready is true
   platform_proposal.md               # only while required rows are still being chosen
   api_contract.md                    # review copy, then accepted or deferred. Review does not score it
@@ -19,9 +19,9 @@ artifacts/03-modules/
   coding_convention_proposal.md      # only while convention sections are still being chosen
   design_system_proposal.md      # only while design-system sections are still being chosen
   design-system/
-    design-system.md             # tokens, components, preview rule. Review does not score it
+    design-system.md             # tokens, minimum component kit, preview rule. Review does not score it
     theme.css                    # the only visual source. Follows P-frontend-style
-    catalog.html                 # component states
+    catalog.html                 # every kit variant, including dialog regions and button sizes
   upstream_change_request.md         # only when a project gate contradicts a source, before a module folder exists
   M01-auth-rbac/
     job.yaml
@@ -101,6 +101,7 @@ After the disk sync, the checkpoint includes:
 - `artifacts/03-modules/design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when that copy is written. Review does not score it
 - `ui-preview/` after the user accepts the flow preview
 - The module `job.yaml`
+- `index.yaml` `consistency` — open breaks, kept pairs, and a handoff to another module. Noted modules have no folder
 - `review_report.md` — the last review
 - `choice_proposal.md` — the last parameter proposal
 - `module_overview.md` and `features/<id>/feature.md` — after design W

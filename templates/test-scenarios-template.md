@@ -41,11 +41,11 @@ Tóm tắt và Mục 1–5 luôn có. Không có mã kiểm thử tự động. 
 
 `<ID>` là feature id viết hoa (`auth` → `AUTH`, `access-token` → `ACCESS-TOKEN`). `nn` là 01, 02, … trong từng lớp.
 
-Mỗi node ở bảng việc mục 1 có ít nhất một kịch bản trỏ tới nó. Mục 3 của file test case có một câu khi design không có nhánh phụ và không có sự kiện. Không tạo kịch bản cho nhánh đó.
+Mỗi node ở bảng việc mục 1 có ít nhất một kịch bản trỏ tới nó. Trong từng lớp, thứ tự thẻ đi theo thứ tự phụ thuộc của mục 1. Mục 3 của file test case có một câu khi design không có nhánh phụ và không có sự kiện. Không tạo kịch bản cho nhánh đó.
 
 ### B.4. Một thẻ
 
-Mỗi kịch bản một `report-item`. Các trường: lớp, neo (mục và node hoặc dòng trong `feature.md`), vai, điều kiện trước, bước, kết quả đúng, dữ liệu tối thiểu.
+Mỗi kịch bản một `report-item` và một kết quả quan sát được. Tiêu đề là kết quả đó trong một câu. Một operation trong design là một thẻ: create, update, và delete là ba thẻ khi design ghi ba operation. Thẻ lọc danh sách chỉ có khi `feature.md` đã nêu field lọc và tập kết quả. Chưa nêu thì ghi vào Mục 5, không bịa tập kết quả. Các trường: lớp, neo (mục và node hoặc dòng trong `feature.md`), vai, điều kiện trước, bước, kết quả đúng, dữ liệu tối thiểu.
 
 Kết quả đúng chỉ ghi điều `feature.md` đã viết. Chỗ chưa đủ để chốt kết quả thì không điền kết quả bịa. Thêm một dòng ở Mục 5.
 
@@ -107,7 +107,7 @@ Không có CSS riêng. Bản giao dán `templates/document-style.md` §3. Bản 
     ## Mục 2 — Main flow
 
     <div class="report-item">
-    <h2 class="report-item-title"><span class="item-badge">{{ID}}-MF-01</span> {{TITLE}}</h2>
+    <h2 class="report-item-title"><span class="item-badge">{{ID}}-MF-01</span> {{TITLE — một câu kết quả}}</h2>
 
     | | |
     |---|---|
@@ -156,6 +156,9 @@ Không có CSS riêng. Bản giao dán `templates/document-style.md` §3. Bản 
 - [ ] Main flow bám đường thành công ở mục 2
 - [ ] Minor flow chỉ gồm nhánh, lỗi thường gặp, hoặc sự kiện đã có trong feature.md
 - [ ] Edge case là một biên của mục 3 hoặc mục 4, hoặc điều mục 6 đã viết
+- [ ] Mỗi thẻ là một kết quả, một operation. Không gộp create, update, delete
+- [ ] Thẻ lọc chỉ khi design đã nêu field lọc và tập kết quả
+- [ ] Trong từng lớp, thứ tự thẻ theo thứ tự phụ thuộc mục 1
 - [ ] Kết quả đúng không thêm mã lỗi hoặc quy tắc mới
 - [ ] Chỗ design chưa đủ nằm ở Mục 5
 - [ ] Bản giao đã dán CSS §3. Bản nháp không có CSS và không còn bảng Draft info

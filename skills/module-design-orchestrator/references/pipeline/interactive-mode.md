@@ -35,7 +35,16 @@ preconditions + hashes
   → W (test_scenarios.md) → Checkpoint [done]
 ```
 
-This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
+After any accept in [`consistency.md`](consistency.md), before the next question:
+
+```text
+consistency scan
+  → [user: one question per drifted layer, then continue or đầu ra đã đúng]
+  → apply the uppermost sửa ngay through that layer's existing gate
+  → scan again, at most 6 rounds
+```
+
+This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
 
 Platform, the API contract, conventions, and the design system are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
 
@@ -54,25 +63,25 @@ Emit **at most one** primary deliverable per turn:
 | Platform row answers | `index.yaml` row status. **Other** rewrites that section of `platform_proposal.md` only |
 | Platform review copy | `platform_decisions.md` bullets. Delete `platform_proposal.md`. `ready` stays false |
 | Platform review edit | That one bullet. Increment `platform.review_rounds` |
-| Platform confirm | `platform.ready: true`. Then ask `mod_contract_next`, `mod_platform_next`, or `mod_module` |
+| Platform confirm | `platform.ready: true`. Then the consistency gate. If it does not ask, ask `mod_contract_next`, `mod_platform_next`, or `mod_module` |
 | Contract go-ahead | No proposal in this turn. `start` leads to the contract proposal. `defer` records `deferred` and asks the convention question or `mod_module` |
 | Contract proposal | `api_contract_proposal.md` only |
 | Contract answers | `index.yaml`. **Other** rewrites that section of the proposal only |
 | Contract review copy | `api_contract.md` with `Status: open`. Delete the proposal |
 | Contract review edit | That one section. Increment `contract.review_rounds` |
-| Contract confirm | `Status: accepted` or `deferred`, then ask `mod_platform_next` or `mod_module` |
+| Contract confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_platform_next` or `mod_module` |
 | Convention go-ahead | No file. `start` leads to the convention proposal. `defer` records `deferred` and asks `mod_module` |
 | Convention proposal | `coding_convention_proposal.md` only |
 | Convention answers | `index.yaml`. **Other** rewrites that section of the proposal only |
 | Convention review copy | `coding_conventions.md` with `Status: open`. Delete the proposal |
 | Convention review edit | That one section. Increment `conventions.review_rounds` |
-| Convention confirm | `Status: accepted` or `deferred`, then ask the design-system question when that gate is open, otherwise `mod_module` |
+| Convention confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask the design-system question when that gate is open, otherwise `mod_module` |
 | Design-system go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module` |
 | Design-system proposal | `design_system_proposal.md` only |
 | Design-system answers | `index.yaml`. **Other** rewrites that section of the proposal only |
 | Design-system review copy | `design-system/design-system.md`, `theme.css`, and `catalog.html`. Delete the proposal |
 | Design-system review edit | That section and `theme.css` when needed, `catalog.html`, **W resync of every `ui-preview/*.html`** (`theme.css` inline/link + `ds-meta`), add those feature ids to `ui.stale`, drop from `ui.delivered`. Increment `design_system.review_rounds` |
-| Design-system confirm | `Status: accepted` or `deferred`, then ask `mod_module` |
+| Design-system confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_module` |
 | Preview files | `ui-preview/index.html` and `ui-preview/<id>.html` + `## Checkpoint` |
 | Preview review | `yes` delivers those ids. A mismatch rewrites the HTML from `feature.md`. A wrong business flow returns to A |
 | Scope | Module recommendation, then the feature breakdown, then AskQuestion, then `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
@@ -82,9 +91,10 @@ Emit **at most one** primary deliverable per turn:
 | V | `review_report.md` + sync `job.yaml` (`review.*`) + `## Checkpoint` |
 | S | `security_report.md` + `## Checkpoint` |
 | User approve / feedback | Update `user_gate` + `## Checkpoint` |
-| W | design finals + remove design drafts (unless keep) + `## Checkpoint`. `status: ui` when the design system is accepted and a preview candidate remains; otherwise `status: tests` when a test candidate remains; otherwise `completed` |
+| W | design finals + remove design drafts (unless keep) + `## Checkpoint`, then the consistency gate. Preview and test questions wait until that gate is `clear` or `stopped` |
 | Test draft | `features/<id>/test_scenarios_draft.md` for each selected id + `## Checkpoint` |
-| Test file | `features/<id>/test_scenarios.md`, remove those test drafts (unless keep) + `## Checkpoint`. `status: completed` when no candidate remains |
+| Test file | `features/<id>/test_scenarios.md`, remove those test drafts (unless keep) + `## Checkpoint`. `status: completed` when no candidate remains. Do not scan consistency from this turn |
+| Consistency | No design file. Break list, then `mod_consistency_<layer>` and `mod_consistency_exit` when a break remains and `round` is below 6 |
 
 Agents read files from disk. The host passes paths, both source hashes, the feature scope, and the latest feedback. It does not paste a styled final.
 
@@ -100,7 +110,8 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
 - After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
-- After design finals, when the design system is accepted and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
+- After an accept listed in `consistency.md`: the consistency form when a break remains. Preview and test questions wait until that gate is `clear` or `stopped`
+- After design finals, when the consistency gate is `clear` or `stopped`, the design system is accepted, and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -113,7 +124,7 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Job**: `<job_id>` or `(none)` before a module is chosen
 **Module**: `<Mxx> <slug>` or `(none)`
 **Completed**: platform | contract | conventions | design_system | scope | A | V | S | ...
-**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
+**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | user_consistency | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids> · note `<scope.note or none>`
 **Platform**: ready | open
 **Contract**: accepted | deferred | open
@@ -174,14 +185,15 @@ Resume from job.yaml.
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
-| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Khi `index.yaml` `design_system.status` là `accepted` và còn preview candidate, gọi `AskQuestion` `mod_ui_preview` ngay trong reply đó (trước test). Khi design system `deferred`/`open`, bỏ preview và hỏi test nếu còn candidate. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Chạy cổng consistency trước. Chỉ khi cổng đó `clear` hoặc `stopped`: nếu design system `accepted` và còn preview candidate thì hỏi `mod_ui_preview`; nếu không thì hỏi test khi còn candidate. |
 | `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
-| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). **Đủ màn hình** cho từng feature: list, tạo/sửa (form hoặc dialog), xóa (confirm), chi tiết, empty, validation, toast/banner — cụ thể theo `feature.md`, không sơ sài. Sau `ds-banner` có `ds-meta` theo `design-system.md`. Trang chỉ dùng class `ds-*`. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
-| `user_ui_review` | Mở HTML. Chọn Khớp feature, Hình chưa khớp, Luồng nghiệp vụ sai, hoặc Dừng. Luồng sai quay về Architecture và sửa `feature.md`. |
+| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). Trước các màn là **dải kịch bản** (`ds-steps`) theo thứ tự phụ thuộc trong `feature.md`. Mỗi bước design đã có thì **đủ màn**: list, tạo/sửa, xóa, chi tiết, empty, validation, toast/banner. Dữ liệu mẫu nối giữa các màn. Bước design chưa có là lỗ, không có màn. Sau `ds-banner` có `ds-meta`. Trang chỉ dùng class `ds-*`. Dialog dùng header, body, footer. Bảng dùng padding của `ds-table`. Không đặt margin riêng trên field. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
+| `user_ui_review` | Mở HTML. Chọn Khớp, Sai thứ tự hoặc thiếu màn, Design thiếu bước hoặc luồng sai, hoặc Dừng. Luồng sai hoặc bước còn thiếu quay về Architecture và sửa `feature.md`. |
 | `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
-| `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt: main flow, minor flow, edge case. Chưa gắn CSS. Gửi khối Resume ở trên. |
+| `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt. Mỗi thẻ là một kết quả quan sát được, một operation, xếp main flow, minor flow, hoặc edge case, theo thứ tự phụ thuộc mục 1. Chưa gắn CSS. Gửi khối Resume ở trên. |
 | `user_test_review` | Đọc bản nháp. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu feature id. |
 | `test_write` | Writer ghi `features/<id>/test_scenarios.md` và xóa bản nháp. Gửi khối Resume ở trên khi còn candidate. |
+| `user_consistency` | Đọc các lớp đang lệch. Mỗi lớp chọn Sửa ngay, Để sau, hoặc Giữ nguyên, rồi chọn Làm các mục vừa chọn hoặc Đầu ra đã đúng. |
 | `done` | Job này xong. Nêu một module chưa `completed`. Module đó là job mới: `@module-design-orchestrator` và mã module, ví dụ M02. |
 | `blocked_on_source` | Sửa file nguồn nêu trong `upstream_change_request.md`, rồi gửi khối Resume ở trên. |
 
@@ -219,6 +231,8 @@ Only if `AskQuestion` cannot run:
 - `Write tests: auth, permission` — select those ids. Any other current candidate is skipped
 - `Skip tests` — append the current candidates to `tests.skipped` and complete
 - `Accept test draft` — accept the open test draft and continue at the test file
+- `Resume consistency` — set `consistency.round` to 0 and ask the consistency form again
+- `Consistency: expected` — set `consistency.expected` true, do not apply queued updates, and continue at `consistency.resume_next`
 
 ## Choices
 
@@ -236,7 +250,7 @@ When `platform.ready` is false and the review copy is not already waiting, A wri
 
 A fourth **Other** on the same row does not call A. Stop, summarize the open rows, and offer the current recommendation or abort.
 
-When no required row is `open` and at least one row is `pending`, the host writes the bullet file and asks `mod_platform_review`. Rows already `accepted` stay in the file. File edits do not call A. `platform.review_rounds` caps those edits at 3. Confirming the file asks `mod_contract_next` when the contract is still `open`.
+When no required row is `open` and at least one row is `pending`, the host writes the bullet file and asks `mod_platform_review`. Rows already `accepted` stay in the file. File edits do not call A. `platform.review_rounds` caps those edits at 6. Confirming the file asks `mod_contract_next` when the contract is still `open`.
 
 ## API contract
 
@@ -249,13 +263,17 @@ When `platform.ready` is true, the contract is `accepted` or `deferred`, the use
 
 ## Design system
 
-When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `design-system/` when every section is `pending`.
+When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `design-system/` when every section is `pending`. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
 
 ## Flow preview
 
-When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md` as **screen-complete** HTML (list, create, edit, delete confirm, detail, empty, validation, toast or banner — every surface the feature names, with concrete fields and copy). The page uses `ds-*` only. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
+When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md`. The page starts with a usage-scenario strip in dependency order, then **screen-complete** HTML for each step the design names (list, create, edit, delete confirm, detail, empty, validation, toast or banner — concrete fields and copy, sample data continuing across frames). A step the design does not name is a gap and has no screen. The page uses `ds-*` only, including dialog header, body, and footer, and the table cell padding from the kit. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
 
 When the design system changes after previews exist, W resyncs `theme.css` and `ds-meta` on every preview file in the same turn as the edit, marks those ids `ui.stale`, and drops them from `ui.delivered`. After the user accepts the design system again, ask `mod_ui_preview` when stale ids remain so W can redraw markup from `feature.md` with the updated `ds-*` set.
+
+## Consistency
+
+The scan, the form, the six-round cap, and how sửa ngay reopens a layer: [`consistency.md`](consistency.md). One queued layer per turn. Another module is a handoff, not a draft in this turn.
 
 ## Retry
 
@@ -283,4 +301,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for an open platform row, open conventions, an open design system, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the test question and the test-draft review before `status: completed`.
+Same order. Still **pause** for an open platform row, open conventions, an open design system, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the consistency form when a break remains, then for the test question and the test-draft review before `status: completed`.
