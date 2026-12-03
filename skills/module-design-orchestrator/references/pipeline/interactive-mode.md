@@ -176,7 +176,7 @@ Resume from job.yaml.
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
 | `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Khi `index.yaml` `design_system.status` là `accepted` và còn preview candidate, gọi `AskQuestion` `mod_ui_preview` ngay trong reply đó (trước test). Khi design system `deferred`/`open`, bỏ preview và hỏi test nếu còn candidate. |
 | `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
-| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). Sau `ds-banner` có `ds-meta` theo `design-system.md`. Trang chỉ dùng class `ds-*`. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
+| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). **Đủ màn hình** cho từng feature: list, tạo/sửa (form hoặc dialog), xóa (confirm), chi tiết, empty, validation, toast/banner — cụ thể theo `feature.md`, không sơ sài. Sau `ds-banner` có `ds-meta` theo `design-system.md`. Trang chỉ dùng class `ds-*`. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
 | `user_ui_review` | Mở HTML. Chọn Khớp feature, Hình chưa khớp, Luồng nghiệp vụ sai, hoặc Dừng. Luồng sai quay về Architecture và sửa `feature.md`. |
 | `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
 | `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt: main flow, minor flow, edge case. Chưa gắn CSS. Gửi khối Resume ở trên. |
@@ -253,7 +253,7 @@ When `platform.ready` is true, the contract and conventions are `accepted` or `d
 
 ## Flow preview
 
-When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md`. The page uses `ds-*` only. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
+When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md` as **screen-complete** HTML (list, create, edit, delete confirm, detail, empty, validation, toast or banner — every surface the feature names, with concrete fields and copy). The page uses `ds-*` only. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
 
 When the design system changes after previews exist, W resyncs `theme.css` and `ds-meta` on every preview file in the same turn as the edit, marks those ids `ui.stale`, and drops them from `ui.delivered`. After the user accepts the design system again, ask `mod_ui_preview` when stale ids remain so W can redraw markup from `feature.md` with the updated `ds-*` set.
 

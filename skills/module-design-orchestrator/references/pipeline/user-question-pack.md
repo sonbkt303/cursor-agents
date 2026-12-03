@@ -437,7 +437,7 @@ When no candidate remains, continue to test scenarios in the same response.
 
 When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
 
-List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
+List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer vẽ **đủ màn hình** cho từng feature (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …) cụ thể theo feature, không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
 
 **Question 1** — `allow_multiple: false`.
 
@@ -467,11 +467,11 @@ Ask after `ui-preview/<id>.html` exists for every id in `ui.selected`. One quest
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa? | `yes` (Khớp, dùng bản này), `redraw` (Hình chưa khớp feature), `flow` (Luồng nghiệp vụ sai — sửa feature), `abort` (Dừng) |
+| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (đủ màn hình: list, tạo/sửa, xóa, toast, lỗi…, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Hình chưa khớp hoặc thiếu màn hình), `flow` (Luồng nghiệp vụ sai — sửa feature), `abort` (Dừng) |
 
 `yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
 
-`redraw`, when `ui.review_rounds` is below 3: **Other** says what does not match, and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md`. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
+`redraw`, when `ui.review_rounds` is below 3: **Other** says what does not match (including missing screen types or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md` with **screen completeness**. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
 
 `flow`: design feedback. Return to A. Do not edit the business flow in the HTML. The next design **W** adds that id to `ui.stale`.
 

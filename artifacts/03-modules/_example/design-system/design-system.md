@@ -77,6 +77,6 @@ Feature flows for this sample:
 - [`../M01-auth-rbac/ui-preview/auth.html`](../M01-auth-rbac/ui-preview/auth.html) — sign-in, rejected sign-in, issued tokens, change password, sessions, revoke
 - [`../M01-auth-rbac/ui-preview/permission.html`](../M01-auth-rbac/ui-preview/permission.html) — roles, assignment, allow, deny
 
-Each frame cites the feature section it came from. Fields and messages come from that feature and from `api_contract.md`. The on-screen error text is the client-safe `message`. The code and the implementer meaning stay in `ds-spec`.
+Each feature page is **screen-complete**: every user-visible surface the feature names (list, create, edit, delete confirm, detail, empty, validation, toast or banner) appears as its own `ds-frame` with concrete labels and sample data — not one sparse frame per flow step. Each frame cites the feature section it came from. Fields and messages come from that feature and from `api_contract.md`. The on-screen error text is the client-safe `message`. The code and the implementer meaning stay in `ds-spec`.
 
 The product UI is built later on React 19, Vite 6, and Tailwind CSS 4. It maps these `ds-*` classes and these `@theme` tokens. This HTML is the flow and the component inventory.
