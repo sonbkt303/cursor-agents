@@ -19,25 +19,25 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 |-------|----------------|
 | Platform proposal written | `index.yaml` `platform.rows` that are still `open` stay `open` |
 | Platform row answered | That row `pending`, or `open` with `rounds` incremented on **Other**. Frontend `defer` sets `platform.frontend` to `deferred` and the three frontend rows to `deferred` |
-| Platform review copy written | `platform_decisions.md` bullets for every pending row. Accepted bullets stay. Pending rows stay `pending`. `ready` stays false. Delete `platform_proposal.md` |
+| Platform review copy written | `platform_decisions.md` bullets for every pending row. Accepted bullets stay. Pending rows stay `pending`. `ready` stays false. Keep `platform_proposal.md` |
 | Platform review edit | That bullet and its `chosen` value. Increment `platform.review_rounds` |
-| Platform confirmed | `platform.ready: true`, every non-deferred row `accepted` |
+| Platform confirmed | `platform.ready: true`, every non-deferred row `accepted`. Delete `platform_proposal.md` |
 | Contract proposal written | `contract.status` stays `open` |
-| Contract review copy written | `api_contract.md` with `Status: open`. Sections stay `pending`. Delete `api_contract_proposal.md` |
+| Contract review copy written | `api_contract.md` with `Status: open`. Sections stay `pending`. Keep `api_contract_proposal.md` |
 | Contract review edit | That section only. Increment `contract.review_rounds` |
-| Contract accepted or deferred | `contract.status`, and `api_contract.md` |
+| Contract accepted or deferred | `contract.status`, and `api_contract.md`. Delete `api_contract_proposal.md` |
 | Convention proposal written | `conventions.status` stays `open` |
-| Convention review copy written | `coding_conventions.md` with `Status: open`. Sections stay `pending`. Delete `coding_convention_proposal.md` |
+| Convention review copy written | `coding_conventions.md` with `Status: open`. Sections stay `pending`. Keep `coding_convention_proposal.md` |
 | Convention review edit | That section only. Increment `conventions.review_rounds` |
-| Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md` |
+| Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md`. Delete `coding_convention_proposal.md` |
 | Design-system proposal written | `design_system.status` stays `open` |
-| Design-system review copy written | `B-ui-design-system/design-system.md` with `Status: open`, plus `theme.css` and `catalog.html`. Sections stay `pending`. Delete `design_system_proposal.md` |
+| Design-system review copy written | `B-ui-design-system/design-system.md` with `Status: open`, plus `theme.css` and `catalog.html`. Sections stay `pending`. Keep `design_system_proposal.md` |
 | Design-system review edit | That section and `theme.css` when needed, `catalog.html`, W resync of every `ui-preview/*.html` (theme + `ds-meta`), `ui.stale` those ids, drop from `ui.delivered`. Increment `design_system.review_rounds` |
-| Design system accepted or deferred | `design_system.status`, and `B-ui-design-system/design-system.md` |
+| Design system accepted or deferred | `design_system.status`, and `B-ui-design-system/design-system.md`. Delete `design_system_proposal.md` |
 | Main-layout proposal written | `layout.status` stays `open` |
-| Main-layout review copy written | `C-main-layout/main-layout.md` with `Status: open`, plus `main-layout.html`. Sections stay `pending`. Delete `main_layout_proposal.md` |
+| Main-layout review copy written | `C-main-layout/main-layout.md` with `Status: open`, plus `main-layout.html`. Sections stay `pending`. Keep `main_layout_proposal.md` |
 | Main-layout review edit | That section, and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into post-login `ui-preview/*.html` and marks those ids `ui.stale`. Increment `layout.review_rounds` |
-| Main layout accepted or deferred | `layout.status`, and `C-main-layout/main-layout.md` |
+| Main layout accepted or deferred | `layout.status`, and `C-main-layout/main-layout.md`. Delete `main_layout_proposal.md` |
 | Module menu answered | `layout.nav_asked` for that module id. **Add** updates the menu in `main-layout.md` and `main-layout.html` only |
 | Preview files written | `ui.status: review`, `interactive.next_role: user_ui_review` |
 | Preview accepted | `ui.delivered`, drop those ids from `ui.stale`. Continue to tests when no preview candidate remains |
@@ -323,7 +323,7 @@ On resume, a bullet already in `platform_decisions.md` keeps that row `accepted`
 
 System-wide. Survives every module job. A and W read it. The host writes it. A does not. The file is the locked stack once `platform.ready` is true. Until then it is the review copy: every non-deferred required bullet exists, pending rows stay `pending`, accepted bullets stay, and `ready` stays false.
 
-Rejected options, status, and dates stay on `index.yaml` and in `platform_proposal.md`. They are not fields of this file.
+Rejected options, status, and dates stay on `index.yaml`. `platform_proposal.md` holds them until the host deletes that file, when `platform.ready` becomes true. They are not fields of this file.
 
 Language: the whole file is English. Headings, the intro, labels, and the technology after each colon stay English even when `locale` is `vi`. Chat questions and `## Tóm tắt` still follow `locale`. Do not translate this file into Vietnamese.
 
@@ -362,7 +362,7 @@ Optional integration bullets, one at a time, only after the user accepts that bu
 
 ## api_contract.md
 
-Project-wide JSON contract between backend and frontend. Not a platform bullet. The host writes it when every contract section is `pending`, with `Status: open`, and deletes the proposal. `contract.status` stays `open` until the user confirms the file. Review does not score it. A design turn cites it and does not copy a second envelope into a feature.
+Project-wide JSON contract between backend and frontend. Not a platform bullet. The host writes it when every contract section is `pending`, with `Status: open`. The proposal stays until the contract is `accepted` or `deferred`. `contract.status` stays `open` until the user confirms the file. Review does not score it. A design turn cites it and does not copy a second envelope into a feature.
 
 Language: the whole file is English, including section headings and the shapes copied from the proposal. This does not follow `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
 
@@ -410,11 +410,11 @@ An **Other** description replaces only the named section. It does not drop the o
 
 ## api_contract_proposal.md
 
-Temporary. A writes it only when `platform.ready` is true, `contract.status` is `open`, and `api_contract.md` is not already the review copy. Not a styled document. Sections, in order: Success, Error, Codes, Pagination. Each section has `Status`, one recommended shape, one rejected shape, and why. With no further user description, the recommended shapes are the default above. The shapes follow the locked `P-api` bullet. The file does not choose a stack row. The host deletes it when the review copy of `api_contract.md` is written.
+Temporary. A writes it only when `platform.ready` is true, `contract.status` is `open`, and `api_contract.md` is not already the review copy. Not a styled document. Sections, in order: Success, Error, Codes, Pagination. Each section has `Status`, one recommended shape, one rejected shape, and why. With no further user description, the recommended shapes are the default above. The shapes follow the locked `P-api` bullet. The file does not choose a stack row. The host deletes it when the contract is `accepted` or `deferred`, not when the review copy is written.
 
 ## coding_conventions.md
 
-Project-wide. Not a platform bullet. The host writes it when every convention section is `pending`, with `Status: open`, and deletes the proposal. `conventions.status` stays `open` until the user confirms the file. Review does not score it. A design turn does not copy it into a feature.
+Project-wide. Not a platform bullet. The host writes it when every convention section is `pending`, with `Status: open`. The proposal stays until conventions are `accepted` or `deferred`. `conventions.status` stays `open` until the user confirms the file. Review does not score it. A design turn does not copy it into a feature.
 
 Language: the whole file is English, including section headings and the practices copied from the proposal. This does not follow `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
 
@@ -436,12 +436,12 @@ Guide for implementers. Follows the locked platform bullets and, when accepted, 
 
 ## coding_convention_proposal.md
 
-Temporary. A writes it only when `platform.ready` is true, the contract is `accepted` or `deferred`, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy. Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. The practices follow the locked platform bullets. When the contract is accepted, the errors section cites that file and does not invent an envelope. When the contract is deferred, the errors section does not invent an envelope. The file does not choose a stack row. The host deletes it when the review copy of `coding_conventions.md` is written.
+Temporary. A writes it only when `platform.ready` is true, the contract is `accepted` or `deferred`, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy. Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. The practices follow the locked platform bullets. When the contract is accepted, the errors section cites that file and does not invent an envelope. When the contract is deferred, the errors section does not invent an envelope. The file does not choose a stack row. The host deletes it when conventions are `accepted` or `deferred`, not when the review copy is written.
 
 
 ## design-system.md
 
-Project-wide. Not a platform bullet. The host writes `artifacts/03-modules/B-ui-design-system/design-system.md` and `theme.css` when every design-system section is `pending`, with `Status: open`, and deletes the proposal. The same turn writes `catalog.html` by inlining `theme.css`. `design_system.status` stays `open` until the user confirms the files. Review does not score them. A feature preview uses `ds-*` and does not add a color, a type size, a spacing step, or a one-off class. The Components section is a minimum kit, not one component. It names a logo mark and wordmark, the color roles, one sans and one mono with the type scale kicker, title, body, and caption, button sizes sm, md, and lg on each intent plus a disabled state, input, select, and textarea at one height and full width inside a dialog, checkbox, a confirm dialog split into header, body, and footer, a transient toast separate from an inline callout, table, empty, badge, pagination, and six icons at one size and one stroke: add, edit, delete, search, close, warning. Tokens include only four spacing steps: 2xs from label to control, xs between buttons, sm between fields and between dialog header and body, md for dialog padding and table cell padding. Table columns use that horizontal cell padding. Rows use the xs vertical padding. The actions column is end-aligned. Tables use border-collapse and have no gap between columns. catalog.html renders every variant. A missing group is a Components edit. Do not add a review question per component. A feature page only composes these classes.
+Project-wide. Not a platform bullet. The host writes `artifacts/03-modules/B-ui-design-system/design-system.md` and `theme.css` when every design-system section is `pending`, with `Status: open`. The proposal stays until the design system is `accepted` or `deferred`. The same turn writes `catalog.html` by inlining `theme.css`. `design_system.status` stays `open` until the user confirms the files. Review does not score them. A feature preview uses `ds-*` and does not add a color, a type size, a spacing step, or a one-off class. The Components section is a minimum kit, not one component. It names a logo mark and wordmark, the color roles, one sans and one mono with the type scale kicker, title, body, and caption, button sizes sm, md, and lg on each intent plus a disabled state, input, select, and textarea at one height and full width inside a dialog, checkbox, a confirm dialog split into header, body, and footer, a transient toast separate from an inline callout, table, empty, badge, pagination, and six icons at one size and one stroke: add, edit, delete, search, close, warning. Tokens include only four spacing steps: 2xs from label to control, xs between buttons, sm between fields and between dialog header and body, md for dialog padding and table cell padding. Table columns use that horizontal cell padding. Rows use the xs vertical padding. The actions column is end-aligned. Tables use border-collapse and have no gap between columns. catalog.html renders every variant. A missing group is a Components edit. Do not add a review question per component. A feature page only composes these classes.
 
 Language: the markdown file is English. This does not follow `locale`. Visible copy inside later feature HTML follows the job `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
 
@@ -472,11 +472,11 @@ A later UI copies `theme.css` and the `ds-*` names. It does not restyle a featur
 
 ## design_system_proposal.md
 
-Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system.md` is not already the review copy. Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked `P-frontend-style` bullet. The file does not choose a stack row. The Components choice is the minimum kit above, not a single component. The host deletes it when the review copy is written.
+Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system.md` is not already the review copy. Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked `P-frontend-style` bullet. The file does not choose a stack row. The Components choice is the minimum kit above, not a single component. The host deletes it when the design system is `accepted` or `deferred`, not when the review copy is written.
 
 ## main-layout.md
 
-Project-wide. Not a platform bullet. Asked only after the design system is `accepted`. A deferred design system skips this gate and leaves `layout.status` at `open`. The host writes `artifacts/03-modules/C-main-layout/main-layout.md` and `main-layout.html` when every layout section is `pending`, with `Status: open`, and deletes the proposal. `layout.status` stays `open` until the user confirms the mock. Review does not score them.
+Project-wide. Not a platform bullet. Asked only after the design system is `accepted`. A deferred design system skips this gate and leaves `layout.status` at `open`. The host writes `artifacts/03-modules/C-main-layout/main-layout.md` and `main-layout.html` when every layout section is `pending`, with `Status: open`. The proposal stays until the layout is `accepted` or `deferred`. `layout.status` stays `open` until the user confirms the mock. Review does not score them.
 
 The page the user opens is `main-layout.html`. It is one post-login contextual mock: a sidebar, a top bar (page title and the utility cluster the product needs, such as language and the signed-in user), and a main area filled with sample content. Sample numbers, names, and rows are labeled as samples. They are not a feature spec and they do not lock a dashboard feature. Login, password reset, and any other screen shown before a successful login are not on this page.
 
@@ -508,7 +508,7 @@ A navigation-only review edit rewrites the menu on `main-layout.html` and does n
 
 ## main_layout_proposal.md
 
-Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `accepted`, `layout.status` is `open`, and `main-layout.md` is not already the review copy. Not a styled document. Sections, in order: Regions, Navigation, Context. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked design system and do not choose a stack row. The host deletes the proposal when the review copy is written.
+Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `accepted`, `layout.status` is `open`, and `main-layout.md` is not already the review copy. Not a styled document. Sections, in order: Regions, Navigation, Context. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked design system and do not choose a stack row. The host deletes the proposal when the layout is `accepted` or `deferred`, not when the review copy is written.
 
 ## ui-preview
 

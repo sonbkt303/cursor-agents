@@ -16,18 +16,18 @@ artifacts/03-modules/
   upstream_change_request.md         # only when a project gate contradicts a source, before a module folder exists
   A-foundation/
     platform_decisions.md            # bullets. Review copy, then locked when platform.ready is true
-    platform_proposal.md             # only while required rows are still being chosen
+    platform_proposal.md             # kept through review; deleted when platform.ready becomes true
     api_contract.md                  # review copy, then accepted or deferred. Review does not score it
-    api_contract_proposal.md         # only while contract sections are still being chosen
+    api_contract_proposal.md         # kept through review; deleted when the contract is accepted or deferred
     coding_conventions.md            # review copy, then accepted or deferred. Review does not score it
-    coding_convention_proposal.md    # only while convention sections are still being chosen
+    coding_convention_proposal.md    # kept through review; deleted when conventions are accepted or deferred
   B-ui-design-system/
-    design_system_proposal.md        # only while design-system sections are still being chosen
+    design_system_proposal.md        # kept through review; deleted when the design system is accepted or deferred
     design-system.md                 # tokens, minimum component kit, preview rule. Review does not score it
     theme.css                        # the only visual source. Follows P-frontend-style
     catalog.html                     # every kit variant, including dialog regions and button sizes
   C-main-layout/
-    main_layout_proposal.md          # only while main-layout sections are still being chosen
+    main_layout_proposal.md          # kept through review; deleted when the layout is accepted or deferred
     main-layout.md                   # regions, illustrative menu, context rule. Review does not score it
     main-layout.html                 # post-login contextual mock. Sample content is not a feature spec
   M01-auth-rbac/
@@ -98,14 +98,28 @@ After the disk sync, the checkpoint includes:
 | Feedback changes a source | Do not edit drafts. Write `upstream_change_request.md` and stop |
 | Job **completed** | **Delete** design drafts when the design finals exist, and delete test drafts when `test_scenarios.md` exists, unless the user said `Keep draft after final` |
 
+## Proposal lifecycle
+
+A proposal stays next to the review copy. The host does not delete it when that copy is written. The host deletes it in the same turn the step becomes final. A missing file is a no-op.
+
+| Step | Final | Delete |
+|------|--------|--------|
+| Platform | `platform.ready` becomes true | `A-foundation/platform_proposal.md` |
+| API contract | `contract.status` is `accepted` or `deferred` | `A-foundation/api_contract_proposal.md` |
+| Coding conventions | `conventions.status` is `accepted` or `deferred` | `A-foundation/coding_convention_proposal.md` |
+| Design system | `design_system.status` is `accepted` or `deferred` | `B-ui-design-system/design_system_proposal.md` |
+| Main layout | `layout.status` is `accepted` or `deferred` | `C-main-layout/main_layout_proposal.md` |
+
+A go-ahead `defer` that records `deferred` before a proposal exists has nothing to delete. A review `yes` or `defer` deletes the proposal that is still on disk. `choice_proposal.md` stays. It is the parameter record for that module, not a file a later final replaces. `_example/` may keep proposal files so the shape is visible. A running job does not.
+
 ## Files that stay
 
 - `artifacts/03-modules/index.yaml`
-- `artifacts/03-modules/A-foundation/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when that copy is written
-- `artifacts/03-modules/A-foundation/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when that copy is written. Review does not score either file
-- `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when that copy is written. Review does not score either file
-- `artifacts/03-modules/B-ui-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when that copy is written. Review does not score it
-- `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when that copy is written. Review does not score it. A deferred design system does not create this folder
+- `artifacts/03-modules/A-foundation/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when `platform.ready` becomes true
+- `artifacts/03-modules/A-foundation/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when the contract is `accepted` or `deferred`. Review does not score either file
+- `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when conventions are `accepted` or `deferred`. Review does not score either file
+- `artifacts/03-modules/B-ui-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when the design system is `accepted` or `deferred`. Review does not score it
+- `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when the layout is `accepted` or `deferred`. Review does not score it. A deferred design system does not create this folder
 - `ui-preview/` after the user accepts the flow preview
 - The module `job.yaml`
 - `index.yaml` `consistency` — open breaks, kept pairs, and a handoff to another module. Noted modules have no folder

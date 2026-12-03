@@ -11,17 +11,17 @@ artifacts/03-modules/_example/
   index.yaml                     # platform rows, API contract, convention status, module list
   A-foundation/
     platform_decisions.md        # keep — project-wide stack
-    platform_proposal.md         # temporary — delete when platform_decisions.md is written for review
+    platform_proposal.md         # sample of the temporary file. A running job deletes it when the stack is confirmed
     api_contract.md              # keep — JSON contract. Review does not score it
-    api_contract_proposal.md     # temporary — delete after accept or defer
+    api_contract_proposal.md     # sample of the temporary file. A running job deletes it when the contract is accepted or deferred
     coding_conventions.md        # keep — accepted sample. Review does not score it
-    coding_convention_proposal.md # temporary — delete after accept or defer
+    coding_convention_proposal.md # sample of the temporary file. A running job deletes it when conventions are accepted or deferred
   B-ui-design-system/           # keep — accepted sample for Tailwind CSS 4
     design-system.md
     theme.css
     catalog.html
   C-main-layout/                # keep — accepted post-login contextual mock
-    main_layout_proposal.md      # temporary — delete after the mock is written for review
+    main_layout_proposal.md      # sample of the temporary file. A running job deletes it when the layout is accepted or deferred
     main-layout.md
     main-layout.html
   M01-auth-rbac/

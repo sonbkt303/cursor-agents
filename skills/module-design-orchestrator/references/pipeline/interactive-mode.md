@@ -64,33 +64,33 @@ Emit **at most one** primary deliverable per turn:
 | Start | Preconditions, both hashes, `index.yaml` |
 | Platform proposal | `platform_proposal.md` only |
 | Platform row answers | `index.yaml` row status. **Other** rewrites that section of `platform_proposal.md` only |
-| Platform review copy | `platform_decisions.md` bullets. Delete `platform_proposal.md`. `ready` stays false |
+| Platform review copy | `platform_decisions.md` bullets. Keep `platform_proposal.md`. `ready` stays false |
 | Platform review edit | That one bullet. Increment `platform.review_rounds` |
-| Platform confirm | `platform.ready: true`. Then the consistency gate. If it does not ask, ask `mod_contract_next`, `mod_platform_next`, or `mod_module` |
+| Platform confirm | `platform.ready: true`. Delete `platform_proposal.md`. Then the consistency gate. If it does not ask, ask `mod_contract_next`, `mod_platform_next`, or `mod_module` |
 | Contract go-ahead | No proposal in this turn. `start` leads to the contract proposal. `defer` records `deferred` and asks the convention question or `mod_module` |
 | Contract proposal | `api_contract_proposal.md` only |
 | Contract answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Contract review copy | `api_contract.md` with `Status: open`. Delete the proposal |
+| Contract review copy | `api_contract.md` with `Status: open`. Keep the proposal |
 | Contract review edit | That one section. Increment `contract.review_rounds` |
-| Contract confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_platform_next` or `mod_module` |
+| Contract confirm | `Status: accepted` or `deferred`. Delete `api_contract_proposal.md`. Then the consistency gate. If it does not ask, ask `mod_platform_next` or `mod_module` |
 | Convention go-ahead | No file. `start` leads to the convention proposal. `defer` records `deferred` and asks `mod_module` |
 | Convention proposal | `coding_convention_proposal.md` only |
 | Convention answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Convention review copy | `coding_conventions.md` with `Status: open`. Delete the proposal |
+| Convention review copy | `coding_conventions.md` with `Status: open`. Keep the proposal |
 | Convention review edit | That one section. Increment `conventions.review_rounds` |
-| Convention confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask the design-system question when that gate is open, otherwise `mod_module` |
+| Convention confirm | `Status: accepted` or `deferred`. Delete `coding_convention_proposal.md`. Then the consistency gate. If it does not ask, ask the design-system question when that gate is open, otherwise `mod_module` |
 | Design-system go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module` |
 | Design-system proposal | `design_system_proposal.md` only |
 | Design-system answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Design-system review copy | `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`. Delete the proposal |
+| Design-system review copy | `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`. Keep the proposal |
 | Design-system review edit | That section and `theme.css` when needed, `catalog.html`, **W resync of every `ui-preview/*.html`** (`theme.css` inline/link + `ds-meta`), add those feature ids to `ui.stale`, drop from `ui.delivered`. Increment `design_system.review_rounds` |
-| Design-system confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_layout_next` when the design system was accepted and the layout is open. A deferred design system skips the layout and asks `mod_module` |
+| Design-system confirm | `Status: accepted` or `deferred`. Delete `design_system_proposal.md`. Then the consistency gate. If it does not ask, ask `mod_layout_next` when the design system was accepted and the layout is open. A deferred design system skips the layout and asks `mod_module` |
 | Main-layout go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module`. Not asked when the design system is deferred |
 | Main-layout proposal | `main_layout_proposal.md` only |
 | Main-layout answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Main-layout review copy | `C-main-layout/main-layout.md` and `main-layout.html`. Delete the proposal |
+| Main-layout review copy | `C-main-layout/main-layout.md` and `main-layout.html`. Keep the proposal |
 | Main-layout review edit | That section and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into post-login previews and marks those ids `ui.stale`. Increment `layout.review_rounds` |
-| Main-layout confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_module` |
+| Main-layout confirm | `Status: accepted` or `deferred`. Delete `main_layout_proposal.md`. Then the consistency gate. If it does not ask, ask `mod_module` |
 | Module menu | After design finals, once per module when the layout is accepted. **Add** updates the mock menu only |
 | Preview files | `ui-preview/index.html` and `ui-preview/<id>.html` + `## Checkpoint` |
 | Preview review | `yes` delivers those ids. A mismatch rewrites the HTML from `feature.md`. A wrong business flow returns to A |
@@ -271,24 +271,24 @@ When `platform.ready` is false and the review copy is not already waiting, A wri
 
 A fourth **Other** on the same row does not call A. Stop, summarize the open rows, and offer the current recommendation or abort.
 
-When no required row is `open` and at least one row is `pending`, the host writes the bullet file and asks `mod_platform_review`. Rows already `accepted` stay in the file. File edits do not call A. `platform.review_rounds` caps those edits at 6. Confirming the file asks `mod_contract_next` when the contract is still `open`.
+When no required row is `open` and at least one row is `pending`, the host writes the bullet file, keeps `platform_proposal.md`, and asks `mod_platform_review`. Rows already `accepted` stay in the file. File edits do not call A. `platform.review_rounds` caps those edits at 6. Confirming the file deletes `platform_proposal.md` and asks `mod_contract_next` when the contract is still `open`.
 
 ## API contract
 
-When `platform.ready` is true, the user chose `start`, and `contract.status` is `open`, the next A turn writes `A-foundation/api_contract_proposal.md` only. With no further description the recommended body is `error`, `data`, `message`, and `detail`: success has `error` null and `message` `success`, and a failure uses `auth_001` or `common_001` instead of a descriptive code. The host then writes `A-foundation/api_contract.md` for review and asks `mod_contract_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the coding-convention question when conventions are still `open`, and otherwise asks the module question. Review does not score either file. The design turn cites an accepted contract and does not invent a second envelope.
+When `platform.ready` is true, the user chose `start`, and `contract.status` is `open`, the next A turn writes `A-foundation/api_contract_proposal.md` only. With no further description the recommended body is `error`, `data`, `message`, and `detail`: success has `error` null and `message` `success`, and a failure uses `auth_001` or `common_001` instead of a descriptive code. The host then writes `A-foundation/api_contract.md` for review, keeps the proposal, and asks `mod_contract_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one deletes `api_contract_proposal.md`. Either one asks the coding-convention question when conventions are still `open`, and otherwise asks the module question. Review does not score either file. The design turn cites an accepted contract and does not invent a second envelope.
 
 ## Conventions
 
-When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `A-foundation/coding_convention_proposal.md` only. The host then writes `A-foundation/coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
+When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `A-foundation/coding_convention_proposal.md` only. The host then writes `A-foundation/coding_conventions.md` for review, keeps the proposal, and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one deletes `coding_convention_proposal.md`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
 
 
 ## Design system
 
-When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `B-ui-design-system/design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `B-ui-design-system/` when every section is `pending`. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
+When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `B-ui-design-system/design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `B-ui-design-system/` when every section is `pending` and keeps `design_system_proposal.md` until accept or defer, which deletes it. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
 
 ## Main layout
 
-When the design system is `accepted`, the user chose `start`, and `layout.status` is `open`, the next A turn writes `C-main-layout/main_layout_proposal.md` only. Sections are Regions, Navigation, and Context. The host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`. The HTML is the page the user reviews: sidebar, top bar, and sample content in the main area. Sample content is not a feature spec. Pre-login screens are not on the page. Markup uses `ds-*` only. A missing class goes back to the design system. Confirm sets `accepted`. Defer sets `deferred` and does not block module design. A deferred design system never asks this step. Review does not score these files.
+When the design system is `accepted`, the user chose `start`, and `layout.status` is `open`, the next A turn writes `C-main-layout/main_layout_proposal.md` only. Sections are Regions, Navigation, and Context. The host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`. The HTML is the page the user reviews: sidebar, top bar, and sample content in the main area. Sample content is not a feature spec. Pre-login screens are not on the page. Markup uses `ds-*` only. A missing class goes back to the design system. Confirm sets `accepted` and deletes `main_layout_proposal.md`. Defer sets `deferred`, deletes `main_layout_proposal.md`, and does not block module design. A deferred design system never asks this step. Review does not score these files.
 
 After Writer finishes a module and the layout is `accepted`, ask once whether to add that module's name to the menu. That edit updates the mock only.
 

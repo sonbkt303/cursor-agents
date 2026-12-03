@@ -50,18 +50,18 @@ artifacts/03-modules/
   index.yaml
   A-foundation/
     platform_decisions.md
-    platform_proposal.md            # only while the stack rows are still being chosen
+    platform_proposal.md            # kept through review; deleted when the stack is confirmed
     api_contract.md
-    api_contract_proposal.md        # only while contract sections are still being chosen
+    api_contract_proposal.md        # kept through review; deleted when the contract is accepted or deferred
     coding_conventions.md
-    coding_convention_proposal.md   # only while convention sections are still being chosen
+    coding_convention_proposal.md   # kept through review; deleted when conventions are accepted or deferred
   B-ui-design-system/
-    design_system_proposal.md       # only while design-system sections are still being chosen
+    design_system_proposal.md       # kept through review; deleted when the design system is accepted or deferred
     design-system.md
     theme.css
     catalog.html
   C-main-layout/
-    main_layout_proposal.md         # only while main-layout sections are still being chosen
+    main_layout_proposal.md         # kept through review; deleted when the layout is accepted or deferred
     main-layout.md
     main-layout.html                # post-login contextual mock
   M01-auth-rbac/

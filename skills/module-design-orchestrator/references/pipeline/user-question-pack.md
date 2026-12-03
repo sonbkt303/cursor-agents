@@ -141,7 +141,7 @@ Before the form, one sentence lists rows marked `Uncertain: yes`.
 
 **Other** when `rounds` is already 6: do not call A. Stop and summarize the open rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
 
-When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `A-foundation/platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Delete `A-foundation/platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
+When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `A-foundation/platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Keep `A-foundation/platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. The form always offers **Other**. **Other** is one bullet, such as `P-database: PostgreSQL 17`. It is not a rewrite of the whole file.
 
@@ -149,7 +149,7 @@ One question, `allow_multiple: false`. The form always offers **Other**. **Other
 |----|--------|---------|
 | `mod_platform_review` | Đã hài lòng với `A-foundation/platform_decisions.md` hiện tại chưa? Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `platform.ready` true and each non-deferred row `status` to `accepted`. Then ask `mod_contract_next` when `contract.status` is `open`. Otherwise ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+`yes` with empty **Other**: set `platform.ready` true, set each non-deferred row `status` to `accepted`, and delete `A-foundation/platform_proposal.md`. Then ask `mod_contract_next` when `contract.status` is `open`. Otherwise ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: treat it as an edit. Apply it only when it names one required ID that is not deferred and the new value matches the bullet rules in `job-schema.md`. Update that bullet and that row's `chosen`. Increment `platform.review_rounds`. Ask `mod_platform_review` again. Do not set `ready`.
 
@@ -173,7 +173,7 @@ Skip when `contract.status` is `accepted` or `deferred`. Run only after `platfor
 
 `start`: next role is `contract`. The next turn writes `A-foundation/api_contract_proposal.md`.
 
-`defer`: set `contract.status` to `deferred`. Set the Status line of `A-foundation/api_contract.md` to `deferred`, creating that file from the template when it is missing. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+`defer`: set `contract.status` to `deferred`. Set the Status line of `A-foundation/api_contract.md` to `deferred`, creating that file from the template when it is missing. Delete `A-foundation/api_contract_proposal.md` when that file exists. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
 `abort`: stop. Platform stays ready. The contract stays `open`. Resume asks `mod_contract_next` again.
 
@@ -196,7 +196,7 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section. Empty **Other** with `recommended` keeps the default in `job-schema.md`: fields `error`, `data`, `message`, `detail`; success has `error` null and `message` `success`; codes are `common_001` or `auth_001`, not `auth.validation_failed`.
 
-When every section is `pending` and `A-foundation/api_contract.md` is not already the review copy, the host writes that file with `Status: open` and the four section bodies, deletes `A-foundation/api_contract_proposal.md`, and leaves `contract.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `contract.status` is `open`, ask the review question and do not write a new proposal.
+When every section is `pending` and `A-foundation/api_contract.md` is not already the review copy, the host writes that file with `Status: open` and the four section bodies, keeps `A-foundation/api_contract_proposal.md`, and leaves `contract.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `contract.status` is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`success`, `error`, `codes`, or `pagination`).
 
@@ -204,9 +204,9 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 |----|--------|---------|
 | `mod_contract_review` | Đã hài lòng với `A-foundation/api_contract.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `contract.status` to `accepted`. Set each section `status` to `accepted`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+`yes` with empty **Other**: set `Status: accepted` and `contract.status` to `accepted`. Set each section `status` to `accepted`. Delete `A-foundation/api_contract_proposal.md`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
-`defer`: set `Status: deferred` and `contract.status` to `deferred`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
+`defer`: set `Status: deferred` and `contract.status` to `deferred`. Delete `A-foundation/api_contract_proposal.md`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section. Increment `contract.review_rounds`. Leave `Status: open`. Ask `mod_contract_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
@@ -226,7 +226,7 @@ After the contract is `accepted` or `deferred` and `conventions.status` is `open
 
 `start`: next role is `conventions`. The next turn writes `A-foundation/coding_convention_proposal.md`.
 
-`defer`: set `conventions.status` to `deferred`. Set the Status line of `A-foundation/coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Ask `mod_module` in this same response.
+`defer`: set `conventions.status` to `deferred`. Set the Status line of `A-foundation/coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Delete `A-foundation/coding_convention_proposal.md` when that file exists. Ask `mod_module` in this same response.
 
 `abort`: stop. Platform stays ready. The contract stays as confirmed. Conventions stay `open`. Resume asks `mod_platform_next` again.
 
@@ -244,7 +244,7 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section.
 
-When every section is `pending` and `A-foundation/coding_conventions.md` is not already the review copy, the host writes that file with `Status: open` and the three section bodies, deletes `A-foundation/coding_convention_proposal.md`, and leaves `conventions.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `conventions.status` is `open`, ask the review question and do not write a new proposal.
+When every section is `pending` and `A-foundation/coding_conventions.md` is not already the review copy, the host writes that file with `Status: open` and the three section bodies, keeps `A-foundation/coding_convention_proposal.md`, and leaves `conventions.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `conventions.status` is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`naming`, `source_tree`, or `errors_logs_tests`).
 
@@ -252,9 +252,9 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 |----|--------|---------|
 | `mod_conventions_review` | Đã hài lòng với `A-foundation/coding_conventions.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response.
+`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Delete `A-foundation/coding_convention_proposal.md`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response.
 
-`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
+`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Delete `A-foundation/coding_convention_proposal.md`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
 
@@ -279,7 +279,7 @@ The go-ahead is one question, `allow_multiple: false`.
 |----|--------|---------|
 | `mod_design_system_next` | Làm design system cho giao diện minh họa nhé? File này là nguồn token và component. Feature HTML sau này chỉ được ghép từ đó, và bám `P-frontend-style`. | `start` (Làm design system), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred` and asks `mod_module`. `abort` stops.
+`start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred`, deletes `B-ui-design-system/design_system_proposal.md` when that file exists, and asks `mod_module`. `abort` stops.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_design_tokens`, `mod_design_components`, `mod_design_preview`. Do not add a question per component. The Components proposal is the minimum kit in `job-schema.md`. An **Other** that names a missing group, such as toast, button sizes, or dialog spacing, edits that one section.
 
@@ -291,15 +291,15 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
 
-When every section is `pending` and the review copy does not exist yet, the host writes `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`, deletes `B-ui-design-system/design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
+When every section is `pending` and the review copy does not exist yet, the host writes `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`, keeps `B-ui-design-system/design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-ui-design-system/design_system_proposal.md`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
 
-`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Delete `B-ui-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
@@ -333,7 +333,7 @@ The go-ahead is one question, `allow_multiple: false`.
 |----|--------|---------|
 | `mod_layout_next` | Dựng main layout cho giao diện sau khi login thành công nhé? Đây là trang mock bối cảnh: sidebar, thanh trên, và vùng nội dung có dữ liệu mẫu. Dữ liệu mẫu không phải spec của feature. Màn hình trước login không nằm trong trang này. | `start` (Dựng main layout), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`start` leads to the proposal on the next turn. `defer` sets `layout.status` to `deferred` and asks `mod_module`. `abort` stops.
+`start` leads to the proposal on the next turn. `defer` sets `layout.status` to `deferred`, deletes `C-main-layout/main_layout_proposal.md` when that file exists, and asks `mod_module`. `abort` stops.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_layout_regions`, `mod_layout_navigation`, `mod_layout_context`. Do not add a question per menu item.
 
@@ -345,15 +345,15 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
 
-When every section is `pending` and the review copy does not exist yet, the host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`, deletes `C-main-layout/main_layout_proposal.md`, and leaves `layout.status` at `open`. Then ask the review question.
+When every section is `pending` and the review copy does not exist yet, the host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`, keeps `C-main-layout/main_layout_proposal.md`, and leaves `layout.status` at `open`. Then ask the review question.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_layout_review` | Đã hài lòng với trang mock main layout chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`regions`, `navigation`, hoặc `context`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `layout.status` to `accepted`. Ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and no preview was marked stale by a regions edit in this cycle, leave that status. When a regions edit marked ids `ui.stale`, set `status: ui` and ask `mod_ui_preview`.
+`yes` with empty **Other**: set `Status: accepted` and `layout.status` to `accepted`. Delete `C-main-layout/main_layout_proposal.md`. Ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and no preview was marked stale by a regions edit in this cycle, leave that status. When a regions edit marked ids `ui.stale`, set `status: ui` and ask `mod_ui_preview`.
 
-`defer`: set `Status: deferred` and `layout.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `layout.status` to `deferred`. Delete `C-main-layout/main_layout_proposal.md`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section and update `main-layout.html`. Increment `layout.review_rounds`. Leave `Status: open`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area copies the sidebar and top bar into existing post-login previews and marks those ids `ui.stale`. An **Other** that changes a token or a `ds-*` class does not edit this file. Tell the user that change is `Design system: revise`. An **Other** that changes a stack row is `Adjust platform`.
 
