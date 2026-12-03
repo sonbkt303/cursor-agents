@@ -9,7 +9,7 @@ Related: [`interactive-mode.md`](interactive-mode.md) | [`user-question-pack.md`
 Run the scan in the same turn as the accept, before the next AskQuestion:
 
 - The user confirms `platform_decisions.md`
-- The user accepts or defers `api_contract.md`, `coding_conventions.md`, `B-ui-design-system/design-system.md`, or `C-main-layout/main-layout.md`
+- The user accepts or defers `api_contract.md`, `coding_conventions.md`, `B-design-system/design-system.md`, or `C-main-layout/main-layout.md`
 - Writer finishes `module_overview.md` and `features/<id>/feature.md`
 
 Do not scan after a test file is written, or after a flow preview is accepted. A preview that sends the business flow back to Architecture is scanned later, when Writer finishes the new `feature.md`.

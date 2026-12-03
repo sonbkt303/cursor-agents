@@ -266,12 +266,12 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `A-foundation/coding_conventions.md`, and returns to the proposal.
 
-When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open` after the new platform file is confirmed and delete `B-ui-design-system/`. A `deferred` design system stays deferred. When the main layout was `accepted`, set `layout.status` to `open` after the new platform file is confirmed and delete `C-main-layout/`. A `deferred` layout stays deferred.
+When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open` after the new platform file is confirmed and delete `B-design-system/`. A `deferred` design system stays deferred. When the main layout was `accepted`, set `layout.status` to `open` after the new platform file is confirmed and delete `C-main-layout/`. A `deferred` layout stays deferred.
 
 
 ## Design system
 
-Skip when `design_system.status` is `accepted` or `deferred`. Run only after conventions are `accepted` or `deferred`. Show the section questions after `B-ui-design-system/design_system_proposal.md` exists. If `B-ui-design-system/design-system.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_design_system_review`.
+Skip when `design_system.status` is `accepted` or `deferred`. Run only after conventions are `accepted` or `deferred`. Show the section questions after `B-design-system/design_system_proposal.md` exists. If `B-design-system/design-system.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_design_system_review`.
 
 The go-ahead is one question, `allow_multiple: false`.
 
@@ -279,7 +279,7 @@ The go-ahead is one question, `allow_multiple: false`.
 |----|--------|---------|
 | `mod_design_system_next` | Làm design system cho giao diện minh họa nhé? File này là nguồn token và component. Feature HTML sau này chỉ được ghép từ đó, và bám `P-frontend-style`. | `start` (Làm design system), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred`, deletes `B-ui-design-system/design_system_proposal.md` when that file exists, and asks `mod_module`. `abort` stops.
+`start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred`, deletes `B-design-system/design_system_proposal.md` when that file exists, and asks `mod_module`. `abort` stops.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_design_tokens`, `mod_design_components`, `mod_design_preview`. Do not add a question per component. The Components proposal is the minimum kit in `job-schema.md`. An **Other** that names a missing group, such as toast, button sizes, or dialog spacing, edits that one section.
 
@@ -291,21 +291,21 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
 
-When every section is `pending` and the review copy does not exist yet, the host writes `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`, keeps `B-ui-design-system/design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
+When every section is `pending` and the review copy does not exist yet, the host writes `B-design-system/design-system.md`, `theme.css`, and `catalog.html`, keeps `B-design-system/design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-ui-design-system/design_system_proposal.md`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
 
-`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Delete `B-ui-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
 **Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
 
-1. **W** resync: copy the current `B-ui-design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
+1. **W** resync: copy the current `B-design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
 2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave `ui-preview/` files on disk.
 
 Do not ask `mod_ui_preview` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only resync and mark stale.
@@ -316,9 +316,9 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `abort`: stop. Keep the file at `Status: open`.
 
-`Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-ui-design-system/`. When the main layout was `accepted`, set `layout.status` to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
+`Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-design-system/`. When the main layout was `accepted`, set `layout.status` to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
 
-`Design system: revise` (when `design_system.status` is `accepted` and `B-ui-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-ui-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
+`Design system: revise` (when `design_system.status` is `accepted` and `B-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
 
 When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it back to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred.
 
@@ -535,7 +535,7 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-The page uses `ds-*` classes from `B-ui-design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
+The page uses `ds-*` classes from `B-design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
 
 
 ## Test scenarios (after design finals exist)

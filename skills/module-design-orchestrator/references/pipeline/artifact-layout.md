@@ -4,7 +4,7 @@ Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
 The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, the UI design system, the post-login main layout, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
 
-Gate folders use a letter prefix so they sort before `Mxx-` module folders and stay distinct from pipeline steps `01`–`03`. `A-foundation/` holds the stack, the API contract, and coding conventions. `B-ui-design-system/` and `C-main-layout/` follow. A proposal sits in the same folder as the file it becomes. Security records `security.verdict` on the module `job.yaml` and does not write a file.
+Gate folders use a letter prefix so they sort before `Mxx-` module folders and stay distinct from pipeline steps `01`–`03`. `A-foundation/` holds the stack, the API contract, and coding conventions. `B-design-system/` and `C-main-layout/` follow. A proposal sits in the same folder as the file it becomes. Security records `security.verdict` on the module `job.yaml` and does not write a file.
 
 Project identity lives in `project_name`, `customer_name`, and `job_id` **inside** `job.yaml` and `index.yaml`.
 
@@ -21,7 +21,7 @@ artifacts/03-modules/
     api_contract_proposal.md         # kept through review; deleted when the contract is accepted or deferred
     coding_conventions.md            # review copy, then accepted or deferred. Review does not score it
     coding_convention_proposal.md    # kept through review; deleted when conventions are accepted or deferred
-  B-ui-design-system/
+  B-design-system/
     design_system_proposal.md        # kept through review; deleted when the design system is accepted or deferred
     design-system.md                 # tokens, minimum component kit, preview rule. Review does not score it
     theme.css                        # the only visual source. Follows P-frontend-style
@@ -107,7 +107,7 @@ A proposal stays next to the review copy. The host does not delete it when that 
 | Platform | `platform.ready` becomes true | `A-foundation/platform_proposal.md` |
 | API contract | `contract.status` is `accepted` or `deferred` | `A-foundation/api_contract_proposal.md` |
 | Coding conventions | `conventions.status` is `accepted` or `deferred` | `A-foundation/coding_convention_proposal.md` |
-| Design system | `design_system.status` is `accepted` or `deferred` | `B-ui-design-system/design_system_proposal.md` |
+| Design system | `design_system.status` is `accepted` or `deferred` | `B-design-system/design_system_proposal.md` |
 | Main layout | `layout.status` is `accepted` or `deferred` | `C-main-layout/main_layout_proposal.md` |
 
 A go-ahead `defer` that records `deferred` before a proposal exists has nothing to delete. A review `yes` or `defer` deletes the proposal that is still on disk. `choice_proposal.md` stays. It is the parameter record for that module, not a file a later final replaces. `_example/` may keep proposal files so the shape is visible. A running job does not.
@@ -118,7 +118,7 @@ A go-ahead `defer` that records `deferred` before a proposal exists has nothing 
 - `artifacts/03-modules/A-foundation/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when `platform.ready` becomes true
 - `artifacts/03-modules/A-foundation/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when the contract is `accepted` or `deferred`. Review does not score either file
 - `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when conventions are `accepted` or `deferred`. Review does not score either file
-- `artifacts/03-modules/B-ui-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when the design system is `accepted` or `deferred`. Review does not score it
+- `artifacts/03-modules/B-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when the design system is `accepted` or `deferred`. Review does not score it
 - `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when the layout is `accepted` or `deferred`. Review does not score it. A deferred design system does not create this folder
 - `ui-preview/` after the user accepts the flow preview
 - The module `job.yaml`

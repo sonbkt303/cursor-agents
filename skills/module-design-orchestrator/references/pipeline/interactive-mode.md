@@ -82,7 +82,7 @@ Emit **at most one** primary deliverable per turn:
 | Design-system go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module` |
 | Design-system proposal | `design_system_proposal.md` only |
 | Design-system answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Design-system review copy | `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`. Keep the proposal |
+| Design-system review copy | `B-design-system/design-system.md`, `theme.css`, and `catalog.html`. Keep the proposal |
 | Design-system review edit | That section and `theme.css` when needed, `catalog.html`, **W resync of every `ui-preview/*.html`** (`theme.css` inline/link + `ds-meta`), add those feature ids to `ui.stale`, drop from `ui.delivered`. Increment `design_system.review_rounds` |
 | Design-system confirm | `Status: accepted` or `deferred`. Delete `design_system_proposal.md`. Then the consistency gate. If it does not ask, ask `mod_layout_next` when the design system was accepted and the layout is open. A deferred design system skips the layout and asks `mod_module` |
 | Main-layout go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module`. Not asked when the design system is deferred |
@@ -116,7 +116,7 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - When platform is open: one question per open row, the frontend question while that group is undecided, then the review question on `platform_decisions.md`, then the API-contract question
 - When the contract is open: one question per open section, then the review question on `api_contract.md`, then the coding-convention question
 - When conventions are open: one question per open section, then the review question on `coding_conventions.md`, then the design-system question
-- When the design system is open: one question per open section, then the review question on `B-ui-design-system/design-system.md`, then the main-layout question when that accept left `layout.status` open
+- When the design system is open: one question per open section, then the review question on `B-design-system/design-system.md`, then the main-layout question when that accept left `layout.status` open
 - When the design system is accepted and the main layout is open: one question per open section, then the review question on `C-main-layout/main-layout.html`
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
@@ -189,8 +189,8 @@ Resume from job.yaml.
 | `user_conventions_review` | Đọc `coding_conventions.md`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_design_system_next` | Chọn Làm design system, Để sau, hoặc Dừng. |
 | `design_system` | Architecture viết `design_system_proposal.md` theo `P-frontend-style` đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
-| `user_design_system` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `B-ui-design-system/` được ghi và form hỏi đã hài lòng chưa. |
-| `user_design_system_review` | Đọc `B-ui-design-system/design-system.md` và `catalog.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
+| `user_design_system` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `B-design-system/` được ghi và form hỏi đã hài lòng chưa. |
+| `user_design_system_review` | Đọc `B-design-system/design-system.md` và `catalog.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_layout_next` | Chọn Dựng main layout, Để sau, hoặc Dừng. Chỉ khi design system đã chốt. |
 | `layout` | Architecture viết `main_layout_proposal.md` (regions, navigation, context). Gửi khối Resume với `Output dir: artifacts/03-modules`. |
 | `user_layout` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `C-main-layout/` được ghi và form hỏi đã hài lòng chưa. |
@@ -226,10 +226,10 @@ Only if `AskQuestion` cannot run:
 - `Accept conventions` — set `coding_conventions.md` to `Status: accepted`
 - `Defer conventions` — set `conventions.status` to `deferred` and continue to the design-system question
 - `Conventions: resume` — set `conventions.status` to `open` and return to the convention proposal
-- `Accept design system` — set `B-ui-design-system/design-system.md` to `Status: accepted`
+- `Accept design system` — set `B-design-system/design-system.md` to `Status: accepted`
 - `Defer design system` — set `design_system.status` to `deferred`, do not ask the main layout, and continue to scope
-- `Design system: resume` — set `design_system.status` to `open`, delete `B-ui-design-system/`, and return to the proposal. Add existing preview ids to `ui.stale` on the module job when one exists
-- `Design system: revise` — set `design_system.status` and file `Status` to `open`, keep `B-ui-design-system/` and `ui-preview/`, reset `design_system.review_rounds` to 0, and ask `mod_design_system_review`. After `yes`, when `ui.stale` is non-empty, continue at `mod_ui_preview` (same turn)
+- `Design system: resume` — set `design_system.status` to `open`, delete `B-design-system/`, and return to the proposal. Add existing preview ids to `ui.stale` on the module job when one exists
+- `Design system: revise` — set `design_system.status` and file `Status` to `open`, keep `B-design-system/` and `ui-preview/`, reset `design_system.review_rounds` to 0, and ask `mod_design_system_review`. After `yes`, when `ui.stale` is non-empty, continue at `mod_ui_preview` (same turn)
 - `Accept main layout` — set `C-main-layout/main-layout.md` to `Status: accepted`
 - `Defer main layout` — set `layout.status` to `deferred` and continue to scope. Does not apply when the design system is deferred; that path never asks this gate
 - `Layout: resume` — set `layout.status` to `open`, delete `C-main-layout/`, and return to the proposal. Add existing post-login preview ids to `ui.stale`
@@ -241,7 +241,7 @@ Only if `AskQuestion` cannot run:
 - `Redraw preview: auth` — the picture does not match `feature.md`. Rewrite that HTML only
 - `Revise flow: auth` — the business flow is wrong. Return to A. Do not treat the HTML as the spec
 - `Accept recommended choices` — copy every choice-proposal row as recommended
-- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `B-ui-design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it to `open` and delete `C-main-layout/` after the new platform file is confirmed. A `deferred` layout stays deferred
+- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `B-design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it to `open` and delete `C-main-layout/` after the new platform file is confirmed. A `deferred` layout stays deferred
 - `Approve writer` — gate OK and proceed to W
 - `Revise design: <feedback>` — retry A (does not increment `retry.architecture`)
 - `Revise technical overview: <feedback>` — write the upstream request and stop
@@ -284,7 +284,7 @@ When `platform.ready` is true, the contract is `accepted` or `deferred`, the use
 
 ## Design system
 
-When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `B-ui-design-system/design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `B-ui-design-system/` when every section is `pending` and keeps `design_system_proposal.md` until accept or defer, which deletes it. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
+When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `B-design-system/design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `B-design-system/` when every section is `pending` and keeps `design_system_proposal.md` until accept or defer, which deletes it. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
 
 ## Main layout
 

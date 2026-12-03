@@ -16,7 +16,7 @@ artifacts/03-modules/_example/
     api_contract_proposal.md     # sample of the temporary file. A running job deletes it when the contract is accepted or deferred
     coding_conventions.md        # keep — accepted sample. Review does not score it
     coding_convention_proposal.md # sample of the temporary file. A running job deletes it when conventions are accepted or deferred
-  B-ui-design-system/           # keep — accepted sample for Tailwind CSS 4
+  B-design-system/           # keep — accepted sample for Tailwind CSS 4
     design-system.md
     theme.css
     catalog.html
@@ -55,7 +55,7 @@ artifacts/03-modules/_example/
 | Response fields `error`, `data`, `message`, `detail`; opaque codes (`auth_001`, `common_001`); pagination | `A-foundation/api_contract.md` |
 | JWT parameters and claims shared by Authentication and Authorization | `M01-auth-rbac/module_overview.md` section 3 |
 | Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
-| Tokens, `ds-*` components, and how a screen is composed | `B-ui-design-system/design-system.md` and `theme.css` |
+| Tokens, `ds-*` components, and how a screen is composed | `B-design-system/design-system.md` and `theme.css` |
 | Post-login sidebar, top bar, and sample context | `C-main-layout/main-layout.html` |
 | Flow of one locked feature | `M01-auth-rbac/ui-preview/<id>.html` |
 | Source file names, lint, logging | `A-foundation/coding_conventions.md` |

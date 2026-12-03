@@ -14,7 +14,7 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 - Feature: [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
 - Test scenarios: [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md). Written only after you accept the question that follows a locked feature
 - Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
-- Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md`, `api_contract.md`, `coding_conventions.md`, and `B-ui-design-system/design-system.md` are always English. Screen copy in the flow preview follows `locale`
+- Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md`, `api_contract.md`, `coding_conventions.md`, and `B-design-system/design-system.md` are always English. Screen copy in the flow preview follows `locale`
 - Folder tree: [`artifact-layout.md`](artifact-layout.md)
 
 ## How to invoke
@@ -38,7 +38,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 - **`platform_decisions.md`**: the shared stack, grouped Infra, Backend, and Frontend. Infra is the host and the database. Backend is the runtime, the framework, the API style, and auth. Frontend is the UI framework, the build tool, and the style tool. A project with no UI can skip the frontend group. You confirm the file before it is locked. Shared integration bullets (id type, time) can be added one at a time after you accept that bullet. Locked once, reused by every module.
 - **`api_contract.md`**: the JSON contract between backend and frontend. With no further description the body is `error`, `data`, `message`, and `detail`. Success sets `error` to null and `message` to `success`. An error uses an opaque code such as `auth_001` or `common_001`, not a descriptive token such as `auth.validation_failed`. You confirm the file, or defer it and still design modules. Review does not score it.
 - **`coding_conventions.md`**: project-wide code style. You confirm the file, or defer it and still design modules. Review does not score it.
-- **`B-ui-design-system/`**: shared tokens and `ds-*` components for the flow preview and for the later UI. It follows `P-frontend-style`. The kit covers a logo, color roles, a type scale, button sizes, form controls, a dialog with header, body, and footer, toast separate from callout, table cell spacing, pagination, and a short icon set. Spacing has four steps. `catalog.html` shows every variant. Tailwind CSS keeps that version's utilities inside the components. You confirm the files, or defer them and still design modules. Review does not score them. A missing piece is an edit of the components section, not a new question.
+- **`B-design-system/`**: shared tokens and `ds-*` components for the flow preview and for the later UI. It follows `P-frontend-style`. The kit covers a logo, color roles, a type scale, button sizes, form controls, a dialog with header, body, and footer, toast separate from callout, table cell spacing, pagination, and a short icon set. Spacing has four steps. `catalog.html` shows every variant. Tailwind CSS keeps that version's utilities inside the components. You confirm the files, or defer them and still design modules. Review does not score them. A missing piece is an edit of the components section, not a new question.
 - **`C-main-layout/`**: the post-login contextual mock, asked only after the design system is accepted. `main-layout.html` is the page you review: sidebar, top bar, and a main area with sample numbers and rows. That sample is context, not a feature spec. Screens before login are not on this page. You confirm the mock, or defer it and still design modules. Review does not score it. A deferred design system skips this step.
 - **Flow preview**: `ui-preview/<id>.html` after a feature is locked, when the design system is accepted. It opens with a usage-scenario strip in dependency order, then **all screens** each designed step needs (list, forms, dialogs, confirms, toasts, errors) in concrete detail. Sample data continues from one screen to the next. A step the design does not name is marked as a gap and has no screen. When the main layout is accepted, a page after login keeps that sidebar and top bar and draws the feature in the content area. The feature file stays the spec. The product UI is built later on the locked stack and uses the same tokens and component names.
 - A feature you do not select has no folder. The overview still names that feature's entities, with no columns and no technology decision.
@@ -55,7 +55,7 @@ artifacts/03-modules/
     api_contract_proposal.md        # kept through review; deleted when the contract is accepted or deferred
     coding_conventions.md
     coding_convention_proposal.md   # kept through review; deleted when conventions are accepted or deferred
-  B-ui-design-system/
+  B-design-system/
     design_system_proposal.md       # kept through review; deleted when the design system is accepted or deferred
     design-system.md
     theme.css
