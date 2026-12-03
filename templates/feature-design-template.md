@@ -39,8 +39,8 @@ Tóm tắt và Mục 1–6 luôn có. Không có mục ước lượng công vi�
 - Schema là Mermaid `erDiagram` có khóa, bọc `diagram-panel diagram-panel--context`
 - Sau ER: bảng cột (tên, kiểu, khóa, rỗng được không, ghi chú) và bảng chỉ mục
 - Nhãn trong sơ đồ viết tiếng Anh: node, participant, entity, field, cạnh, tiêu đề subgraph. Caption và đoạn quanh sơ đồ theo `locale`
-- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5: init gọn, chữ dài xuống dòng trong node, SVG co theo bề ngang panel. Không đặt trần số node và không cắt chữ để vừa khung
-- Sơ đồ ER dùng init gọn hơn flowchart, cùng §5: chữ 10px, `entityPadding: 4`. Giữ đủ cột trên từng bảng
+- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5. Không đặt trần số node và không rút chữ để vừa khung. Chữ trong khối phải hiện đủ. Nhãn dài thì xuống dòng bằng `<br/>`, nới `wrappingWidth` và `padding`. Chỉ giảm cỡ chữ khi khối đã rộng hết panel
+- Sơ đồ ER theo §5: bắt đầu 10px, `entityPadding` ít nhất 10, `minEntityWidth` theo cột dài nhất và tối thiểu 160. Giữ đủ cột. Cột dài thì nới khối trước, rồi mới giảm cỡ chữ, không dưới 9px. Không cắt chữ trong khối
 - Bảng cột, bảng chỉ mục và bảng khóa ngoại là `<table class="schema-table">`. Không dùng bảng markdown cho ba bảng này
 
 ### B.4. Ngôn ngữ
@@ -108,7 +108,7 @@ Không có CSS riêng. Writer dán `templates/document-style.md` §3.
 
     ## Mục 4 — Dữ liệu vật lý
 
-    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa. Nhãn tiếng Anh. Init ER gọn ở `document-style.md` §5.
+    Hình 4.1: erDiagram các bảng feature này sở hữu, có khóa. Nhãn tiếng Anh. Init ở `document-style.md` §5. Chữ trong khối không bị cắt. Nhãn hoặc cột dài thì nới khối hoặc giảm cỡ chữ theo §5, không rút chữ.
     Bảng cột, bảng chỉ mục, bảng khóa ngoại: `<table class="schema-table">`.
     Khóa ngoại sang feature khác: bảng nguồn, cột, bảng đích, feature đích.
     Không tạo bảng cho feature hoãn.

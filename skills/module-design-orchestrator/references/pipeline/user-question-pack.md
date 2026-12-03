@@ -18,8 +18,8 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, coding-convention go-ahead, conventions, convention file review, scope, open choices, review gate, test scenarios |
-| `orchestrator` (ModuleDesign) | Same gates |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, scope, open choices, review gate, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after design finals when `design_system.status` is `accepted`**, test scenarios |
+| `orchestrator` (ModuleDesign) | Same gates, including flow preview — **do not end the turn after Writer without `mod_ui_preview` when a preview candidate remains** |
 
 ## Project conflict (before any write)
 
@@ -29,11 +29,11 @@ When `artifacts/03-modules/index.yaml` exists and `project_name` ≠ the technic
 |----|--------|---------|
 | `mod_project_conflict` | Thư mục `artifacts/03-modules/` đang chứa project khác. Bạn muốn làm gì? | `overwrite` (Tôi đã copy thư mục cũ ra ngoài — ghi đè), `abort` (Dừng) |
 
-## Scope (after platform is ready and conventions are accepted or deferred)
+## Scope (after platform is ready and conventions and the design system are accepted or deferred)
 
 Skip when `scope.resolved` is true **because the user answered** `mod_features`, the single-group now/later question, or a legacy `Scope:` reply. A job file that set `resolved: true` from a host guess does not skip this step. Set `scope.resolved: false` and `interactive.next_role: user_scope`, then show the breakdown and ask again.
 
-Do not ask scope while `platform.ready` is false or `conventions.status` is `open`.
+Do not ask scope while `platform.ready` is false, `contract.status` is `open`, `conventions.status` is `open`, or `design_system.status` is `open`.
 
 Ask the module question first. Ask the feature question only after the module is known. Do not put the module question and the feature question in one form. The note question rides with the feature question. Naming the module in the prompt skips only question 1.
 
@@ -252,9 +252,9 @@ One question, `allow_multiple: false`. **Other** is the replacement text for one
 |----|--------|---------|
 | `mod_conventions_review` | Đã hài lòng với `coding_conventions.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_module` in this same response.
+`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_design_system_next` when the design system is `open`. Otherwise ask `mod_module` in this same response.
 
-`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_module` in this same response. Empty sections are allowed on defer.
+`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_design_system_next` when the design system is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
 
@@ -266,7 +266,62 @@ When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, 
 
 `Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `coding_conventions.md`, and returns to the proposal.
 
-When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred.
+When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open` after the new platform file is confirmed and delete `design-system/`. A `deferred` design system stays deferred.
+
+
+## Design system
+
+Skip when `design_system.status` is `accepted` or `deferred`. Run only after conventions are `accepted` or `deferred`. Show the section questions after `design_system_proposal.md` exists. If `design-system/design-system.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_design_system_review`.
+
+The go-ahead is one question, `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_design_system_next` | Làm design system cho giao diện minh họa nhé? File này là nguồn token và component. Feature HTML sau này chỉ được ghép từ đó, và bám `P-frontend-style`. | `start` (Làm design system), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`start` leads to the proposal on the next turn. `defer` sets `design_system.status` to `deferred` and asks `mod_module`. `abort` stops.
+
+One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_design_tokens`, `mod_design_components`, `mod_design_preview`.
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất |
+| `alternative` | Phương án kia |
+| `abort` | Dừng |
+
+**Other** is the replacement text for that section. A rewrites only that section, at most 3 times.
+
+When every section is `pending` and the review copy does not exist yet, the host writes `design-system/design-system.md`, `theme.css`, and `catalog.html`, deletes `design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
+
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Ask `mod_module` in this same response.
+
+`yes` or `no` with **Other**, when `review_rounds` is below 3: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
+
+**Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
+
+1. **W** resync: copy the current `design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
+2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave `ui-preview/` files on disk.
+
+Do not ask `mod_ui_preview` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only resync and mark stale.
+
+`no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
+
+When `review_rounds` is already 3: do not edit. The options are `yes`, `defer`, and `abort`.
+
+`abort`: stop. Keep the file at `Status: open`.
+
+`Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `design-system/`. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
+
+`Design system: revise` (when `design_system.status` is `accepted` and `design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
+
+When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred.
+
 
 ## Remove a delivered feature
 
@@ -372,6 +427,58 @@ user_gate:
   feedback: ""
   override_threshold: false  # true if proceed_anyway while the gate or security is FAIL
 ```
+
+
+## Flow preview (after design finals, before test scenarios)
+
+Skip this form when `design_system.status` is not `accepted`. A candidate is an in-scope feature that is not in `ui.skipped`, and either `ui-preview/<id>.html` is missing or the id is in `ui.stale`. A missing `ui` key means both lists are empty.
+
+When no candidate remains, continue to test scenarios in the same response.
+
+When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
+
+List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
+
+**Question 1** — `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_ui_preview` | Các feature sau đã chốt design và chưa có bản HTML: {ids}. Vẽ giao diện luồng? | `draw` (Vẽ giao diện), `skip` (Bỏ qua — không nhắc lại các feature này), `abort` (Dừng) |
+
+`draw` with one candidate: set `ui.selected` to that id, `ui.status` to `drafting`, and `interactive.next_role` to `ui_write`.
+
+`draw` with more than one candidate: ask question 2 in this same response.
+
+`skip`: append every current candidate to `ui.skipped` and continue to the test question.
+
+`abort`: stop. Keep `status: ui` and `interactive.next_role: user_ui`.
+
+**Question 2** — only after `draw` when more than one candidate remains. `allow_multiple: true`. Options are those candidates. `id` is the English feature id. The label is `{id} — {4.1 name}`.
+
+| id | prompt |
+|----|--------|
+| `mod_ui_features` | Vẽ giao diện cho những feature nào? Feature không chọn được ghi là bỏ qua và không bị hỏi lại. |
+
+Selected ids become `ui.selected`. Unselected candidates are appended to `ui.skipped`. An empty selection is `skip`. Then `interactive.next_role` is `ui_write`.
+
+### Preview review
+
+Ask after `ui-preview/<id>.html` exists for every id in `ui.selected`. One question, `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa? | `yes` (Khớp, dùng bản này), `redraw` (Hình chưa khớp feature), `flow` (Luồng nghiệp vụ sai — sửa feature), `abort` (Dừng) |
+
+`yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
+
+`redraw`, when `ui.review_rounds` is below 3: **Other** says what does not match, and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md`. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
+
+`flow`: design feedback. Return to A. Do not edit the business flow in the HTML. The next design **W** adds that id to `ui.stale`.
+
+`abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
+
+The page uses `ds-*` classes from `design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
+
 
 ## Test scenarios (after design finals exist)
 

@@ -102,7 +102,7 @@ The skill files win if this file disagrees. Before the first delegation, read bo
 - `skills/module-design-orchestrator/SKILL.md`
 - `skills/module-design-orchestrator/references/pipeline/interactive-mode.md`
 
-Follow them for platform rows, coding conventions, scope, open choices, security, stale rewrite, upstream requests, gates, retry, and the test-scenario question after design finals. Emit Pipeline Status. Pass paths, both source hashes, and the feature scope. Do not paste styled finals.
+Follow them for platform rows, coding conventions, the UI design system, scope, open choices, security, stale rewrite, upstream requests, gates, retry, the flow-preview question, and the test-scenario question after design finals. In the same host turn after Writer, call AskQuestion for mod_ui_preview when index.yaml design_system.status is accepted and a preview candidate remains (SKILL step 23). After a design-system edit, delegate Writer to resync every existing ui-preview with theme.css and ds-meta, mark those ids ui.stale, and after re-accept ask mod_ui_preview when stale remains (Design system: revise). Emit Pipeline Status. Pass paths, both source hashes, and the feature scope. Do not paste styled finals.
 
 On completed, name the finished module and stop. The next module is another ModuleDesign job. Do not start it.
 

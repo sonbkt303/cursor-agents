@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authentication flow</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+@import "tailwindcss";
+
+/*
+  Source of truth for preview HTML and for the later Tailwind CSS 4 entry.
+  P-frontend-style: Tailwind CSS 4.
+  Preview pages copy this file into <style type="text/tailwindcss">.
+  The Tailwind browser build rejects a local @import, so do not link this file from HTML.
+  Do not edit the copy inside a feature page. Change this file, then copy it again.
+*/
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-soft: #ccfbf1;
+  --color-brand-fg: #ffffff;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
+  --shadow-frame: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.06);
+}
+
+@layer components {
+  .ds-page { @apply min-h-screen bg-canvas font-sans text-sm text-ink antialiased; }
+  .ds-shell { @apply mx-auto grid min-h-screen max-w-6xl grid-cols-1 md:grid-cols-[220px_1fr]; }
+  .ds-nav { @apply border-b border-line bg-surface px-4 py-4 md:border-r md:border-b-0; }
+  .ds-brand { @apply text-sm font-semibold tracking-tight; }
+  .ds-brand-mark { @apply mr-2 inline-block size-2 rounded-full bg-brand align-middle; }
+  .ds-nav-note { @apply mt-1 text-xs leading-5 text-muted; }
+  .ds-nav-list { @apply mt-4 flex flex-wrap gap-1 md:flex-col; }
+  .ds-nav-link { @apply rounded-md px-2.5 py-1.5 text-sm text-muted no-underline hover:bg-canvas hover:text-ink; }
+  .ds-nav-link[aria-current="page"] { @apply bg-brand-soft font-medium text-brand; }
+  .ds-main { @apply px-4 py-5 md:px-8 md:py-6; }
+  .ds-banner { @apply mb-4 rounded-md border border-line bg-surface px-3 py-2 text-xs leading-5 text-muted; }
+  .ds-meta { @apply mb-4 grid gap-2 rounded-lg border border-line bg-surface px-4 py-3; }
+  .ds-meta-row { @apply grid gap-0.5 sm:grid-cols-[6.5rem_1fr] sm:items-start sm:gap-3; }
+  .ds-meta-label { @apply text-xs font-medium text-muted; }
+  .ds-meta-value { @apply text-xs leading-5 text-ink; }
+  .ds-meta-link { @apply font-medium text-brand no-underline hover:underline; }
+  .ds-meta-mono { @apply font-mono text-muted; }
+  .ds-kicker { @apply text-xs font-medium tracking-wide text-brand uppercase; }
+  .ds-title { @apply mt-1 text-lg font-semibold tracking-tight; }
+  .ds-lead { @apply mt-1 max-w-2xl text-sm leading-6 text-muted; }
+  .ds-steps { @apply mt-4 flex flex-wrap gap-2; }
+  .ds-step { @apply cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted; }
+  .ds-step[aria-current="step"] { @apply border-brand bg-brand-soft font-medium text-brand; }
+  .ds-frame { @apply mt-4 max-w-xl rounded-lg border border-line bg-surface p-5 shadow-frame; }
+  .ds-frame-wide { @apply max-w-3xl; }
+  .ds-frame-h { @apply text-base font-semibold tracking-tight; }
+  .ds-frame-sub { @apply mt-1 text-sm leading-6 text-muted; }
+  .ds-stack { @apply mt-4 grid gap-3; }
+  .ds-field { @apply grid gap-1.5; }
+  .ds-label { @apply text-xs font-medium; }
+  .ds-input { @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand; }
+  .ds-input-error { @apply border-danger focus:border-danger focus:ring-danger; }
+  .ds-hint { @apply text-xs leading-5 text-muted; }
+  .ds-error { @apply text-xs leading-5 text-danger; }
+  .ds-actions { @apply mt-4 flex flex-wrap items-center gap-2; }
+  .ds-btn { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium no-underline; }
+  .ds-btn-primary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg no-underline hover:bg-brand-hover; }
+  .ds-btn-secondary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-canvas; }
+  .ds-btn-ghost { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-muted no-underline hover:bg-canvas hover:text-ink; }
+  .ds-btn-danger { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-danger px-3 text-sm font-medium text-white no-underline hover:opacity-90; }
+  .ds-btn-disabled { @apply inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg opacity-40; }
+  .ds-table-wrap { @apply mt-4 overflow-hidden rounded-md border border-line; }
+  .ds-table { @apply w-full border-collapse text-left text-sm; }
+  .ds-table th { @apply bg-canvas px-3 py-2 text-xs font-medium text-muted; }
+  .ds-table td { @apply border-t border-line px-3 py-2 align-middle; }
+  .ds-badge-ok { @apply inline-flex items-center rounded-full bg-ok-soft px-2 py-0.5 text-xs font-medium text-ok; }
+  .ds-badge-danger { @apply inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger; }
+  .ds-badge-warn { @apply inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn; }
+  .ds-badge-muted { @apply inline-flex items-center rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-muted; }
+  .ds-callout-danger { @apply mt-3 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger; }
+  .ds-callout-ok { @apply mt-3 rounded-md border border-ok bg-ok-soft px-3 py-2 text-sm text-ok; }
+  .ds-callout-info { @apply mt-3 rounded-md border border-line bg-canvas px-3 py-2 text-sm leading-6 text-ink; }
+  .ds-check { @apply flex items-start gap-2 text-sm leading-6; }
+  .ds-dialog { @apply mt-4 rounded-md border border-line bg-canvas p-4; }
+  .ds-spec { @apply mt-3 font-mono text-xs leading-5 text-muted; }
+  .ds-empty { @apply px-3 py-8 text-center text-sm text-muted; }
+  .ds-catalog { @apply mt-6 grid gap-4; }
+  .ds-card { @apply rounded-lg border border-line bg-surface p-4 shadow-frame; }
+  .ds-card-h { @apply text-sm font-semibold; }
+  .ds-card-sub { @apply mt-1 font-mono text-xs text-muted; }
+  .ds-swatches { @apply mt-3 flex flex-wrap gap-3; }
+  .ds-swatch { @apply grid justify-items-center gap-1 text-xs text-muted; }
+  .ds-swatch i { @apply block size-8 rounded-md border border-line; }
+  .ds-pair { @apply mt-3 grid gap-4 md:grid-cols-2; }
+  .ds-list { @apply mt-3 grid gap-2; }
+}
+
+  </style>
+</head>
+<body class="ds-page">
+  <div class="ds-shell">
+    <nav class="ds-nav" aria-label="Preview">
+      <div class="ds-brand"><span class="ds-brand-mark"></span>Balitex</div>
+      <p class="ds-nav-note">Flow preview · Tailwind CSS 4</p>
+      <div class="ds-nav-list">
+        <a class="ds-nav-link" href="../../design-system/catalog.html">Catalog</a>
+        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/index.html">M01 flows</a>
+        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/auth.html" aria-current="page">Authentication</a>
+        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/permission.html">Authorization</a>
+      </div>
+    </nav>
+    <main class="ds-main">
+      <p class="ds-banner">Flow preview. The product UI is built later with Tailwind CSS 4 (P-frontend-style) and the tokens in design-system/theme.css. Screens use ds-* classes only.</p>
+      <dl class="ds-meta" aria-label="Preview metadata">
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Module</dt>
+          <dd class="ds-meta-value">M01 · Users and access control <span class="ds-meta-mono">M01-auth-rbac</span></dd>
+        </div>
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Feature</dt>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">auth</span> · Authentication</dd>
+        </div>
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Preview file</dt>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">ui-preview/auth.html</span> — English feature id only; module is the parent folder</dd>
+        </div>
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Stack</dt>
+          <dd class="ds-meta-value">Tailwind CSS 4 <span class="ds-meta-mono">P-frontend-style</span></dd>
+        </div>
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Sources</dt>
+          <dd class="ds-meta-value">
+            <a class="ds-meta-link" href="../features/auth/feature.md">feature.md</a>
+            · <a class="ds-meta-link" href="../module_overview.md">module_overview.md</a>
+            · <a class="ds-meta-link" href="../../design-system/design-system.md">design-system</a>
+            · <a class="ds-meta-link" href="../../api_contract.md">api_contract.md</a>
+            · <a class="ds-meta-link" href="../../platform_decisions.md">platform_decisions.md</a>
+          </dd>
+        </div>
+        <div class="ds-meta-row">
+          <dt class="ds-meta-label">Spec</dt>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">features/auth/feature.md</span> wins if this HTML disagrees.</dd>
+        </div>
+      </dl>
+      <p class="ds-kicker">M01 · auth</p>
+      <h1 class="ds-title">Authentication</h1>
+      <p class="ds-lead">Sign in, change the password when the current password is known, and revoke a refresh token. This feature does not assign roles.</p>
+      <div class="ds-steps" role="tablist">
+        <button class="ds-step" type="button" data-goto="sign-in">Sign-in</button>
+        <button class="ds-step" type="button" data-goto="rejected">Rejected</button>
+        <button class="ds-step" type="button" data-goto="issued">Issued</button>
+        <button class="ds-step" type="button" data-goto="password">Password</button>
+        <button class="ds-step" type="button" data-goto="sessions">Sessions</button>
+        <button class="ds-step" type="button" data-goto="revoke">Revoke</button>
+      </div>
+
+      <section class="ds-frame" data-screen="sign-in">
+        <h2 class="ds-frame-h">Sign in</h2>
+        <p class="ds-frame-sub">Accept a login and a password, then issue an access token and a refresh token.</p>
+        <div class="ds-stack">
+          <label class="ds-field"><span class="ds-label">Login</span><input class="ds-input" value="lan.nguyen" /></label>
+          <label class="ds-field"><span class="ds-label">Password</span><input class="ds-input" type="password" value="password" /></label>
+        </div>
+        <div class="ds-actions">
+          <button class="ds-btn-primary" type="button" data-goto="issued">Sign in</button>
+          <button class="ds-btn-ghost" type="button" data-goto="rejected">Show the failure path</button>
+        </div>
+        <p class="ds-spec">auth · Sign-in · POST /sessions · feature.md §1, §2, §3</p>
+      </section>
+
+      <section class="ds-frame" data-screen="rejected" hidden>
+        <h2 class="ds-frame-h">Sign-in rejected</h2>
+        <p class="ds-frame-sub">The screen shows the client-safe message. It does not say whether the login is missing or the password is wrong.</p>
+        <div class="ds-stack">
+          <label class="ds-field">
+            <span class="ds-label">Login</span>
+            <input class="ds-input ds-input-error" value="lan.nguyen" />
+          </label>
+          <label class="ds-field">
+            <span class="ds-label">Password</span>
+            <input class="ds-input ds-input-error" type="password" value="password" />
+            <span class="ds-error">Request failed</span>
+          </label>
+        </div>
+        <p class="ds-callout-danger">Request failed</p>
+        <div class="ds-actions">
+          <button class="ds-btn-secondary" type="button" data-goto="sign-in">Back to sign-in</button>
+        </div>
+        <p class="ds-spec">auth · Sign-in · POST /sessions · error auth_001 · message "Request failed" · AUTH-lockout 5 failures / 15 minutes · feature.md §2 · api_contract.md</p>
+      </section>
+
+      <section class="ds-frame" data-screen="issued" hidden>
+        <h2 class="ds-frame-h">Tokens issued</h2>
+        <p class="ds-frame-sub">The user application receives an access token and a refresh token. This screen does not display the token strings.</p>
+        <p class="ds-callout-ok">success</p>
+        <div class="ds-actions">
+          <button class="ds-btn-primary" type="button" data-goto="password">Change password</button>
+          <button class="ds-btn-secondary" type="button" data-goto="sessions">Sessions</button>
+        </div>
+        <p class="ds-spec">auth · Sign-in · POST /sessions · data: access token, refresh token · message success · feature.md §3</p>
+      </section>
+
+      <section class="ds-frame" data-screen="password" hidden>
+        <h2 class="ds-frame-h">Change password</h2>
+        <p class="ds-frame-sub">The account owner sends the current password and a new password.</p>
+        <div class="ds-stack">
+          <label class="ds-field"><span class="ds-label">Current password</span><input class="ds-input" type="password" value="password" /></label>
+          <label class="ds-field"><span class="ds-label">New password</span><input class="ds-input" type="password" value="password" /></label>
+        </div>
+        <div class="ds-actions">
+          <button class="ds-btn-primary" type="button" data-goto="password-done">Update password</button>
+          <button class="ds-btn-ghost" type="button" data-goto="issued">Cancel</button>
+        </div>
+        <p class="ds-spec">auth · Password · POST /password · no body · feature.md §1, §3</p>
+      </section>
+
+      <section class="ds-frame" data-screen="password-done" hidden>
+        <h2 class="ds-frame-h">Password updated</h2>
+        <p class="ds-callout-ok">success</p>
+        <div class="ds-actions">
+          <button class="ds-btn-secondary" type="button" data-goto="sessions">Sessions</button>
+        </div>
+        <p class="ds-spec">auth · Password · POST /password · message success · feature.md §3</p>
+      </section>
+
+      <section class="ds-frame ds-frame-wide" data-screen="sessions" hidden>
+        <h2 class="ds-frame-h">Sessions</h2>
+        <p class="ds-frame-sub">The session owner revokes one refresh token.</p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th>Session</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4</td>
+                <td>2026-12-10 09:00 UTC</td>
+                <td><span class="ds-badge-muted">Active</span></td>
+                <td><button class="ds-btn-danger" type="button" data-goto="revoke">Revoke</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · refresh_tokens.id · feature.md §1, §3, §4</p>
+      </section>
+
+      <section class="ds-frame" data-screen="revoke" hidden>
+        <h2 class="ds-frame-h">Revoke session</h2>
+        <div class="ds-dialog">
+          <p class="ds-frame-h">Revoke this refresh token?</p>
+          <p class="ds-frame-sub">Session 018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4. Authorization drops the decision cache for that sub.</p>
+          <div class="ds-actions">
+            <button class="ds-btn-danger" type="button" data-goto="revoked">Revoke</button>
+            <button class="ds-btn-secondary" type="button" data-goto="sessions">Cancel</button>
+          </div>
+        </div>
+        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · event auth.session.revoked · feature.md §3, §6</p>
+      </section>
+
+      <section class="ds-frame ds-frame-wide" data-screen="revoked" hidden>
+        <h2 class="ds-frame-h">Session revoked</h2>
+        <p class="ds-callout-ok">success</p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th>Session</th><th>Expires</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4</td>
+                <td>2026-12-10 09:00 UTC</td>
+                <td><span class="ds-badge-warn">Revoked</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · no body · refresh_tokens.revoked_at set · AUTH-rotate stays on refresh · feature.md §3, §4</p>
+      </section>
+
+    </main>
+  </div>
+  
+<script>
+  const frames = document.querySelectorAll("[data-screen]");
+  function show(id) {
+    frames.forEach((el) => { el.hidden = el.getAttribute("data-screen") !== id; });
+    document.querySelectorAll("[data-goto]").forEach((btn) => {
+      btn.setAttribute("aria-current", btn.getAttribute("data-goto") === id ? "step" : "false");
+    });
+  }
+  document.body.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-goto]");
+    if (!target) return;
+    event.preventDefault();
+    show(target.getAttribute("data-goto"));
+  });
+  if (frames.length) show(frames[0].getAttribute("data-screen"));
+</script>
+
+</body>
+</html>

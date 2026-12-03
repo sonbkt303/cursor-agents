@@ -2,7 +2,7 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
+The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, the UI design system, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
 
 Project identity lives in `project_name`, `customer_name`, and `job_id` **inside** `job.yaml` and `index.yaml`.
 
@@ -17,6 +17,11 @@ artifacts/03-modules/
   api_contract_proposal.md           # only while contract sections are still being chosen
   coding_conventions.md              # review copy, then accepted or deferred. Review does not score it
   coding_convention_proposal.md      # only while convention sections are still being chosen
+  design_system_proposal.md      # only while design-system sections are still being chosen
+  design-system/
+    design-system.md             # tokens, components, preview rule. Review does not score it
+    theme.css                    # the only visual source. Follows P-frontend-style
+    catalog.html                 # component states
   upstream_change_request.md         # only when a project gate contradicts a source, before a module folder exists
   M01-auth-rbac/
     job.yaml
@@ -26,6 +31,9 @@ artifacts/03-modules/
     review_report.md                 # V — latest score
     security_report.md               # S — when a feature is security_sensitive
     upstream_change_request.md       # only when feedback changes a source
+    ui-preview/
+      index.html                 # after the user asks for a flow preview
+      auth.html                  # one file per selected feature id
     features/
       auth/                          # folder name is the English id
         feature_draft.md             # A — delete after the final is written
@@ -90,6 +98,8 @@ After the disk sync, the checkpoint includes:
 - `artifacts/03-modules/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when that copy is written
 - `artifacts/03-modules/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when that copy is written. Review does not score either file
 - `artifacts/03-modules/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when that copy is written. Review does not score either file
+- `artifacts/03-modules/design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when that copy is written. Review does not score it
+- `ui-preview/` after the user accepts the flow preview
 - The module `job.yaml`
 - `review_report.md` — the last review
 - `choice_proposal.md` — the last parameter proposal

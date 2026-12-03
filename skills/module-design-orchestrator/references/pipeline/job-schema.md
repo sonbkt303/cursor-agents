@@ -9,7 +9,7 @@ Artifacts: [`artifact-layout.md`](artifact-layout.md). Interactive protocol: [`i
 1. **When**: After the scope gate, except `single-role` (the job already exists). Platform and conventions finish first and do not emit this job.
 2. **Where (chat)**: Fenced YAML under heading `## ModuleDesignJob`.
 3. **Where (disk)**: Same YAML at `artifacts.job`. Create `output_dir` if needed. Update the module row on `artifacts/03-modules/index.yaml` in the same turn.
-4. **Gate**: No design body in chat until the job is emitted, `platform.ready` is true, the API contract is `accepted` or `deferred`, conventions are `accepted` or `deferred`, `scope.resolved` is true, and `choices.resolved` is true. A platform turn emits only `platform_proposal.md`. The host writes `platform_decisions.md`. A contract turn emits only `api_contract_proposal.md`. The host writes `api_contract.md`. A convention turn emits only `coding_convention_proposal.md`. The host writes `coding_conventions.md`. A choices turn emits only `choice_proposal.md`.
+4. **Gate**: No design body in chat until the job is emitted, `platform.ready` is true, the API contract is `accepted` or `deferred`, conventions are `accepted` or `deferred`, `scope.resolved` is true, and `choices.resolved` is true, and the design system is `accepted` or `deferred`. A platform turn emits only `platform_proposal.md`. The host writes `platform_decisions.md`. A contract turn emits only `api_contract_proposal.md`. The host writes `api_contract.md`. A convention turn emits only `coding_convention_proposal.md`. The host writes `coding_conventions.md`. A design-system turn emits only `design_system_proposal.md`. The host writes `design-system/design-system.md`, `design-system/theme.css`, and `design-system/catalog.html`. A choices turn emits only `choice_proposal.md`.
 
 ## Disk sync contract
 
@@ -30,6 +30,12 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Convention review copy written | `coding_conventions.md` with `Status: open`. Sections stay `pending`. Delete `coding_convention_proposal.md` |
 | Convention review edit | That section only. Increment `conventions.review_rounds` |
 | Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md` |
+| Design-system proposal written | `design_system.status` stays `open` |
+| Design-system review copy written | `design-system/design-system.md` with `Status: open`, plus `theme.css` and `catalog.html`. Sections stay `pending`. Delete `design_system_proposal.md` |
+| Design-system review edit | That section and `theme.css` when needed, `catalog.html`, W resync of every `ui-preview/*.html` (theme + `ds-meta`), `ui.stale` those ids, drop from `ui.delivered`. Increment `design_system.review_rounds` |
+| Design system accepted or deferred | `design_system.status`, and `design-system/design-system.md` |
+| Preview files written | `ui.status: review`, `interactive.next_role: user_ui_review` |
+| Preview accepted | `ui.delivered`, drop those ids from `ui.stale`. Continue to tests when no preview candidate remains |
 | Scope answered | Full job + `source.*` hashes + `scope.features` + `scope.note` |
 | Choice proposal written | `interactive.next_role` → `user_choices`, or `A` when `Open: none` |
 | Choices answered | `choices.resolved: true`, `choices.accepted`, `choices.for_features` |
@@ -40,13 +46,13 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | User gate | `user_gate.*`, `status` → `approved_for_write` when writer is approved |
 | Design feedback | `user_gate.feedback_class: design`, `retry.architecture: 0`, `status: draft` |
 | Source feedback | `user_gate.feedback_class`, `status: blocked_on_source` |
-| W design done | `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` and `interactive.next_role: done` |
+| W design done | `status: ui` and `interactive.next_role: user_ui` when the design system is accepted and a preview candidate remains; otherwise `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` |
 | Test question | `tests.selected` or `tests.skipped`. Skip with no candidate left sets `status: completed` |
 | Test draft written | `tests.status: review`, `interactive.next_role: user_test_review` |
 | Test file written | `tests.delivered`, drop those ids from `tests.stale`. `status: completed` when no candidate remains |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before choices or drafts. When `status` is `tests`, continue at `interactive.next_role` and do not return to A.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before choices or drafts. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -63,7 +69,7 @@ customer_name: "<from technical overview job>"
 project_name: "<from technical overview job>"
 locale: vi  # vi | en
 
-status: draft  # draft | blocked | stale | platform | approved_for_write | tests | completed | aborted | blocked_on_source
+status: draft  # draft | blocked | stale | platform | approved_for_write | ui | tests | completed | aborted | blocked_on_source
 
 output_dir: "artifacts/03-modules/M01-auth-rbac"
 template_module: "templates/module-overview-template.md"
@@ -116,6 +122,10 @@ artifacts:
   api_contract_proposal: "artifacts/03-modules/api_contract_proposal.md"
   coding_conventions: "artifacts/03-modules/coding_conventions.md"
   coding_convention_proposal: "artifacts/03-modules/coding_convention_proposal.md"
+  design_system: "artifacts/03-modules/design-system/design-system.md"
+  design_system_theme: "artifacts/03-modules/design-system/theme.css"
+  design_system_catalog: "artifacts/03-modules/design-system/catalog.html"
+  design_system_proposal: "artifacts/03-modules/design_system_proposal.md"
   choice_proposal: "artifacts/03-modules/M01-auth-rbac/choice_proposal.md"
   module_overview_draft: "artifacts/03-modules/M01-auth-rbac/module_overview_draft.md"
   module_overview: "artifacts/03-modules/M01-auth-rbac/module_overview.md"
@@ -128,6 +138,7 @@ artifacts:
       final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
       test_draft: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios_draft.md"
       test_final: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios.md"
+      preview: "artifacts/03-modules/M01-auth-rbac/ui-preview/auth.html"
 
 stale:
   is_stale: false
@@ -149,6 +160,14 @@ user_gate:
   feedback: ""
   feedback_class: ""  # design | technical_source | business_source
 
+ui:
+  status: open  # open | drafting | review | skipped | completed
+  skipped: []
+  selected: []
+  delivered: []
+  stale: []
+  review_rounds: 0  # rewrites of a preview that did not match feature.md. max 3
+
 tests:
   status: open  # open | drafting | review | skipped | completed
   skipped: []    # in_scope ids the user chose not to write
@@ -162,7 +181,7 @@ retry:
   max_per_role: 2
 
 interactive:
-  next_role: platform  # platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
+  next_role: platform  # platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
   completed_roles: []
 ```
 
@@ -174,7 +193,9 @@ platform → contract (user confirmed platform_decisions.md, chose to define the
 platform → conventions (user confirmed platform_decisions.md, the contract is accepted or deferred, the user chose to define conventions, and conventions are open)
 contract → conventions (user confirmed or deferred api_contract.md, chose to define conventions, and conventions are open)
 contract → (no job) scope (user confirmed or deferred api_contract.md, and conventions are already accepted or deferred)
-conventions → (no job) scope (user confirmed or deferred coding_conventions.md)
+conventions → design_system (user confirmed or deferred coding_conventions.md, chose to define the design system, and it is open)
+conventions → (no job) scope (user confirmed or deferred coding_conventions.md, and the design system is already accepted or deferred)
+design_system → (no job) scope (user confirmed or deferred the design system)
 (no job) → draft (scope resolved)
 draft → platform (Adjust platform, or a resume whose required rows are not confirmed)
 platform → draft (user confirmed the new platform file, the contract and conventions are accepted or deferred, and this module job already exists)
@@ -184,10 +205,16 @@ draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
-approved_for_write → tests (design finals exist and a test candidate remains)
-approved_for_write → completed (design finals exist and no test candidate remains)
+approved_for_write → ui (design finals exist, the design system is accepted, and a preview candidate remains)
+approved_for_write → tests (design finals exist, no preview candidate remains, and a test candidate remains)
+ui → tests (the user skips the preview candidates, or every selected preview is accepted, and a test candidate remains)
+ui → completed (no preview candidate remains and no test candidate remains)
+ui → ui (the preview is written, or the user asks to redraw it so it matches feature.md)
+ui → draft (the user says the business flow is wrong)
+approved_for_write → completed (design finals exist, no preview candidate remains, and no test candidate remains)
 tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
 tests → tests (the test draft is written, or the user asks to revise it)
+completed → ui (resume finds an accepted design system and a preview candidate — missing preview or ui.stale, including after design-system revise)
 completed → tests (resume finds an in-scope feature with no test_scenarios.md that is not in tests.skipped)
 draft → blocked_on_source (feedback class is technical_source or business_source)
 blocked_on_source → stale (a source hash changed and the user said resume)
@@ -231,6 +258,13 @@ conventions:
     naming: { status: open, rounds: 0 }             # open | pending | accepted
     source_tree: { status: open, rounds: 0 }
     errors_logs_tests: { status: open, rounds: 0 }
+design_system:
+  status: open   # open | accepted | deferred
+  review_rounds: 0   # edits of design-system.md. max 3
+  sections:
+    tokens: { status: open, rounds: 0 }        # open | pending | accepted
+    components: { status: open, rounds: 0 }
+    preview: { status: open, rounds: 0 }
 modules:
   - id: M01
     slug: auth-rbac
@@ -241,7 +275,7 @@ modules:
 
 `platform.ready`, `contract.status`, and `conventions.status` on the index are the project source of truth. A module job copies `platform.ready`. A row `rounds` increments only when the user sends **Other** on that row and A rewrites that section of the proposal. `review_rounds` increments only when the host writes a valid edit to the review file.
 
-A missing `contract` key is `open`, unless `api_contract.md` already says `Status: accepted` or `Status: deferred`. A missing `conventions` key is `open`, unless `coding_conventions.md` already says `Status: accepted` or `Status: deferred`. A missing `platform` key is `open`. A missing `platform.frontend` is `undecided`. Do not treat missing frontend bullets as `deferred`.
+A missing `contract` key is `open`, unless `api_contract.md` already says `Status: accepted` or `Status: deferred`. A missing `conventions` key is `open`, unless `coding_conventions.md` already says `Status: accepted` or `Status: deferred`. A missing `design_system` key is `open`, unless `design-system/design-system.md` already says `Status: accepted` or `Status: deferred`. A missing `platform` key is `open`. A missing `platform.frontend` is `undecided`. Do not treat missing frontend bullets as `deferred`.
 
 On resume, a bullet already in `platform_decisions.md` keeps that row `accepted` and copies `chosen` from the text after the colon. A required ID with no bullet is `open`. If any required row is `open`, or `platform.frontend` is `undecided`, set `ready` false. An older file that only has `P-runtime`, `P-database`, `P-api`, and `P-auth` stays valid for those four. Resume asks `P-infra`, `P-backend`, and the frontend gate. It does not ask the four again. An older table that still contains those four IDs is rewritten as bullets the next time the host writes the file, after the missing rows are collected. `P-error` and `P-pagination` are retired. The host removes them the next time it writes the file. Until then they are ignored. Success, error, codes, and pagination live in `api_contract.md`.
 
@@ -277,7 +311,7 @@ Rules for every bullet:
 - `P-infra`, `P-api`, and `P-auth` include a version only when the mechanism has one (`OAuth 2.1`). `Docker Compose`, `REST JSON`, and `JWT` need none.
 - A constraint is a nested bullet under that ID. Do not put naming, source tree, tests, or a JSON envelope here.
 
-`platform.ready` becomes true only when the user confirms this file and every non-deferred required row is present. Later jobs reuse those bullets. A new engine is a new proposal the user must confirm. It replaces that bullet. `Adjust platform` sets `ready` false, sets `review_rounds` to 0, sets `frontend` to `undecided`, sets all nine rows back to `open`, deletes this file, clears `choices.accepted`, and sets `choices.resolved` false. When the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new file is confirmed. A `deferred` convention stays deferred.
+`platform.ready` becomes true only when the user confirms this file and every non-deferred required row is present. Later jobs reuse those bullets. A new engine is a new proposal the user must confirm. It replaces that bullet. `Adjust platform` sets `ready` false, sets `review_rounds` to 0, sets `frontend` to `undecided`, sets all nine rows back to `open`, deletes this file, clears `choices.accepted`, and sets `choices.resolved` false. When the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open`, set `design_system.review_rounds` to 0, and set every design-system section to `open` after the new file is confirmed. A `deferred` design system stays deferred. Delete `design-system/` when it returns to `open`.
 
 Optional integration bullets, one at a time, only after the user accepts that bullet. Same shape. They sit below the required bullets. They do not change `platform.ready`.
 
@@ -364,9 +398,51 @@ Guide for implementers. Follows the locked platform bullets and, when accepted, 
 
 Temporary. A writes it only when `platform.ready` is true, the contract is `accepted` or `deferred`, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy. Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. The practices follow the locked platform bullets. When the contract is accepted, the errors section cites that file and does not invent an envelope. When the contract is deferred, the errors section does not invent an envelope. The file does not choose a stack row. The host deletes it when the review copy of `coding_conventions.md` is written.
 
+
+## design-system.md
+
+Project-wide. Not a platform bullet. The host writes `artifacts/03-modules/design-system/design-system.md` and `theme.css` when every design-system section is `pending`, with `Status: open`, and deletes the proposal. The same turn writes `catalog.html` by inlining `theme.css`. `design_system.status` stays `open` until the user confirms the files. Review does not score them. A feature preview uses `ds-*` and does not add a color, a type size, or a one-off class.
+
+Language: the markdown file is English. This does not follow `locale`. Visible copy inside later feature HTML follows the job `locale`. `Status` stays one of `open`, `accepted`, or `deferred`.
+
+```markdown
+# Design system
+
+Status: open | accepted | deferred
+
+Visual language for flow previews and for the later UI. Follows the locked P-frontend-style bullet. Does not choose a stack row.
+
+## Tokens
+
+## Components
+
+## Preview
+```
+
+`theme.css` follows `P-frontend-style`:
+
+- The bullet names Tailwind, including a major version. `theme.css` is that major's stylesheet. It starts with `@import "tailwindcss"`, then one `@theme` block, then `@layer components`. Each component is one `ds-*` class that `@apply`s utilities from that major. `catalog.html` and every feature preview load `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@<major>` and inline this file in `<style type="text/tailwindcss">`. The browser build rejects a local `@import`, so the style tag is a copy. Do not edit tokens in the HTML. When `theme.css` changes, copy it into every preview again.
+- The bullet is `deferred`, or it names another style tool. `theme.css` is plain CSS. Tokens are custom properties. Components are the same `ds-*` class names, written with those variables. HTML links `theme.css` with `<link rel="stylesheet">`. `design-system.md` says the implementation maps each `ds-*` class onto the locked style tool.
+
+A later UI copies `theme.css` and the `ds-*` names. It does not restyle a feature page to change the system. `Status: deferred` does not block scope or module design. It does skip flow previews. `Design system: resume` sets the index back to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `design-system/`.
+
+## design_system_proposal.md
+
+Temporary. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system.md` is not already the review copy. Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. The choices follow the locked `P-frontend-style` bullet. The file does not choose a stack row. The host deletes it when the review copy is written.
+
+## ui-preview
+
+One module. Written by W after design finals, and only when the design system is `accepted`. Paths: `ui-preview/index.html` and `ui-preview/<id>.html` for each selected in-scope feature. `<id>` is the English feature id. Do not prefix the file name with the module code. A deferred feature has no page. Each page opens with `ds-banner`, then `ds-meta` (module, feature on feature pages, preview path, `P-frontend-style`, source links, spec precedence), then the title block.
+
+A page is a sequence of frames. One frame per mục 1 node, plus a frame for a failure path that `feature.md` already states. Fields, operations, and messages come from that feature and, when accepted, from `api_contract.md`. The on-screen error text is the client-safe `message`. The code stays in the `ds-spec` line. Markup uses `ds-*` classes only. Sample values are labeled as samples and use columns the feature already names.
+
+The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A business-flow change goes back to A and is not edited into the HTML as a second spec.
+
+When `theme.css` or `design-system.md` changes, W resyncs every existing preview in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those ids on `ui.stale`, and removes them from `ui.delivered`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw from `feature.md` when class markup must change.
+
 ## choice_proposal.md
 
-One module. Not a styled document. A writes it only when `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, and `choices.resolved` is false. The host stores answers in `choices.accepted`.
+One module. Not a styled document. A writes it only when `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, and `choices.resolved` is false. The host stores answers in `choices.accepted`.
 
 ```markdown
 # Choice proposal

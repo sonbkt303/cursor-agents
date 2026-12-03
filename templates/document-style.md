@@ -274,6 +274,13 @@ h3 { margin-top: 1.25em; color: #24292f; }
   display: block;
   margin: 0 auto;
 }
+/* Let a wrapped label paint; the writer still sizes the block so the text stays inside the border. */
+.diagram-panel svg foreignObject,
+.diagram-panel svg .nodeLabel,
+.diagram-panel svg .edgeLabel,
+.diagram-panel svg .label {
+  overflow: visible;
+}
 .diagram-caption {
   font-size: 0.88rem;
   color: #57606a;
@@ -433,14 +440,20 @@ Always wrap diagrams in `diagram-panel` + `diagram-caption`. Pick a panel varian
 
 Feature design and module overview diagrams (`flowchart`, `sequenceDiagram`, `erDiagram`) use English for every node, participant, entity, field, edge, and subgraph title. Captions and surrounding prose follow the job locale. Customer BRD mind maps stay in the job locale.
 
-Fit a technical diagram to one view by size. Keep every node and the full label text. Do not set a maximum node count and do not shorten labels to make the picture smaller. Use the compact init below: 12px type, long labels wrap inside the node, spacing stays tight, and the SVG scales to the panel (`useMaxWidth`, with `.diagram-panel svg { max-width: 100% }`). Prefer `flowchart TB` when a left-to-right row would run past the panel. Use `flowchart LR` when that row still fits after wrapping.
+Fit a technical diagram to one view by size. Keep every node and the full label text. Do not set a maximum node count and do not shorten labels to make the picture smaller. Start from the compact init below: 12px type, labels wrap inside the node, spacing stays tight, and the SVG scales to the panel (`useMaxWidth`, with `.diagram-panel svg { max-width: 100% }`). Prefer `flowchart TB` when a left-to-right row would run past the panel. Use `flowchart LR` when that row still fits after wrapping.
 
-Database diagrams (`erDiagram` in feature design and module overview) use a tighter init than flowcharts so each entity box stays short: 10px type, `entityPadding: 4`, `minEntityWidth: 72`, `minEntityHeight: 24`, `diagramPadding: 6`. Keep every column on the entity. Column, index, and foreign-key tables, and the module logical-data tables, are `<table class="schema-table">` (smaller type and cell padding than other tables). Do not use a markdown table for those.
+Text inside a block is fully visible. A node, subgraph title, actor, message, edge label, entity name, or column must not be cut off at the block edge. `useMaxWidth` only scales the whole figure. It does not fix a block that clips its own text. When a line is longer than the block, change the block size or the type size inside that block:
+
+- Flowchart and relationship diagrams: put a `<br/>` in a long label so each visual line fits the node. Raise `wrappingWidth` (180–320) and set `padding` to at least 12. If the node would exceed the panel, lower `fontSize` one pixel at a time, not below 11px, and widen the node again.
+- Sequence diagrams: the same rule for actor names and message text. Raise `actorMargin` or `messageMargin` when a label collides with the next actor. Lower `fontSize` only after that gap is as wide as the panel allows, not below 11px.
+- The sample `wrappingWidth` and `padding` are a starting point. Replace them on a diagram whose longest line needs a wider node.
+
+Database diagrams (`erDiagram` in feature design and module overview) size each entity box to its longest column. Start at 10px with `entityPadding` 10, `minEntityWidth` 160, `minEntityHeight` 28, and `diagramPadding` 8. Keep every column on the entity, one column per line. Set `minEntityWidth` to at least `longest column in characters × fontSize × 0.7` when that is wider than 160. If the last character still meets the border, widen `minEntityWidth` before shrinking type. Lower `fontSize` one pixel at a time, not below 9px, only when a wider box would overflow the panel. Do not abbreviate a column name or a type. Column, index, and foreign-key tables, and the module logical-data tables, are `<table class="schema-table">` (smaller type and cell padding than other tables). Do not use a markdown table for those.
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'primaryTextColor': '#1f2328'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}, 'sequence': {'useMaxWidth': true, 'wrap': true, 'actorMargin': 36, 'messageMargin': 28}, 'er': {'useMaxWidth': true}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'primaryTextColor': '#1f2328'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 12, 'wrappingWidth': 220, 'useMaxWidth': true}, 'sequence': {'useMaxWidth': true, 'wrap': true, 'actorMargin': 48, 'messageMargin': 32}, 'er': {'useMaxWidth': true}}}%%
 flowchart TB
-    A["Full label, wrapped inside the node"] --> B["Next step"]
+    A["Full label,<br/>wrapped inside the node"] --> B["Next step"]
 ```
 
 Add domain colors from the table onto `themeVariables` when the panel has an accent. Keep the size keys above.
@@ -457,7 +470,7 @@ Add domain colors from the table onto `themeVariables` when the panel has an acc
 ### ER diagram (entity attributes + relationships)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '10px'}, 'er': {'useMaxWidth': true, 'fontSize': 10, 'entityPadding': 4, 'minEntityWidth': 72, 'minEntityHeight': 24, 'diagramPadding': 6}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#ddf4ff', 'primaryBorderColor': '#0969da', 'primaryTextColor': '#1f2328', 'secondaryColor': '#eef6ff', 'tertiaryColor': '#f6f8fa', 'lineColor': '#0969da', 'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '10px'}, 'er': {'useMaxWidth': true, 'fontSize': 10, 'entityPadding': 10, 'minEntityWidth': 160, 'minEntityHeight': 28, 'diagramPadding': 8}}}%%
 erDiagram
     Product {
         int id PK
@@ -479,7 +492,7 @@ Follow each ER diagram with a **Join keys** table:
 ### Context flowchart (parallel paths)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 12, 'wrappingWidth': 220, 'useMaxWidth': true}}}%%
 flowchart TB
     subgraph pathA ["Path A"]
         direction TB
@@ -499,7 +512,7 @@ flowchart TB
 Use `diagram-panel--flow`. Group steps in `subgraph` blocks (phases or actors). Apply `classDef` for terminal, process, decision, and success nodes.
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 8, 'wrappingWidth': 200, 'useMaxWidth': true}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'Segoe UI, system-ui, sans-serif', 'fontSize': '12px', 'lineColor': '#57606a'}, 'flowchart': {'htmlLabels': true, 'nodeSpacing': 28, 'rankSpacing': 36, 'padding': 12, 'wrappingWidth': 220, 'useMaxWidth': true}}}%%
 flowchart TD
     Start([Start]) --> A
     subgraph Phase1 ["Phase 1 — Setup"]
@@ -554,7 +567,7 @@ Emit §3 CSS at top; wrap sections in `section-header`; wrap entities/items in `
 - [ ] TOC with anchors
 - [ ] Executive summary: `stats-wrap` + `conclusion-panel`
 - [ ] Sections: `section-header`; items: `report-item` cards
-- [ ] Diagrams: `diagram-caption` + `diagram-panel--*` + themed Mermaid. Technical diagrams use the compact init in §5 and scale to the panel. Labels stay complete
+- [ ] Diagrams: `diagram-caption` + `diagram-panel--*` + themed Mermaid. Technical diagrams use the compact init in §5 and scale to the panel. Every label and column is fully inside its block. A long line widens the block or lowers the type size, and is not shortened
 - [ ] ER diagrams followed by join-keys table
 - [ ] Callouts via `.callout` / `.change-box` (no GitHub admonitions)
 - [ ] Secrets redacted; arrays sampled

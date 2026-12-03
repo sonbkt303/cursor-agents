@@ -57,13 +57,18 @@ artifacts:
   review_report: "artifacts/03-modules/_example/M01-auth-rbac/review_report.md"
   security_report: "artifacts/03-modules/_example/M01-auth-rbac/security_report.md"
   upstream_change_request: "artifacts/03-modules/_example/M01-auth-rbac/upstream_change_request.md"
+  design_system: "artifacts/03-modules/_example/design-system/design-system.md"
+  design_system_theme: "artifacts/03-modules/_example/design-system/theme.css"
+  design_system_catalog: "artifacts/03-modules/_example/design-system/catalog.html"
   features:
     - id: auth
       draft: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature_draft.md"
       final: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature.md"
+      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/auth.html"
     - id: permission
       draft: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature_draft.md"
       final: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature.md"
+      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/permission.html"
 stale:
   is_stale: false
   changed_features: []
@@ -77,6 +82,13 @@ review:
 security:
   required: true
   verdict: PASS_WITH_NOTES
+ui:
+  status: completed
+  skipped: []
+  selected: []
+  delivered: [auth, permission]
+  stale: []
+  review_rounds: 0
 user_gate:
   approved_for_writer: true
   override_threshold: false
@@ -87,4 +99,4 @@ retry:
   max_per_role: 2
 interactive:
   next_role: done
-  completed_roles: [platform, conventions, user_scope, architecture, review, security, user_gate, writer]
+  completed_roles: [platform, conventions, design_system, user_scope, architecture, review, security, user_gate, writer, ui]

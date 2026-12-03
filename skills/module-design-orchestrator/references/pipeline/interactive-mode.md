@@ -15,6 +15,8 @@ preconditions + hashes
   → [contract proposal → one question per section → review file → satisfied or defer]
   → [ask: define coding convention?]                                            # skip when accepted or deferred
   → [convention proposal → one question per section → review file → satisfied or defer]
+  → [ask: define UI design system?]                                             # skip when accepted or deferred
+  → [design-system proposal → one question per section → review files → satisfied or defer]
   → [user: module, with one recommendation]
   → [user: features + optional note]
   → ModuleDesignJob
@@ -24,6 +26,9 @@ preconditions + hashes
   → [S when security.required and the gate would pass] → Checkpoint
   → [summary + user: approve / feedback] → Checkpoint
   → W (design finals) → Checkpoint
+  → [user: flow preview, when the design system is accepted and a candidate remains]
+  → W (ui-preview HTML) → Checkpoint
+  → [user: preview matches the feature?]
   → [user: test scenarios, when a candidate remains]
   → W (test_scenarios_draft.md) → Checkpoint
   → [user: accept the test draft]
@@ -32,7 +37,7 @@ preconditions + hashes
 
 This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source.
 
-Platform, the API contract, and conventions are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
+Platform, the API contract, conventions, and the design system are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
 
 Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0. It edits the row that owns the decision. It does not open the choices form again and does not copy the value into a second file.
 
@@ -61,7 +66,15 @@ Emit **at most one** primary deliverable per turn:
 | Convention answers | `index.yaml`. **Other** rewrites that section of the proposal only |
 | Convention review copy | `coding_conventions.md` with `Status: open`. Delete the proposal |
 | Convention review edit | That one section. Increment `conventions.review_rounds` |
-| Convention confirm | `Status: accepted` or `deferred`, then ask `mod_module` |
+| Convention confirm | `Status: accepted` or `deferred`, then ask the design-system question when that gate is open, otherwise `mod_module` |
+| Design-system go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module` |
+| Design-system proposal | `design_system_proposal.md` only |
+| Design-system answers | `index.yaml`. **Other** rewrites that section of the proposal only |
+| Design-system review copy | `design-system/design-system.md`, `theme.css`, and `catalog.html`. Delete the proposal |
+| Design-system review edit | That section and `theme.css` when needed, `catalog.html`, **W resync of every `ui-preview/*.html`** (`theme.css` inline/link + `ds-meta`), add those feature ids to `ui.stale`, drop from `ui.delivered`. Increment `design_system.review_rounds` |
+| Design-system confirm | `Status: accepted` or `deferred`, then ask `mod_module` |
+| Preview files | `ui-preview/index.html` and `ui-preview/<id>.html` + `## Checkpoint` |
+| Preview review | `yes` delivers those ids. A mismatch rewrites the HTML from `feature.md`. A wrong business flow returns to A |
 | Scope | Module recommendation, then the feature breakdown, then AskQuestion, then `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
 | Choice proposal | `choice_proposal.md` only |
 | Choices answered | `job.yaml` `choices.*` + `## Checkpoint` |
@@ -69,7 +82,7 @@ Emit **at most one** primary deliverable per turn:
 | V | `review_report.md` + sync `job.yaml` (`review.*`) + `## Checkpoint` |
 | S | `security_report.md` + `## Checkpoint` |
 | User approve / feedback | Update `user_gate` + `## Checkpoint` |
-| W | design finals + remove design drafts (unless keep) + `## Checkpoint`. `status: tests` when a test candidate remains, otherwise `completed` |
+| W | design finals + remove design drafts (unless keep) + `## Checkpoint`. `status: ui` when the design system is accepted and a preview candidate remains; otherwise `status: tests` when a test candidate remains; otherwise `completed` |
 | Test draft | `features/<id>/test_scenarios_draft.md` for each selected id + `## Checkpoint` |
 | Test file | `features/<id>/test_scenarios.md`, remove those test drafts (unless keep) + `## Checkpoint`. `status: completed` when no candidate remains |
 
@@ -82,11 +95,12 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - Before any write: project conflict if needed
 - When platform is open: one question per open row, the frontend question while that group is undecided, then the review question on `platform_decisions.md`, then the API-contract question
 - When the contract is open: one question per open section, then the review question on `api_contract.md`, then the coding-convention question
-- When conventions are open: one question per open section, then the review question on `coding_conventions.md`
+- When conventions are open: one question per open section, then the review question on `coding_conventions.md`, then the design-system question
+- When the design system is open: one question per open section, then the review question on `design-system/design-system.md`
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
 - After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
-- After design finals, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
+- After design finals, when the design system is accepted and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -98,14 +112,16 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Mode**: interactive
 **Job**: `<job_id>` or `(none)` before a module is chosen
 **Module**: `<Mxx> <slug>` or `(none)`
-**Completed**: platform | contract | conventions | scope | A | V | S | ...
-**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_scope | user_choices | A | V | S | user_review | W | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
+**Completed**: platform | contract | conventions | design_system | scope | A | V | S | ...
+**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids> · note `<scope.note or none>`
 **Platform**: ready | open
 **Contract**: accepted | deferred | open
 **Conventions**: accepted | deferred | open
+**Design system**: accepted | deferred | open
 **Choices**: resolved | open
-**Tests**: open | drafting | review | skipped | completed | (none before design W)
+**UI**: open | drafting | review | skipped | completed | (none before design W, or while the design system is deferred)
+**Tests**: open | drafting | review | skipped | completed | (none before the preview step finishes)
 **Source hashes**: business `<sha256>` · technical `<sha256>`
 **Stale**: yes `<feature ids>` | no
 **Review**: module `<n>` / 100 — gate `<PASS|FAIL|N/A>`
@@ -148,13 +164,20 @@ Resume from job.yaml.
 | `conventions` | Architecture viết `coding_convention_proposal.md` theo platform đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
 | `user_conventions` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, file `coding_conventions.md` được ghi và form hỏi đã hài lòng chưa. |
 | `user_conventions_review` | Đọc `coding_conventions.md`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
+| `user_design_system_next` | Chọn Làm design system, Để sau, hoặc Dừng. |
+| `design_system` | Architecture viết `design_system_proposal.md` theo `P-frontend-style` đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
+| `user_design_system` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `design-system/` được ghi và form hỏi đã hài lòng chưa. |
+| `user_design_system_review` | Đọc `design-system/design-system.md` và `catalog.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_scope` | Đọc module được đề xuất, rồi chọn trên form. Feature không chọn là deferred. Ghi chú nằm ở câu hỏi riêng và không đổi danh sách feature. |
 | `user_choices` | Đọc từng dòng còn mở. Chọn đề xuất, phương án kia, hoặc Để chưa chốt. Không hỏi lại stack đã chốt hoặc API contract. |
 | `A` | Architecture viết `module_overview_draft.md` và `feature_draft.md` cho từng feature in_scope. Gửi khối Resume ở trên. |
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
-| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. Khi còn feature chưa có test case, form hỏi viết `test_scenarios.md` ngay trong reply đó. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Khi `index.yaml` `design_system.status` là `accepted` và còn preview candidate, gọi `AskQuestion` `mod_ui_preview` ngay trong reply đó (trước test). Khi design system `deferred`/`open`, bỏ preview và hỏi test nếu còn candidate. |
+| `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
+| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). Sau `ds-banner` có `ds-meta` theo `design-system.md`. Trang chỉ dùng class `ds-*`. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
+| `user_ui_review` | Mở HTML. Chọn Khớp feature, Hình chưa khớp, Luồng nghiệp vụ sai, hoặc Dừng. Luồng sai quay về Architecture và sửa `feature.md`. |
 | `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
 | `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt: main flow, minor flow, edge case. Chưa gắn CSS. Gửi khối Resume ở trên. |
 | `user_test_review` | Đọc bản nháp. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu feature id. |
@@ -172,10 +195,20 @@ Only if `AskQuestion` cannot run:
 - `Defer contract` — set `contract.status` to `deferred` and continue to the convention question
 - `Contract: resume` — set `contract.status` to `open` and return to the contract proposal
 - `Accept conventions` — set `coding_conventions.md` to `Status: accepted`
-- `Defer conventions` — set `conventions.status` to `deferred` and continue to scope
+- `Defer conventions` — set `conventions.status` to `deferred` and continue to the design-system question
 - `Conventions: resume` — set `conventions.status` to `open` and return to the convention proposal
+- `Accept design system` — set `design-system/design-system.md` to `Status: accepted`
+- `Defer design system` — set `design_system.status` to `deferred` and continue to scope
+- `Design system: resume` — set `design_system.status` to `open`, delete `design-system/`, and return to the proposal. Add existing preview ids to `ui.stale` on the module job when one exists
+- `Design system: revise` — set `design_system.status` and file `Status` to `open`, keep `design-system/` and `ui-preview/`, reset `design_system.review_rounds` to 0, and ask `mod_design_system_review`. After `yes`, when `ui.stale` is non-empty, continue at `mod_ui_preview` (same turn)
+- `Draw preview` — select every current preview candidate and continue at `ui_write`
+- `Draw preview: auth, permission` — select those ids. Any other current candidate is skipped
+- `Skip preview` — append the current candidates to `ui.skipped` and continue to the test question
+- `Accept preview` — accept the open preview and continue
+- `Redraw preview: auth` — the picture does not match `feature.md`. Rewrite that HTML only
+- `Revise flow: auth` — the business flow is wrong. Return to A. Do not treat the HTML as the spec
 - `Accept recommended choices` — copy every choice-proposal row as recommended
-- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred
+- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred
 - `Approve writer` — gate OK and proceed to W
 - `Revise design: <feedback>` — retry A (does not increment `retry.architecture`)
 - `Revise technical overview: <feedback>` — write the upstream request and stop
@@ -189,7 +222,7 @@ Only if `AskQuestion` cannot run:
 
 ## Choices
 
-When `platform.ready` is true, the contract is `accepted` or `deferred`, conventions are `accepted` or `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
+When `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
 
 `Open: none` sets `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. No form. Next is the design turn.
 
@@ -212,6 +245,17 @@ When `platform.ready` is true, the user chose `start`, and `contract.status` is 
 ## Conventions
 
 When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `coding_convention_proposal.md` only. The host then writes `coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
+
+
+## Design system
+
+When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `design-system/` when every section is `pending`.
+
+## Flow preview
+
+When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md`. The page uses `ds-*` only. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
+
+When the design system changes after previews exist, W resyncs `theme.css` and `ds-meta` on every preview file in the same turn as the edit, marks those ids `ui.stale`, and drops them from `ui.delivered`. After the user accepts the design system again, ask `mod_ui_preview` when stale ids remain so W can redraw markup from `feature.md` with the updated `ds-*` set.
 
 ## Retry
 
@@ -239,4 +283,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for an open platform row, open conventions, unresolved scope, unresolved choices, required security, or `require_user_approve` before W. After design finals, still pause for the test question and the test-draft review before `status: completed`.
+Same order. Still **pause** for an open platform row, open conventions, an open design system, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the test question and the test-draft review before `status: completed`.

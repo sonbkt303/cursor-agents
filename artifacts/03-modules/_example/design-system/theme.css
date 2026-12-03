@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/*
+  Source of truth for preview HTML and for the later Tailwind CSS 4 entry.
+  P-frontend-style: Tailwind CSS 4.
+  Preview pages copy this file into <style type="text/tailwindcss">.
+  The Tailwind browser build rejects a local @import, so do not link this file from HTML.
+  Do not edit the copy inside a feature page. Change this file, then copy it again.
+*/
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-canvas: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-brand: #0f766e;
+  --color-brand-hover: #115e59;
+  --color-brand-soft: #ccfbf1;
+  --color-brand-fg: #ffffff;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --color-warn: #b45309;
+  --color-warn-soft: #fef3c7;
+  --shadow-frame: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.06);
+}
+
+@layer components {
+  .ds-page { @apply min-h-screen bg-canvas font-sans text-sm text-ink antialiased; }
+  .ds-shell { @apply mx-auto grid min-h-screen max-w-6xl grid-cols-1 md:grid-cols-[220px_1fr]; }
+  .ds-nav { @apply border-b border-line bg-surface px-4 py-4 md:border-r md:border-b-0; }
+  .ds-brand { @apply text-sm font-semibold tracking-tight; }
+  .ds-brand-mark { @apply mr-2 inline-block size-2 rounded-full bg-brand align-middle; }
+  .ds-nav-note { @apply mt-1 text-xs leading-5 text-muted; }
+  .ds-nav-list { @apply mt-4 flex flex-wrap gap-1 md:flex-col; }
+  .ds-nav-link { @apply rounded-md px-2.5 py-1.5 text-sm text-muted no-underline hover:bg-canvas hover:text-ink; }
+  .ds-nav-link[aria-current="page"] { @apply bg-brand-soft font-medium text-brand; }
+  .ds-main { @apply px-4 py-5 md:px-8 md:py-6; }
+  .ds-banner { @apply mb-4 rounded-md border border-line bg-surface px-3 py-2 text-xs leading-5 text-muted; }
+  .ds-meta { @apply mb-4 grid gap-2 rounded-lg border border-line bg-surface px-4 py-3; }
+  .ds-meta-row { @apply grid gap-0.5 sm:grid-cols-[6.5rem_1fr] sm:items-start sm:gap-3; }
+  .ds-meta-label { @apply text-xs font-medium text-muted; }
+  .ds-meta-value { @apply text-xs leading-5 text-ink; }
+  .ds-meta-link { @apply font-medium text-brand no-underline hover:underline; }
+  .ds-meta-mono { @apply font-mono text-muted; }
+  .ds-kicker { @apply text-xs font-medium tracking-wide text-brand uppercase; }
+  .ds-title { @apply mt-1 text-lg font-semibold tracking-tight; }
+  .ds-lead { @apply mt-1 max-w-2xl text-sm leading-6 text-muted; }
+  .ds-steps { @apply mt-4 flex flex-wrap gap-2; }
+  .ds-step { @apply cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted; }
+  .ds-step[aria-current="step"] { @apply border-brand bg-brand-soft font-medium text-brand; }
+  .ds-frame { @apply mt-4 max-w-xl rounded-lg border border-line bg-surface p-5 shadow-frame; }
+  .ds-frame-wide { @apply max-w-3xl; }
+  .ds-frame-h { @apply text-base font-semibold tracking-tight; }
+  .ds-frame-sub { @apply mt-1 text-sm leading-6 text-muted; }
+  .ds-stack { @apply mt-4 grid gap-3; }
+  .ds-field { @apply grid gap-1.5; }
+  .ds-label { @apply text-xs font-medium; }
+  .ds-input { @apply h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand; }
+  .ds-input-error { @apply border-danger focus:border-danger focus:ring-danger; }
+  .ds-hint { @apply text-xs leading-5 text-muted; }
+  .ds-error { @apply text-xs leading-5 text-danger; }
+  .ds-actions { @apply mt-4 flex flex-wrap items-center gap-2; }
+  .ds-btn { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium no-underline; }
+  .ds-btn-primary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg no-underline hover:bg-brand-hover; }
+  .ds-btn-secondary { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink no-underline hover:bg-canvas; }
+  .ds-btn-ghost { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-muted no-underline hover:bg-canvas hover:text-ink; }
+  .ds-btn-danger { @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-danger px-3 text-sm font-medium text-white no-underline hover:opacity-90; }
+  .ds-btn-disabled { @apply inline-flex h-9 cursor-not-allowed items-center justify-center rounded-md bg-brand px-3 text-sm font-medium text-brand-fg opacity-40; }
+  .ds-table-wrap { @apply mt-4 overflow-hidden rounded-md border border-line; }
+  .ds-table { @apply w-full border-collapse text-left text-sm; }
+  .ds-table th { @apply bg-canvas px-3 py-2 text-xs font-medium text-muted; }
+  .ds-table td { @apply border-t border-line px-3 py-2 align-middle; }
+  .ds-badge-ok { @apply inline-flex items-center rounded-full bg-ok-soft px-2 py-0.5 text-xs font-medium text-ok; }
+  .ds-badge-danger { @apply inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger; }
+  .ds-badge-warn { @apply inline-flex items-center rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn; }
+  .ds-badge-muted { @apply inline-flex items-center rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-muted; }
+  .ds-callout-danger { @apply mt-3 rounded-md border border-danger bg-danger-soft px-3 py-2 text-sm text-danger; }
+  .ds-callout-ok { @apply mt-3 rounded-md border border-ok bg-ok-soft px-3 py-2 text-sm text-ok; }
+  .ds-callout-info { @apply mt-3 rounded-md border border-line bg-canvas px-3 py-2 text-sm leading-6 text-ink; }
+  .ds-check { @apply flex items-start gap-2 text-sm leading-6; }
+  .ds-dialog { @apply mt-4 rounded-md border border-line bg-canvas p-4; }
+  .ds-spec { @apply mt-3 font-mono text-xs leading-5 text-muted; }
+  .ds-empty { @apply px-3 py-8 text-center text-sm text-muted; }
+  .ds-catalog { @apply mt-6 grid gap-4; }
+  .ds-card { @apply rounded-lg border border-line bg-surface p-4 shadow-frame; }
+  .ds-card-h { @apply text-sm font-semibold; }
+  .ds-card-sub { @apply mt-1 font-mono text-xs text-muted; }
+  .ds-swatches { @apply mt-3 flex flex-wrap gap-3; }
+  .ds-swatch { @apply grid justify-items-center gap-1 text-xs text-muted; }
+  .ds-swatch i { @apply block size-8 rounded-md border border-line; }
+  .ds-pair { @apply mt-3 grid gap-4 md:grid-cols-2; }
+  .ds-list { @apply mt-3 grid gap-2; }
+}

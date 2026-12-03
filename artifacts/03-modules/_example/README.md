@@ -15,6 +15,10 @@ artifacts/03-modules/_example/
   api_contract_proposal.md       # temporary — delete after accept or defer
   coding_conventions.md          # keep — accepted sample. Review does not score it
   coding_convention_proposal.md  # temporary — delete after accept or defer
+  design-system/                 # keep — accepted sample for Tailwind CSS 4
+    design-system.md
+    theme.css
+    catalog.html
   M01-auth-rbac/
     job.yaml
     choice_proposal.md           # keep — parameters the user picked before the drafts
@@ -23,6 +27,10 @@ artifacts/03-modules/_example/
     review_report.md             # keep — latest score
     security_report.md           # keep — a feature touches identity or access
     upstream_change_request.md   # only when feedback asks to change a source
+    ui-preview/                  # keep — flow HTML for the accepted features
+      index.html
+      auth.html
+      permission.html
     features/
       auth/
         feature.md               # keep
@@ -43,5 +51,7 @@ artifacts/03-modules/_example/
 | Response fields `error`, `data`, `message`, `detail`; opaque codes (`auth_001`, `common_001`); pagination | `api_contract.md` |
 | JWT parameters and claims shared by Authentication and Authorization | `M01-auth-rbac/module_overview.md` section 3 |
 | Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
+| Tokens, `ds-*` components, and how a screen is composed | `design-system/design-system.md` and `theme.css` |
+| Flow of one locked feature | `M01-auth-rbac/ui-preview/<id>.html` |
 | Source file names, lint, logging | `coding_conventions.md` |
 | Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the test question |

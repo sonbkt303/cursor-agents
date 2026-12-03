@@ -6,7 +6,7 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
-- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, the design-system go-ahead, design-system sections, the design-system file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form. **After Writer returns design finals in the same host turn**, call `mod_ui_preview` when `index.yaml` `design_system.status` is `accepted` and a preview candidate remains (SKILL steps 22–23); then `mod_test_scenarios` when a test candidate remains
 - **Must**: Write `platform_decisions.md` as English bullets when every non-deferred row is `pending` or already `accepted`, write `api_contract.md` in English when the four sections are `pending`, and write `coding_conventions.md` in English when the three sections are `pending`. These files stay English even when `locale` is `vi`. Set `platform.ready`, `contract.status`, and `conventions.status` only after the user confirms that file
 - **Must**: Pass paths, both hashes, `platform_decisions.md`, `api_contract.md` when it is accepted, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
 - **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, contract sections, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and the contract and conventions are accepted or deferred
@@ -35,9 +35,16 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 - **Must**: One recommended practice and one rejected practice for Naming, Source tree, and Errors, logs, tests, written in English. The host copies the recommended practice into `coding_conventions.md`. Derive them from the accepted platform rows and, when accepted, from `api_contract.md`. On a rewrite turn, change only the section the host names
 - **Must not**: Choose a stack row or a JSON envelope. Write module or feature drafts. Mark the proposal as accepted. Write `coding_conventions.md` (the host writes that file for review)
 
+### Design-system turn
+
+- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system/design-system.md` is not already the review copy
+- **Output file**: `artifacts/03-modules/design_system_proposal.md` only
+- **Must**: One recommended choice and one rejected choice for Tokens, Components, and Preview, written in English. Follow the locked `P-frontend-style` bullet. When that bullet names Tailwind, recommend that major's `@theme` tokens and `ds-*` component classes that `@apply` its utilities. When that bullet is deferred or names another style tool, recommend the same `ds-*` names as plain CSS custom properties. On a rewrite turn, change only the section the host names
+- **Must not**: Choose a stack row. Write module or feature drafts. Mark the proposal as accepted. Write `design-system/` (the host writes those files)
+
 ### Choices turn
 
-- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, and `choices.resolved` is false
+- **When**: `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, and `choices.resolved` is false
 - **Output file**: `choice_proposal.md` in the module folder only
 - **Must**: One recommended value and one rejected value for each parameter the accepted platform rows left open. A parameter used by two or more `in_scope` features goes under `## Module`. A parameter only one `in_scope` feature uses goes under `## Feature: <id>`. `Open: none` when every such parameter is already stored
 - **Must not**: Write drafts. Ask a required platform row or an API-contract section again. Add a row for a deferred feature. Repeat an ID already in `choices.accepted`
@@ -73,6 +80,10 @@ Not a styled document. Groups, in order: Infra, Backend, Frontend. Infra holds H
 
 Not a styled document. Sections, in order: Success, Error, Codes, Pagination. Each section has `Status`, one recommended shape, one rejected shape, and why. With no further user description, the recommended shapes are the default in `job-schema.md`: one object with `error`, `data`, `message`, and `detail`, and opaque codes such as `common_001`. Shapes follow the accepted `P-api` bullet.
 
+### design_system_proposal.md
+
+Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. Choices follow the locked `P-frontend-style` bullet. A Tailwind bullet produces `@theme` tokens and `ds-*` classes. Any other bullet produces the same class names in plain CSS.
+
 ### coding_convention_proposal.md
 
 Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. Practices follow accepted platform rows and, when accepted, `api_contract.md`.
@@ -98,10 +109,25 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 - **Input**: Approved drafts, `platform_decisions.md`, `api_contract.md` when accepted, both templates, `templates/document-style.md` §3, job meta
 - **Output files**: `module_overview.md` (template module §D) and each in-scope `features/<id>/feature.md` (template feature §D)
-- **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`
+- **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`. Font size and tables follow the feature-file rule in `agents/writer-agent.md`: §3 is the only type size, markdown tables stay on the global `table` rule, and column, index, foreign-key, and logical-data tables are `<table class="schema-table">`
 - **Must not**: Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Copy a platform or module `chosen` value into a feature. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
 - **Gate**: `user_gate.approved_for_writer: true` and module gate PASS or PASS_WITH_NOTES and security PASS, PASS_WITH_NOTES, or skipped — or `override_threshold: true`
 - **After write**: delete `module_overview_draft.md` and each `features/<id>/feature_draft.md` from this run unless the user said `Keep draft after final`. Leave `test_scenarios.md` in place. A feature whose `feature.md` was replaced and already has `test_scenarios.md` is added to `tests.stale`
+
+### Preview resync (design system changed)
+
+- **When**: A design-system review edit rewrote `theme.css` or `design-system.md` and `ui-preview/` already has pages for this module
+- **Output files**: In-place update of `design-system/catalog.html`, `ui-preview/index.html`, and each existing `ui-preview/<id>.html`
+- **Must**: Copy the current `theme.css` into each page (Tailwind: full `<style type="text/tailwindcss">` body; plain CSS: correct relative `<link>`). Refresh `ds-meta` from the Preview section of `design-system.md`. Fix `ds-*` class names only when the Components edit renamed or removed a class used on that page
+- **Must not**: Change frames, fields, labels, or flow copy except for required class renames. Edit `feature.md` or `theme.css`
+- **After write**: Host adds those feature ids to `ui.stale`, removes them from `ui.delivered` and `ui.skipped` on `job.yaml`
+
+### Preview turn
+
+- **When**: `interactive.next_role` is `ui_write` and `ui.selected` lists one or more ids
+- **Output files**: `<output_dir>/ui-preview/index.html` and `<output_dir>/ui-preview/<id>.html`
+- **Must**: Read `design-system/theme.css`, `design-system/design-system.md`, the job module row, and that feature's `feature.md`. After `ds-banner`, render `ds-meta` per `design-system.md`. File name is `<id>.html` only. One frame per mục 1 node, plus a frame for a failure path the feature already states. Use only `ds-*` classes. When `P-frontend-style` names Tailwind, load `@tailwindcss/browser` at that major and inline `theme.css` inside `<style type="text/tailwindcss">`. Do not `@import` a local file. When the style row is deferred or is not Tailwind, link `theme.css` as a normal stylesheet. Visible screen copy follows the job `locale`. The `ds-spec` line cites the feature id, the node, and the operation. On-screen error text is the client-safe `message` from `api_contract.md` when that file is accepted
+- **Must not**: Edit `feature.md` or `theme.css`. Add a field, a branch, an error code, or a color that the feature and the design system do not already name. Put `templates/document-style.md` CSS in these files. Treat the HTML as the spec
 
 ### Test draft turn
 
@@ -115,7 +141,7 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 - **When**: the user answered `yes` on `mod_test_review`
 - **Output files**: `features/<id>/test_scenarios.md` for each id in `tests.selected`
-- **Must**: Paste `templates/document-style.md` §3. Drop the draft info table. Keep the scenario text from the accepted draft
+- **Must**: Paste `templates/document-style.md` §3. Drop the draft info table. Keep the scenario text from the accepted draft. Use the same font size and table rule as `feature.md`: traceability and open-question tables stay markdown tables on the global `table` rule. Do not introduce another table class
 - **Must not**: Change a scenario's meaning. Edit `feature.md`. Add a scenario the draft does not have
 - **After write**: delete each `test_scenarios_draft.md` from this run unless the user said `Keep draft after final`. Add the ids to `tests.delivered` and remove them from `tests.stale`
 
@@ -127,7 +153,8 @@ Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md)
 2. **Platform**: the frontend question while that group is undecided, one question per other open row, then accept when every non-deferred row is pending
 3. **API contract**: the go-ahead, then one question per open section, then accept or defer
 4. **Conventions**: one question per open section, then accept or defer
-5. **Scope**: module, then features plus the note question
-6. **After the choice proposal**: one question per open row. Skip when `Open: none`
-7. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
-8. **After design finals**: `mod_test_scenarios` when a candidate remains, then `mod_test_review` after the test draft. Skip both when no candidate remains
+5. **Design system**: the go-ahead, then one question per open section, then accept or defer
+6. **Scope**: module, then features plus the note question
+7. **After the choice proposal**: one question per open row. Skip when `Open: none`
+8. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
+9. **After design finals**: `mod_ui_preview` when the design system is accepted and a preview candidate remains, then `mod_ui_review`. Then `mod_test_scenarios` when a test candidate remains, then `mod_test_review` after the test draft. Skip a form when its candidate list is empty

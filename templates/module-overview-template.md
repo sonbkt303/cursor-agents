@@ -49,8 +49,8 @@ Mâu thuẫn với business overview hoặc technical overview: không tự sử
 - Trong hình ranh giới chỉ ghi **tên** phân hệ láng giềng bằng tiếng Anh (slug hoặc tên ngắn đã có trên job). Mã `Mxx` ở bảng và tiêu đề. Tên tiếng Việt, nếu có, nằm ở bảng và văn xuôi
 - Thực thể hoãn có hậu tố `(deferred)` trên sơ đồ. Không kê khai thuộc tính
 - Nhãn node, entity, field, cạnh và tiêu đề subgraph là tiếng Anh. Caption theo `locale`
-- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5. Không đặt trần số node và không cắt chữ để vừa khung
-- Sơ đồ dữ liệu dùng init ER gọn ở §5 (chữ 10px, `entityPadding: 4`). Giữ đủ thực thể
+- Giữ đủ node và giữ nguyên nội dung nhãn. Chỉnh kích thước cho vừa một khung nhìn theo `document-style.md` §5. Không đặt trần số node và không rút chữ để vừa khung. Chữ trong khối phải hiện đủ. Nhãn dài thì nới khối hoặc giảm cỡ chữ theo §5
+- Sơ đồ dữ liệu dùng init ER ở §5 (chữ 10px, `entityPadding` ít nhất 10, `minEntityWidth` theo cột dài nhất, tối thiểu 160). Giữ đủ thực thể. Không cắt chữ trong khối
 - Bảng thực thể và bảng mục lục ở mục 4 là `<table class="schema-table">`. Không dùng bảng markdown cho hai bảng này
 
 ### B.4. Ngôn ngữ
@@ -138,7 +138,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
 
     ## Mục 4 — Dữ liệu logic
 
-    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính; trên sơ đồ hậu tố là `(deferred)`. Nhãn tiếng Anh. Init ER gọn ở `document-style.md` §5.
+    Hình 4.1: erDiagram. Mọi nhóm 4.1 có ít nhất một thực thể. Thực thể hoãn không có thuộc tính; trên sơ đồ hậu tố là `(deferred)`. Nhãn tiếng Anh. Init ở `document-style.md` §5. Chữ trong khối không bị cắt. Nhãn hoặc cột dài thì nới khối hoặc giảm cỡ chữ theo §5, không rút chữ.
     Bảng thực thể và bảng mục lục: `<table class="schema-table">`. Cột: Thực thể, feature sở hữu, trạng thái, ghi chú. Mục lục: Bảng, feature sở hữu, trạng thái. Chỉ bảng của feature đang làm. Không có cột của bảng.
 
     ## Mục 5 — Feature
