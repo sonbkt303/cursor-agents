@@ -40,7 +40,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 - **`coding_conventions.md`**: project-wide code style. You confirm the file, or defer it and still design modules. Review does not score it.
 - **`B-design-system/`**: shared tokens and `ds-*` components for the flow preview and for the later UI. It follows `P-frontend-style`. The kit covers a logo, color roles, a type scale, button sizes, form controls, a dialog with header, body, and footer, toast separate from callout, table cell spacing, pagination, and a short icon set. Spacing has four steps. `catalog.html` shows every variant. Tailwind CSS keeps that version's utilities inside the components. You confirm the files, or defer them and still design modules. Review does not score them. A missing piece is an edit of the components section, not a new question.
 - **`C-main-layout/`**: the post-login contextual mock, asked only after the design system is accepted. `main-layout.html` is the page you review: sidebar, top bar, and a main area with sample numbers and rows. That sample is context, not a feature spec. Screens before login are not on this page. You confirm the mock, or defer it and still design modules. Review does not score it. A deferred design system skips this step.
-- **Flow preview**: `ui-preview/<id>.html` after a feature is locked, when the design system is accepted. It opens with a usage-scenario strip in dependency order, then **all screens** each designed step needs (list, forms, dialogs, confirms, toasts, errors) in concrete detail. Sample data continues from one screen to the next. A step the design does not name is marked as a gap and has no screen. When the main layout is accepted, a page after login keeps that sidebar and top bar and draws the feature in the content area. The feature file stays the spec. The product UI is built later on the locked stack and uses the same tokens and component names.
+- **Flow preview**: `ui-preview/<id>/` after a feature is locked, when the design system is accepted. `index.html` opens with a usage-scenario strip in dependency order and links to one HTML file per screen. Each screen file holds that screen's states (list, forms, dialogs, confirms, toasts, errors) in concrete detail. Sample data continues from one screen to the next. A step the design does not name is marked as a gap and has no file. When the main layout is accepted, each page after login keeps that sidebar and top bar and draws the feature in the content area. The feature file stays the spec. The product UI is built later on the locked stack and uses the same tokens and component names. A design-system edit recopies `theme.css` into every file in the folder.
 - A feature you do not select has no folder. The overview still names that feature's entities, with no columns and no technology decision.
 
 ## Output
@@ -69,7 +69,9 @@ artifacts/03-modules/
     module_overview.md
     ui-preview/
       index.html
-      auth.html                    # after you accept the flow-preview question
+      auth/                        # after you accept the flow-preview question
+        index.html
+        sign-in.html               # one file per screen; states stay in that file
     features/
       auth/
         feature.md
@@ -114,7 +116,7 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vi
 13. Design feedback sends A back to revise the row that owns the decision, then V scores again. It does not copy that value into a second file.
 14. A wrong capability group stops the job. Update the technical overview, then resume. A wrong module or a wrong business fact updates the business overview first. A different stack row is `Adjust platform`, which asks the platform again, clears the parameter choices that hung off it, and proposes the API contract, coding conventions, the design system, and the main layout again when those were already accepted.
 15. When you approve, Writer writes the design files. If the main layout is accepted, the same reply asks once whether to add this module to the menu. If the design system is accepted and a selected feature has no flow preview, the same reply asks whether to draw it. Skip records those features. If the design system was deferred, the reply asks about test cases instead.
-16. Yes writes `ui-preview/<id>.html` from the locked feature, using `ds-*` only. The page lists the usage scenarios in dependency order, then every screen those scenarios need. When the main layout is accepted, a page after login keeps that sidebar and top bar. You accept it when the order, the screens, and the sample data match the feature. You ask for a redraw when the order is wrong, a screen is missing, the sample data does not continue, or a frame is too sketchy. You send a missing step or a wrong business flow back to the feature file. Redraw stops after 6 rounds.
+16. Yes writes the folder `ui-preview/<id>/` from the locked feature, using `ds-*` only. `index.html` lists the usage scenarios in dependency order and links to one file per screen. States of a screen stay in that file. When the main layout is accepted, each page after login keeps that sidebar and top bar. You accept the folder when the order, the screens, and the sample data match the feature. You ask for a redraw when the order is wrong, a screen is missing, the sample data does not continue, or a frame is too sketchy. You send a missing step or a wrong business flow back to the feature file. Redraw stops after 6 rounds and replaces the folder.
 17. If a selected feature has no `test_scenarios.md`, the same reply asks whether to write test cases. Skip records those features and does not ask them again.
 18. Yes writes `test_scenarios_draft.md` with no CSS. Each card is one outcome and one operation from the locked `feature.md`, classed as main flow, minor flow, or edge case. You accept the draft, or send a revision that names the feature id. Revisions stop after 6 rounds.
 19. Writer then writes `test_scenarios.md`. When nothing is left to ask, the reply names one module that is still not done. That module is a new job.
@@ -127,7 +129,7 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vi
 | A | `platform_proposal.md`, `api_contract_proposal.md`, `coding_convention_proposal.md`, `design_system_proposal.md`, `main_layout_proposal.md`, `choice_proposal.md`, or the drafts |
 | V | `review_report.md` |
 | S | Checkpoint verdict on `job.yaml` when a feature touches identity or access. No file |
-| W | `module_overview.md`, `features/<id>/feature.md`. After you accept the flow preview: `ui-preview/<id>.html`. After you accept the test question: `test_scenarios_draft.md`, then `test_scenarios.md` |
+| W | `module_overview.md`, `features/<id>/feature.md`. After you accept the flow preview: `ui-preview/<id>/`. After you accept the test question: `test_scenarios_draft.md`, then `test_scenarios.md` |
 
 ## After each step
 

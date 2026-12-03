@@ -38,8 +38,10 @@ artifacts/03-modules/
     review_report.md                 # V — latest score
     upstream_change_request.md       # only when feedback changes a source
     ui-preview/
-      index.html                     # after the user asks for a flow preview
-      auth.html                      # one file per selected feature id
+      index.html                     # module hub, after the user asks for a flow preview
+      auth/                          # one folder per selected feature id
+        index.html                   # scenario map; links to the screen files
+        sign-in.html                 # one file per screen; states stay in that file
     features/
       auth/                          # folder name is the English id
         feature_draft.md             # A — delete after the final is written

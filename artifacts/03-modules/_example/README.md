@@ -33,8 +33,12 @@ artifacts/03-modules/_example/
     upstream_change_request.md   # only when feedback asks to change a source
     ui-preview/                  # keep — flow HTML for the accepted features
       index.html
-      auth.html
-      permission.html
+      auth/                      # one folder per feature
+        index.html
+        sign-in.html             # one file per screen
+      permission/
+        index.html
+        roles.html
     features/
       auth/
         feature.md               # keep
@@ -57,6 +61,6 @@ artifacts/03-modules/_example/
 | Password hashing, session keys, permission-cache TTL | `features/auth/feature.md` or `features/permission/feature.md` section 5 |
 | Tokens, `ds-*` components, and how a screen is composed | `B-design-system/design-system.md` and `theme.css` |
 | Post-login sidebar, top bar, and sample context | `C-main-layout/main-layout.html` |
-| Flow of one locked feature | `M01-auth-rbac/ui-preview/<id>.html` |
+| Flow of one locked feature | `M01-auth-rbac/ui-preview/<id>/` |
 | Source file names, lint, logging | `A-foundation/coding_conventions.md` |
 | Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the test question |

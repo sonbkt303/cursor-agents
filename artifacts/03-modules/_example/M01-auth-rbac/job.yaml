@@ -68,11 +68,11 @@ artifacts:
     - id: auth
       draft: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature_draft.md"
       final: "artifacts/03-modules/_example/M01-auth-rbac/features/auth/feature.md"
-      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/auth.html"
+      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/auth/"
     - id: permission
       draft: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature_draft.md"
       final: "artifacts/03-modules/_example/M01-auth-rbac/features/permission/feature.md"
-      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/permission.html"
+      preview: "artifacts/03-modules/_example/M01-auth-rbac/ui-preview/permission/"
 stale:
   is_stale: false
   changed_features: []

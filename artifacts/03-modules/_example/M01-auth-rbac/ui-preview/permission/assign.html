@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Authentication flow</title>
+  <title>permission · assign.html</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
 @import "tailwindcss";
@@ -142,18 +142,20 @@
 </head>
 <body class="ds-page">
   <div class="ds-shell">
-    <nav class="ds-nav" aria-label="Preview">
-      <div class="ds-brand"><span class="ds-brand-mark"></span>Balitex</div>
-      <p class="ds-nav-note">Flow preview · Tailwind CSS 4</p>
+    <nav class="ds-nav" aria-label="Main">
+      <div class="ds-logo">
+        <span class="ds-logo-mark" aria-hidden="true">B</span>
+        <span class="ds-logo-wordmark">Balitex</span>
+      </div>
+      <p class="ds-nav-note">After login</p>
       <div class="ds-nav-list">
-        <a class="ds-nav-link" href="../../B-design-system/catalog.html">Catalog</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/index.html">M01 flows</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/auth.html" aria-current="page">Authentication</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/permission.html">Authorization</a>
+        <a class="ds-nav-link" href="../../../C-main-layout/main-layout.html">Home</a>
+        <a class="ds-nav-link" href="index.html" aria-current="page">Users and access</a>
+        <a class="ds-nav-link" href="../../../C-main-layout/main-layout.html">Settings</a>
       </div>
     </nav>
     <main class="ds-main">
-      <p class="ds-banner">Flow preview. Sign-in is before login, so this page does not use the main-layout sidebar. The product UI is built later with Tailwind CSS 4. Screens use ds-* classes only.</p>
+      <p class="ds-banner">Flow preview inside the post-login main layout. Sidebar and top bar come from main-layout.html. The frames below are this feature. Screens use ds-* classes only.</p>
       <dl class="ds-meta" aria-label="Preview metadata">
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Module</dt>
@@ -161,11 +163,11 @@
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Feature</dt>
-          <dd class="ds-meta-value"><span class="ds-meta-mono">auth</span> · Authentication</dd>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">permission</span> · Authorization</dd>
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Preview file</dt>
-          <dd class="ds-meta-value"><span class="ds-meta-mono">ui-preview/auth.html</span> — English feature id only; module is the parent folder</dd>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">ui-preview/permission/assign.html</span> — one folder per feature; one file per screen</dd>
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Stack</dt>
@@ -174,156 +176,65 @@
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Sources</dt>
           <dd class="ds-meta-value">
-            <a class="ds-meta-link" href="../features/auth/feature.md">feature.md</a>
-            · <a class="ds-meta-link" href="../module_overview.md">module_overview.md</a>
-            · <a class="ds-meta-link" href="../../B-design-system/design-system.md">design-system</a>
-            · <a class="ds-meta-link" href="../../A-foundation/api_contract.md">api_contract.md</a>
-            · <a class="ds-meta-link" href="../../A-foundation/platform_decisions.md">platform_decisions.md</a>
+            <a class="ds-meta-link" href="../../features/permission/feature.md">feature.md</a>
+            · <a class="ds-meta-link" href="../../module_overview.md">module_overview.md</a>
+            · <a class="ds-meta-link" href="../../../C-main-layout/main-layout.html">main-layout</a>
+            · <a class="ds-meta-link" href="../../../B-design-system/design-system.md">design-system</a>
+            · <a class="ds-meta-link" href="../../../A-foundation/api_contract.md">api_contract.md</a>
+            · <a class="ds-meta-link" href="../../../A-foundation/platform_decisions.md">platform_decisions.md</a>
           </dd>
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Spec</dt>
-          <dd class="ds-meta-value"><span class="ds-meta-mono">features/auth/feature.md</span> wins if this HTML disagrees.</dd>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">features/permission/feature.md</span> wins if this HTML disagrees.</dd>
         </div>
       </dl>
-      <p class="ds-kicker">M01 · auth</p>
-      <h1 class="ds-title">Authentication</h1>
-      <p class="ds-lead">Sign in, change the password when the current password is known, and revoke a refresh token. This feature does not assign roles.</p>
-      <div class="ds-steps" role="tablist">
-        <button class="ds-step" type="button" data-goto="sign-in">Sign-in</button>
-        <button class="ds-step" type="button" data-goto="rejected">Rejected</button>
-        <button class="ds-step" type="button" data-goto="issued">Issued</button>
-        <button class="ds-step" type="button" data-goto="password">Password</button>
-        <button class="ds-step" type="button" data-goto="sessions">Sessions</button>
-        <button class="ds-step" type="button" data-goto="revoke">Revoke</button>
+      <div class="ds-actions">
+        <span class="ds-btn-ghost ds-btn-sm">English</span>
+        <span class="ds-btn-secondary ds-btn-sm">Mina Nguyen</span>
+      </div>
+      <p class="ds-kicker">M01 · permission</p>
+      <h1 class="ds-title">Assign roles</h1>
+      <p class="ds-lead">An admin sends the list of role ids. The response is the roles currently attached.</p>
+      <div class="ds-steps">
+        <a class="ds-step" href="roles.html">Roles</a>
+        <a class="ds-step" href="assign.html" aria-current="step">Assignment</a>
+        <a class="ds-step" href="check.html">Check</a>
       </div>
 
-      <section class="ds-frame" data-screen="sign-in">
-        <h2 class="ds-frame-h">Sign in</h2>
-        <p class="ds-frame-sub">Accept a login and a password, then issue an access token and a refresh token.</p>
+<section class="ds-frame" data-screen="assign">
+        <h2 class="ds-frame-h">Assign roles</h2>
+        <p class="ds-frame-sub">An admin sends the list of role ids. The response is the roles currently attached.</p>
         <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">Login</span><input class="ds-input" value="lan.nguyen" /></label>
-          <label class="ds-field"><span class="ds-label">Password</span><input class="ds-input" type="password" value="password" /></label>
+          <label class="ds-field"><span class="ds-label">User id</span><input class="ds-input" value="018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201" /></label>
+          <label class="ds-check"><input type="checkbox" checked /> admin · 018f2a6e-7b31-7c4a-8e11-6a0d9c3b1301</label>
+          <label class="ds-check"><input type="checkbox" /> clerk · 018f2a6e-7b31-7c4a-8e11-6a0d9c3b1302</label>
         </div>
         <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="issued">Sign in</button>
-          <button class="ds-btn-ghost" type="button" data-goto="rejected">Show the failure path</button>
+          <button class="ds-btn-primary" type="button" data-goto="assigned">Save roles</button>
         </div>
-        <p class="ds-spec">auth · Sign-in · POST /sessions · feature.md §1, §2, §3</p>
+        <p class="ds-spec">permission · Assignment · PUT /users/{id}/roles · input: role ids · feature.md §1, §3</p>
       </section>
 
-      <section class="ds-frame" data-screen="rejected" hidden>
-        <h2 class="ds-frame-h">Sign-in rejected</h2>
-        <p class="ds-frame-sub">The screen shows the client-safe message. It does not say whether the login is missing or the password is wrong.</p>
-        <div class="ds-stack">
-          <label class="ds-field">
-            <span class="ds-label">Login</span>
-            <input class="ds-input ds-input-error" value="lan.nguyen" />
-          </label>
-          <label class="ds-field">
-            <span class="ds-label">Password</span>
-            <input class="ds-input ds-input-error" type="password" value="password" />
-            <span class="ds-error">Request failed</span>
-          </label>
-        </div>
-        <p class="ds-callout-danger">Request failed</p>
-        <div class="ds-actions">
-          <button class="ds-btn-secondary" type="button" data-goto="sign-in">Back to sign-in</button>
-        </div>
-        <p class="ds-spec">auth · Sign-in · POST /sessions · error auth_001 · message "Request failed" · AUTH-lockout 5 failures / 15 minutes · feature.md §2 · api_contract.md</p>
-      </section>
-
-      <section class="ds-frame" data-screen="issued" hidden>
-        <h2 class="ds-frame-h">Tokens issued</h2>
-        <p class="ds-frame-sub">The user application receives an access token and a refresh token. This screen does not display the token strings.</p>
-        <p class="ds-callout-ok">success</p>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="password">Change password</button>
-          <button class="ds-btn-secondary" type="button" data-goto="sessions">Sessions</button>
-        </div>
-        <p class="ds-spec">auth · Sign-in · POST /sessions · data: access token, refresh token · message success · feature.md §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="password" hidden>
-        <h2 class="ds-frame-h">Change password</h2>
-        <p class="ds-frame-sub">The account owner sends the current password and a new password.</p>
-        <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">Current password</span><input class="ds-input" type="password" value="password" /></label>
-          <label class="ds-field"><span class="ds-label">New password</span><input class="ds-input" type="password" value="password" /></label>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="password-done">Update password</button>
-          <button class="ds-btn-ghost" type="button" data-goto="issued">Cancel</button>
-        </div>
-        <p class="ds-spec">auth · Password · POST /password · no body · feature.md §1, §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="password-done" hidden>
-        <h2 class="ds-frame-h">Password updated</h2>
-        <p class="ds-callout-ok">success</p>
-        <div class="ds-actions">
-          <button class="ds-btn-secondary" type="button" data-goto="sessions">Sessions</button>
-        </div>
-        <p class="ds-spec">auth · Password · POST /password · message success · feature.md §3</p>
-      </section>
-
-      <section class="ds-frame ds-frame-wide" data-screen="sessions" hidden>
-        <h2 class="ds-frame-h">Sessions</h2>
-        <p class="ds-frame-sub">The session owner revokes one refresh token.</p>
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th>Session</th><th>Expires</th><th>Status</th><th></th></tr></thead>
-            <tbody>
-              <tr>
-                <td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4</td>
-                <td>2026-12-10 09:00 UTC</td>
-                <td><span class="ds-badge-muted">Active</span></td>
-                <td><button class="ds-btn-danger" type="button" data-goto="revoke">Revoke</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · refresh_tokens.id · feature.md §1, §3, §4</p>
-      </section>
-
-      <section class="ds-frame" data-screen="revoke" hidden>
-        <h2 class="ds-frame-h">Revoke session</h2>
-        <div class="ds-dialog">
-          <div class="ds-dialog-header">
-            <div>
-              <p class="ds-dialog-title">Revoke this refresh token?</p>
-              <p class="ds-dialog-sub">Session 018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4. Authorization drops the decision cache for that sub.</p>
-            </div>
-          </div>
-          <div class="ds-dialog-footer">
-            <button class="ds-btn-secondary ds-btn-md" type="button" data-goto="sessions">Cancel</button>
-            <button class="ds-btn-danger ds-btn-md" type="button" data-goto="revoked">Revoke</button>
-          </div>
-        </div>
-        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · event auth.session.revoked · feature.md §3, §6</p>
-      </section>
-
-      <section class="ds-frame ds-frame-wide" data-screen="revoked" hidden>
-        <h2 class="ds-frame-h">Session revoked</h2>
+<section class="ds-frame" data-screen="assigned">
+        <h2 class="ds-frame-h">Roles attached</h2>
         <p class="ds-callout-ok">success</p>
         <div class="ds-table-wrap">
           <table class="ds-table">
-            <thead><tr><th>Session</th><th>Expires</th><th>Status</th></tr></thead>
+            <thead><tr><th>User id</th><th>Role code</th></tr></thead>
             <tbody>
-              <tr>
-                <td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b12e4</td>
-                <td>2026-12-10 09:00 UTC</td>
-                <td><span class="ds-badge-warn">Revoked</span></td>
-              </tr>
+              <tr><td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201</td><td>admin</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="ds-spec">auth · Session · DELETE /sessions/{id} · no body · refresh_tokens.revoked_at set · AUTH-rotate stays on refresh · feature.md §3, §4</p>
+        <div class="ds-actions">
+          <a class="ds-btn-primary" href="check.html">Check permission</a>
+        </div>
+        <p class="ds-spec">permission · Assignment · PUT /users/{id}/roles · output: roles currently attached · feature.md §3</p>
       </section>
-
     </main>
   </div>
-  
+
 <script>
   const frames = document.querySelectorAll("[data-screen]");
   function show(id) {

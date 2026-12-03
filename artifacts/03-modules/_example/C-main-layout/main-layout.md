@@ -4,7 +4,7 @@ Status: accepted
 
 Post-login contextual mock for every module of this project. Tokens and components come from [`../B-design-system/design-system.md`](../B-design-system/design-system.md). Open [`main-layout.html`](main-layout.html) to review the page. Sample numbers and rows in the main area are context. They are not a feature spec.
 
-Sign-in, password reset, and any other screen shown before a successful login are not on this page. `ui-preview/auth.html` stays outside this chrome. A post-login preview such as `ui-preview/permission.html` copies the sidebar and the top bar and draws the feature in the content area.
+Sign-in, password reset, and any other screen shown before a successful login are not on this page. `ui-preview/auth/` stays outside this chrome. A post-login preview such as `ui-preview/permission/` copies the sidebar and the top bar into every file in that folder and draws the feature in the content area.
 
 ## Regions
 

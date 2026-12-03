@@ -305,8 +305,8 @@ When every section is `pending` and the review copy does not exist yet, the host
 
 **Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
 
-1. **W** resync: copy the current `B-design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
-2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave `ui-preview/` files on disk.
+1. **W** resync: copy the current `B-design-system/theme.css` into every `ui-preview/**/*.html` (the module hub, each `ui-preview/<id>/index.html`, and every screen file). Tailwind: replace the `<style type="text/tailwindcss">` body. Plain CSS: keep the relative `<link>` to `theme.css`. A screen file is one level deeper than the hub, so its link is `../../../B-design-system/theme.css`. Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
+2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>/index.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave the folders on disk.
 
 Do not ask `mod_ui_preview` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only resync and mark stale.
 
@@ -487,7 +487,7 @@ user_gate:
 
 ## Flow preview (after design finals, before test scenarios)
 
-Skip this form when `design_system.status` is not `accepted`. A candidate is an in-scope feature that is not in `ui.skipped`, and either `ui-preview/<id>.html` is missing or the id is in `ui.stale`. A missing `ui` key means both lists are empty.
+Skip this form when `design_system.status` is not `accepted`. A candidate is an in-scope feature that is not in `ui.skipped`, and either `ui-preview/<id>/index.html` is missing or the id is in `ui.stale`. A missing `ui` key means both lists are empty.
 
 When no candidate remains, continue to test scenarios in the same response.
 
@@ -499,7 +499,7 @@ List the candidate ids and the 4.1 names above the form. One sentence says `feat
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_ui_preview` | Các feature sau đã chốt design và chưa có bản HTML: {ids}. Vẽ giao diện luồng? | `draw` (Vẽ giao diện), `skip` (Bỏ qua — không nhắc lại các feature này), `abort` (Dừng) |
+| `mod_ui_preview` | Các feature sau đã chốt design và chưa có folder preview: {ids}. Vẽ giao diện luồng? | `draw` (Vẽ giao diện), `skip` (Bỏ qua — không nhắc lại các feature này), `abort` (Dừng) |
 
 `draw` with one candidate: set `ui.selected` to that id, `ui.status` to `drafting`, and `interactive.next_role` to `ui_write`.
 
@@ -519,7 +519,7 @@ Selected ids become `ui.selected`. Unselected candidates are appended to `ui.ski
 
 ### Preview review
 
-Ask after `ui-preview/<id>.html` exists for every id in `ui.selected`. One question, `allow_multiple: false`.
+Ask after `ui-preview/<id>/index.html` exists for every id in `ui.selected`. The review covers the whole folder. One question, `allow_multiple: false`.
 
 | id | prompt | options |
 |----|--------|---------|
@@ -527,7 +527,7 @@ Ask after `ui-preview/<id>.html` exists for every id in `ui.selected`. One quest
 
 `yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
 
-`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite only that HTML from `feature.md` with the **usage-scenario strip** and **screen completeness**. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
+`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
 
 When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `flow`, and `abort`. **Other** does not change the HTML.
 
@@ -535,7 +535,7 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-The page uses `ds-*` classes from `B-design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
+Every file in the folder uses `ds-*` classes from `B-design-system/theme.css`. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. A design-system edit recopies `theme.css` into every `ui-preview/**/*.html`. Review does not score the HTML.
 
 
 ## Test scenarios (after design finals exist)

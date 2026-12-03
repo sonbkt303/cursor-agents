@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Authorization flow</title>
+  <title>permission · index.html</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
 @import "tailwindcss";
@@ -149,9 +149,9 @@
       </div>
       <p class="ds-nav-note">After login</p>
       <div class="ds-nav-list">
-        <a class="ds-nav-link" href="../../C-main-layout/main-layout.html">Home</a>
-        <a class="ds-nav-link" href="permission.html" aria-current="page">Users and access</a>
-        <a class="ds-nav-link" href="../../C-main-layout/main-layout.html">Settings</a>
+        <a class="ds-nav-link" href="../../../C-main-layout/main-layout.html">Home</a>
+        <a class="ds-nav-link" href="index.html" aria-current="page">Users and access</a>
+        <a class="ds-nav-link" href="../../../C-main-layout/main-layout.html">Settings</a>
       </div>
     </nav>
     <main class="ds-main">
@@ -167,7 +167,7 @@
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Preview file</dt>
-          <dd class="ds-meta-value"><span class="ds-meta-mono">ui-preview/permission.html</span> — English feature id only; module is the parent folder</dd>
+          <dd class="ds-meta-value"><span class="ds-meta-mono">ui-preview/permission/index.html</span> — one folder per feature; one file per screen</dd>
         </div>
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Stack</dt>
@@ -176,12 +176,12 @@
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Sources</dt>
           <dd class="ds-meta-value">
-            <a class="ds-meta-link" href="../features/permission/feature.md">feature.md</a>
-            · <a class="ds-meta-link" href="../module_overview.md">module_overview.md</a>
-            · <a class="ds-meta-link" href="../../C-main-layout/main-layout.html">main-layout</a>
-            · <a class="ds-meta-link" href="../../B-design-system/design-system.md">design-system</a>
-            · <a class="ds-meta-link" href="../../A-foundation/api_contract.md">api_contract.md</a>
-            · <a class="ds-meta-link" href="../../A-foundation/platform_decisions.md">platform_decisions.md</a>
+            <a class="ds-meta-link" href="../../features/permission/feature.md">feature.md</a>
+            · <a class="ds-meta-link" href="../../module_overview.md">module_overview.md</a>
+            · <a class="ds-meta-link" href="../../../C-main-layout/main-layout.html">main-layout</a>
+            · <a class="ds-meta-link" href="../../../B-design-system/design-system.md">design-system</a>
+            · <a class="ds-meta-link" href="../../../A-foundation/api_contract.md">api_contract.md</a>
+            · <a class="ds-meta-link" href="../../../A-foundation/platform_decisions.md">platform_decisions.md</a>
           </dd>
         </div>
         <div class="ds-meta-row">
@@ -196,142 +196,33 @@
       <p class="ds-kicker">M01 · permission</p>
       <h1 class="ds-title">Authorization</h1>
       <p class="ds-lead">Create a role and attach permission codes, attach roles to a user, and answer yes or no for one permission code. This feature does not issue tokens.</p>
-      <div class="ds-steps" role="tablist">
-        <button class="ds-step" type="button" data-goto="roles">Roles</button>
-        <button class="ds-step" type="button" data-goto="role-saved">Role saved</button>
-        <button class="ds-step" type="button" data-goto="assign">Assignment</button>
-        <button class="ds-step" type="button" data-goto="assigned">Attached</button>
-        <button class="ds-step" type="button" data-goto="allow">Allow</button>
-        <button class="ds-step" type="button" data-goto="deny">Deny</button>
+      <div class="ds-steps">
+        <a class="ds-step" href="roles.html">Roles</a>
+        <a class="ds-step" href="assign.html">Assignment</a>
+        <a class="ds-step" href="check.html">Check</a>
       </div>
-
-      <section class="ds-frame ds-frame-wide" data-screen="roles">
-        <h2 class="ds-frame-h">Roles</h2>
-        <p class="ds-frame-sub">Create a role and attach permission codes. A role has a code. It has no display name in this feature.</p>
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th>Role code</th><th>Permission codes</th></tr></thead>
-            <tbody>
-              <tr><td>admin</td><td>order.create</td></tr>
-              <tr><td>clerk</td><td>order.create</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">Role code</span><input class="ds-input" value="supervisor" /></label>
-          <label class="ds-check"><input type="checkbox" checked /> order.create</label>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="role-saved">Create role</button>
-        </div>
-        <p class="ds-spec">permission · Roles · roles.code · permissions.code · feature.md §1, §4</p>
-      </section>
-
-      <section class="ds-frame ds-frame-wide" data-screen="role-saved" hidden>
-        <h2 class="ds-frame-h">Role saved</h2>
-        <p class="ds-callout-ok">success</p>
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th>Role code</th><th>Permission codes</th></tr></thead>
-            <tbody>
-              <tr><td>admin</td><td>order.create</td></tr>
-              <tr><td>clerk</td><td>order.create</td></tr>
-              <tr><td>supervisor</td><td>order.create</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="assign">Assign roles</button>
-        </div>
-        <p class="ds-spec">permission · Roles · message success · feature.md §1</p>
-      </section>
-
-      <section class="ds-frame" data-screen="assign">
-        <h2 class="ds-frame-h">Assign roles</h2>
-        <p class="ds-frame-sub">An admin sends the list of role ids. The response is the roles currently attached.</p>
-        <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">User id</span><input class="ds-input" value="018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201" /></label>
-          <label class="ds-check"><input type="checkbox" checked /> admin · 018f2a6e-7b31-7c4a-8e11-6a0d9c3b1301</label>
-          <label class="ds-check"><input type="checkbox" /> clerk · 018f2a6e-7b31-7c4a-8e11-6a0d9c3b1302</label>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="assigned">Save roles</button>
-        </div>
-        <p class="ds-spec">permission · Assignment · PUT /users/{id}/roles · input: role ids · feature.md §1, §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="assigned" hidden>
-        <h2 class="ds-frame-h">Roles attached</h2>
-        <p class="ds-callout-ok">success</p>
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th>User id</th><th>Role code</th></tr></thead>
-            <tbody>
-              <tr><td>018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201</td><td>admin</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="allow">Check permission</button>
-        </div>
-        <p class="ds-spec">permission · Assignment · PUT /users/{id}/roles · output: roles currently attached · feature.md §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="allow">
-        <h2 class="ds-frame-h">Permission check</h2>
-        <p class="ds-frame-sub">A calling module sends sub and one permission code.</p>
-        <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">sub</span><input class="ds-input" value="018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201" /></label>
-          <label class="ds-field"><span class="ds-label">Permission code</span><input class="ds-input" value="order.create" /></label>
-        </div>
-        <div class="ds-actions">
-          <button class="ds-btn-primary" type="button" data-goto="allowed">Check</button>
-          <button class="ds-btn-ghost" type="button" data-goto="deny">Show the deny path</button>
-        </div>
-        <p class="ds-spec">permission · Check · GET /access-checks · feature.md §2, §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="allowed" hidden>
-        <h2 class="ds-frame-h">Allowed</h2>
-        <p class="ds-callout-ok">success</p>
-        <p class="ds-actions"><span class="ds-badge-ok">allowed: true</span></p>
-        <p class="ds-spec">permission · Check · GET /access-checks · data.allowed true · message success · feature.md §3</p>
-      </section>
-
-      <section class="ds-frame" data-screen="deny">
-        <h2 class="ds-frame-h">Denied</h2>
-        <p class="ds-frame-sub">No role, a missing permission code, a bad signature, or an expired access token. This feature does not issue a new token.</p>
-        <div class="ds-stack">
-          <label class="ds-field"><span class="ds-label">sub</span><input class="ds-input" value="018f2a6e-7b31-7c4a-8e11-6a0d9c3b1201" /></label>
-          <label class="ds-field"><span class="ds-label">Permission code</span><input class="ds-input" value="order.create" /></label>
-        </div>
-        <p class="ds-callout-ok">success</p>
-        <p class="ds-actions"><span class="ds-badge-danger">allowed: false</span></p>
-        <div class="ds-actions">
-          <button class="ds-btn-secondary" type="button" data-goto="allow">Back to check</button>
-        </div>
-        <p class="ds-spec">permission · Check · allowed false · PERM-default deny when the user has no role · expired access token denies and does not refresh · feature.md §2, §5, §6</p>
-      </section>
-
+      <div class="ds-catalog">
+        <article class="ds-card">
+          <h2 class="ds-card-h">Roles</h2>
+          <p class="ds-lead">Role codes and the permission codes attached to them, including the saved row.</p>
+          <div class="ds-actions"><a class="ds-btn-primary" href="roles.html">Open screen</a></div>
+          <p class="ds-spec">permission · Roles · roles.code · feature.md §1, §4</p>
+        </article>
+        <article class="ds-card">
+          <h2 class="ds-card-h">Assignment</h2>
+          <p class="ds-lead">Attach role ids to a user and show the roles currently attached.</p>
+          <div class="ds-actions"><a class="ds-btn-primary" href="assign.html">Open screen</a></div>
+          <p class="ds-spec">permission · Assignment · PUT /users/{id}/roles · feature.md §1, §3</p>
+        </article>
+        <article class="ds-card">
+          <h2 class="ds-card-h">Permission check</h2>
+          <p class="ds-lead">Allow or deny one permission code for a sub.</p>
+          <div class="ds-actions"><a class="ds-btn-primary" href="check.html">Open screen</a></div>
+          <p class="ds-spec">permission · Check · GET /access-checks · feature.md §2, §3</p>
+        </article>
+      </div>
     </main>
   </div>
-  
-<script>
-  const frames = document.querySelectorAll("[data-screen]");
-  function show(id) {
-    frames.forEach((el) => { el.hidden = el.getAttribute("data-screen") !== id; });
-    document.querySelectorAll("[data-goto]").forEach((btn) => {
-      btn.setAttribute("aria-current", btn.getAttribute("data-goto") === id ? "step" : "false");
-    });
-  }
-  document.body.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-goto]");
-    if (!target) return;
-    event.preventDefault();
-    show(target.getAttribute("data-goto"));
-  });
-  if (frames.length) show(frames[0].getAttribute("data-screen"));
-</script>
 
 </body>
 </html>

@@ -32,11 +32,11 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md`. Delete `coding_convention_proposal.md` |
 | Design-system proposal written | `design_system.status` stays `open` |
 | Design-system review copy written | `B-design-system/design-system.md` with `Status: open`, plus `theme.css` and `catalog.html`. Sections stay `pending`. Keep `design_system_proposal.md` |
-| Design-system review edit | That section and `theme.css` when needed, `catalog.html`, W resync of every `ui-preview/*.html` (theme + `ds-meta`), `ui.stale` those ids, drop from `ui.delivered`. Increment `design_system.review_rounds` |
+| Design-system review edit | That section and `theme.css` when needed, `catalog.html`, W resync of every `ui-preview/**/*.html` (theme + `ds-meta`), `ui.stale` those ids, drop from `ui.delivered`. Increment `design_system.review_rounds` |
 | Design system accepted or deferred | `design_system.status`, and `B-design-system/design-system.md`. Delete `design_system_proposal.md` |
 | Main-layout proposal written | `layout.status` stays `open` |
 | Main-layout review copy written | `C-main-layout/main-layout.md` with `Status: open`, plus `main-layout.html`. Sections stay `pending`. Keep `main_layout_proposal.md` |
-| Main-layout review edit | That section, and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into post-login `ui-preview/*.html` and marks those ids `ui.stale`. Increment `layout.review_rounds` |
+| Main-layout review edit | That section, and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into every post-login file under `ui-preview/<id>/` and marks those ids `ui.stale`. Increment `layout.review_rounds` |
 | Main layout accepted or deferred | `layout.status`, and `C-main-layout/main-layout.md`. Delete `main_layout_proposal.md` |
 | Module menu answered | `layout.nav_asked` for that module id. **Add** updates the menu in `main-layout.md` and `main-layout.html` only |
 | Preview files written | `ui.status: review`, `interactive.next_role: user_ui_review` |
@@ -148,7 +148,7 @@ artifacts:
       final: "artifacts/03-modules/M01-auth-rbac/features/auth/feature.md"
       test_draft: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios_draft.md"
       test_final: "artifacts/03-modules/M01-auth-rbac/features/auth/test_scenarios.md"
-      preview: "artifacts/03-modules/M01-auth-rbac/ui-preview/auth.html"
+      preview: "artifacts/03-modules/M01-auth-rbac/ui-preview/auth/"
 
 stale:
   is_stale: false
@@ -504,7 +504,7 @@ Post-login contextual mock. Tokens and components come from the design system. S
 
 `Status: deferred` does not block scope or module design. `Layout: resume` sets the index back to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `C-main-layout/`, and marks existing post-login preview ids `ui.stale`. `Layout: revise` sets status back to `open`, keeps `C-main-layout/`, resets `review_rounds` to 0, and asks `mod_layout_review`.
 
-A navigation-only review edit rewrites the menu on `main-layout.html` and does not mark `ui.stale`. A regions edit that changes what the content area must contain copies the sidebar and top bar into existing post-login `ui-preview/*.html` and marks those ids `ui.stale`.
+A navigation-only review edit rewrites the menu on `main-layout.html` and does not mark `ui.stale`. A regions edit that changes what the content area must contain copies the sidebar and top bar into every existing post-login file under `ui-preview/<id>/` and marks those ids `ui.stale`.
 
 ## main_layout_proposal.md
 
@@ -512,15 +512,19 @@ Temporary. A writes it only when `platform.ready` is true, the contract and conv
 
 ## ui-preview
 
-One module. Written by W after design finals, and only when the design system is `accepted`. Paths: `ui-preview/index.html` and `ui-preview/<id>.html` for each selected in-scope feature. `<id>` is the English feature id. Do not prefix the file name with the module code. A deferred feature has no page. Each page opens with `ds-banner`, then `ds-meta` (module, feature on feature pages, preview path, `P-frontend-style`, source links, spec precedence), then the title block.
+One module. Written by W after design finals, and only when the design system is `accepted`. The module hub is `ui-preview/index.html`. Each selected in-scope feature is the folder `ui-preview/<id>/`. `<id>` is the English feature id. Do not prefix the folder with the module code. A deferred feature has no folder. `ui.delivered`, `ui.stale`, and `ui.skipped` stay lists of feature ids. A candidate is missing when `ui-preview/<id>/index.html` is missing.
 
-A page opens its screens with a **usage-scenario strip**: `ds-steps` and one `ds-step` per user task, in dependency order taken from mục 1, mục 2, mục 3, and mục 6. A later step uses only an entity an earlier step creates. Then a **screen-complete** sequence of `ds-frame` screens for every step the feature already names — not one placeholder frame per node. When the step implies them, include concrete list or index, create, edit, delete confirm, detail, empty state, validation, and toast or banner frames with real labels, fields, columns, and sample data. Sample rows continue: a later frame shows the entity an earlier frame created. Each failure or alternate branch gets its own frame. A task the design does not name is a gap step and has no frame. Fields, operations, and messages come from that feature and, when accepted, from `api_contract.md`. The on-screen error text is the client-safe `message`. The code stays in the `ds-spec` line, which also cites the scenario step. Markup uses `ds-*` classes only. A dialog uses `ds-dialog-header`, `ds-dialog-body`, and `ds-dialog-footer` from the kit. Do not set a margin on a field or a cell padding outside `ds-table`. Sample values are labeled as samples and use columns the feature already names. Sketches that omit a named screen, break step order, or collapse distinct surfaces into one generic panel are incomplete and belong in `redraw`.
+`ui-preview/<id>/index.html` is the scenario map. It opens with `ds-banner`, then `ds-meta` (module, feature, preview path, `P-frontend-style`, source links, spec precedence), then the title, then a **usage-scenario strip**: `ds-steps` and one `ds-step` per user task, in dependency order taken from mục 1, mục 2, mục 3, and mục 6. A later step uses only an entity an earlier step creates. Each step that has a screen links to that screen file. A task the design does not name is a gap step and has no file.
 
-When `layout.status` is `accepted`, a post-login feature page copies the sidebar and the top bar from `C-main-layout/main-layout.html` and places its frames in the content area. `ds-banner` and `ds-meta` stay above that chrome. Pre-login features do not copy the sidebar. The default pre-login ids are `auth`, `login`, and `password`. A `feature.md` that states the screens are after login is wrapped. A `feature.md` that states they are before login is not. When the layout is `deferred`, each preview page stands alone.
+One HTML file per distinct screen the feature names. The file name is short English kebab-case for that screen (`sign-in.html`, `roles.html`). Do not repeat the feature id or the module code in the file name. Empty, validation, success, error, and confirm states of that screen stay in the same file as frames. Do not write one file per state. A link from one screen to another is an `href` to the sibling file. Each screen file opens with `ds-banner`, then `ds-meta`, then the title, then the frames for that screen. When the step implies them, include concrete list or index, create, edit, delete confirm, detail, empty state, validation, and toast or banner frames with real labels, fields, columns, and sample data. Sample rows continue: a later screen shows the entity an earlier screen created. Each failure or alternate branch of that screen gets its own frame. Fields, operations, and messages come from that feature and, when accepted, from `api_contract.md`. The on-screen error text is the client-safe `message`. The code stays in the `ds-spec` line, which also cites the scenario step. Markup uses `ds-*` classes only. A dialog uses `ds-dialog-header`, `ds-dialog-body`, and `ds-dialog-footer` from the kit. Do not set a margin on a field or a cell padding outside `ds-table`. Sample values are labeled as samples and use columns the feature already names. Sketches that omit a named screen, break step order, or collapse distinct surfaces into one generic panel are incomplete and belong in `redraw`.
 
-The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec.
+A screen file links one level deeper than the module hub: `../../features/<id>/feature.md`, `../../module_overview.md`, and `../../../B-design-system/` (and `../../../A-foundation/`, `../../../C-main-layout/` when those files exist). The feature index uses the same depth. The module hub stays at `ui-preview/index.html` and links to `ui-preview/<id>/index.html`.
 
-When `theme.css` or `design-system.md` changes, W resyncs every existing preview in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those ids on `ui.stale`, and removes them from `ui.delivered`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw from `feature.md` when class markup must change.
+When `layout.status` is `accepted`, every post-login file in the folder copies the sidebar and the top bar from `C-main-layout/main-layout.html` and places its frames in the content area. `ds-banner` and `ds-meta` stay above that chrome. Pre-login features do not copy the sidebar. The default pre-login ids are `auth`, `login`, and `password`. A `feature.md` that states the screens are after login is wrapped. A `feature.md` that states they are before login is not. When the layout is `deferred`, each preview page stands alone.
+
+The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A redraw replaces `ui-preview/<id>/` and deletes screen files the feature no longer names. The module hub stays. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec.
+
+When `theme.css` or `design-system.md` changes, W resyncs every existing `ui-preview/**/*.html` in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those feature ids on `ui.stale`, and removes them from `ui.delivered`. Tailwind still pastes `theme.css` into each file, because the browser build rejects a local `@import`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw of the folder from `feature.md` when class markup must change.
 
 ## choice_proposal.md
 

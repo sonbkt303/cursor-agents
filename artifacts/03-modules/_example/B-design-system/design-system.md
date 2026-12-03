@@ -92,19 +92,21 @@ Open [`catalog.html`](catalog.html) in a browser. It loads `@tailwindcss/browser
 
 ### Naming and layout
 
-One module job owns one folder `<Mxx>-<slug>/`. Flow previews live in `ui-preview/`. File names use the English feature id only: `ui-preview/<id>.html`. Do not prefix the file name with the module code; the parent folder already identifies the module. The hub page is `ui-preview/index.html`.
+One module job owns one folder `<Mxx>-<slug>/`. Flow previews live in `ui-preview/`. Each feature is a folder named with the English feature id only: `ui-preview/<id>/`. Do not prefix the folder with the module code; the parent folder already identifies the module. The module hub is `ui-preview/index.html`. `ui-preview/<id>/index.html` is the scenario map. Each other file is one screen, in short English kebab-case (`sign-in.html`, `roles.html`). States of that screen stay in the same file.
 
-Every preview page places `ds-banner`, then one `ds-meta` block, then `ds-kicker` / `ds-title` / `ds-lead`. Feature pages link to `../features/<id>/feature.md`, `../module_overview.md`, and the project gates under `../../` when those files exist. The **Feature** row names the job feature id and the feature title from `feature.md`. The **Spec** row states that `feature.md` wins. `index.html` omits the feature row and describes the `<id>.html` pattern instead.
+Every preview page places `ds-banner`, then one `ds-meta` block, then `ds-kicker` / `ds-title` / `ds-lead`. Files inside `ui-preview/<id>/` link to `../../features/<id>/feature.md`, `../../module_overview.md`, and the project gates under `../../../` when those files exist. The module hub stays one level shallower. The **Feature** row names the job feature id and the feature title from `feature.md`. The **Spec** row states that `feature.md` wins. The module `index.html` omits the feature row and describes the `ui-preview/<id>/` pattern instead.
 
 Feature flows for this sample:
 
-- [`../M01-auth-rbac/ui-preview/auth.html`](../M01-auth-rbac/ui-preview/auth.html) — sign-in, rejected sign-in, issued tokens, change password, sessions, revoke
-- [`../M01-auth-rbac/ui-preview/permission.html`](../M01-auth-rbac/ui-preview/permission.html) — roles, assignment, allow, deny
+- [`../M01-auth-rbac/ui-preview/auth/index.html`](../M01-auth-rbac/ui-preview/auth/index.html) — sign-in, change password, sessions
+- [`../M01-auth-rbac/ui-preview/permission/index.html`](../M01-auth-rbac/ui-preview/permission/index.html) — roles, assignment, permission check
 
-Each feature page opens with a usage-scenario strip (`ds-steps` / `ds-step`) in dependency order, then is **screen-complete** for every step the feature names: list, create, edit, delete confirm, detail, empty, validation, toast or banner, each as its own `ds-frame` with concrete labels and sample data. Sample rows continue from one frame to the next. A step the feature does not name is a gap on the strip and has no frame. Each frame cites the scenario step and the feature section it came from. Fields and messages come from that feature and from `api_contract.md`. The on-screen error text is the client-safe `message`. The code and the implementer meaning stay in `ds-spec`.
+`ui-preview/<id>/index.html` opens with a usage-scenario strip (`ds-steps` / `ds-step`) in dependency order. Each step links to its screen file. That file is **screen-complete** for the step: list, create, edit, delete confirm, detail, empty, validation, toast or banner, each as its own `ds-frame` inside the file, with concrete labels and sample data. Sample rows continue from one screen file to the next. A step the feature does not name is a gap on the strip and has no file. Each frame cites the scenario step and the feature section it came from. Fields and messages come from that feature and from `api_contract.md`. The on-screen error text is the client-safe `message`. The code and the implementer meaning stay in `ds-spec`.
 
-A dialog on a feature page uses the header, body, and footer classes. A table uses `ds-table` and does not set its own cell padding. Buttons pick a size class when the screen needs sm or lg.
+A dialog on a screen file uses the header, body, and footer classes. A table uses `ds-table` and does not set its own cell padding. Buttons pick a size class when the screen needs sm or lg.
 
-The post-login chrome is not chosen here. [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html) is the contextual mock: sidebar, top bar, and sample content. A post-login flow preview copies that sidebar and top bar. Sign-in stays outside it.
+When `theme.css` changes, copy it into every `ui-preview/**/*.html`. Tailwind pages paste the file. They do not link it.
+
+The post-login chrome is not chosen here. [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html) is the contextual mock: sidebar, top bar, and sample content. Every post-login file in a feature folder copies that sidebar and top bar. Sign-in stays outside it.
 
 The product UI is built later on React 19, Vite 6, and Tailwind CSS 4. It maps these `ds-*` classes and these `@theme` tokens. This HTML is the flow and the component inventory.
