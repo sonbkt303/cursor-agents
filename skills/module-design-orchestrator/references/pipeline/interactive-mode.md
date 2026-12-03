@@ -17,6 +17,8 @@ preconditions + hashes
   → [convention proposal → one question per section → review file → satisfied or defer]
   → [ask: define UI design system?]                                             # skip when accepted or deferred
   → [design-system proposal → one question per section → review files → satisfied or defer]
+  → [ask: draw post-login main layout?]                                     # only when the design system is accepted; skip when accepted, deferred, or the design system was deferred
+  → [main-layout proposal → one question per section → review mock → satisfied or defer]
   → [user: module, with one recommendation]
   → [user: features + optional note]
   → ModuleDesignJob
@@ -26,6 +28,7 @@ preconditions + hashes
   → [S when security.required and the gate would pass] → Checkpoint
   → [summary + user: approve / feedback] → Checkpoint
   → W (design finals) → Checkpoint
+  → [ask: add this module to the main-layout menu?]                             # once, when the layout is accepted and this module is not in nav_asked
   → [user: flow preview, when the design system is accepted and a candidate remains]
   → W (ui-preview HTML) → Checkpoint
   → [user: preview matches the feature?]
@@ -46,7 +49,7 @@ consistency scan
 
 This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
 
-Platform, the API contract, conventions, and the design system are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features.
+Platform, the API contract, conventions, the design system, and the main layout are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features. The main layout is asked only after the design system is accepted.
 
 Design feedback returns to A, then V, then S when required, then the user again. That path resets `retry.architecture` to 0. It edits the row that owns the decision. It does not open the choices form again and does not copy the value into a second file.
 
@@ -79,9 +82,16 @@ Emit **at most one** primary deliverable per turn:
 | Design-system go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module` |
 | Design-system proposal | `design_system_proposal.md` only |
 | Design-system answers | `index.yaml`. **Other** rewrites that section of the proposal only |
-| Design-system review copy | `design-system/design-system.md`, `theme.css`, and `catalog.html`. Delete the proposal |
+| Design-system review copy | `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`. Delete the proposal |
 | Design-system review edit | That section and `theme.css` when needed, `catalog.html`, **W resync of every `ui-preview/*.html`** (`theme.css` inline/link + `ds-meta`), add those feature ids to `ui.stale`, drop from `ui.delivered`. Increment `design_system.review_rounds` |
-| Design-system confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_module` |
+| Design-system confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_layout_next` when the design system was accepted and the layout is open. A deferred design system skips the layout and asks `mod_module` |
+| Main-layout go-ahead | No file. `start` leads to the proposal. `defer` records `deferred` and asks `mod_module`. Not asked when the design system is deferred |
+| Main-layout proposal | `main_layout_proposal.md` only |
+| Main-layout answers | `index.yaml`. **Other** rewrites that section of the proposal only |
+| Main-layout review copy | `C-main-layout/main-layout.md` and `main-layout.html`. Delete the proposal |
+| Main-layout review edit | That section and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into post-login previews and marks those ids `ui.stale`. Increment `layout.review_rounds` |
+| Main-layout confirm | `Status: accepted` or `deferred`, then the consistency gate. If it does not ask, ask `mod_module` |
+| Module menu | After design finals, once per module when the layout is accepted. **Add** updates the mock menu only |
 | Preview files | `ui-preview/index.html` and `ui-preview/<id>.html` + `## Checkpoint` |
 | Preview review | `yes` delivers those ids. A mismatch rewrites the HTML from `feature.md`. A wrong business flow returns to A |
 | Scope | Module recommendation, then the feature breakdown, then AskQuestion, then `job.yaml`, `index.yaml`, `## ModuleDesignJob`, `## Checkpoint` |
@@ -89,7 +99,7 @@ Emit **at most one** primary deliverable per turn:
 | Choices answered | `job.yaml` `choices.*` + `## Checkpoint` |
 | A | drafts + sync `job.yaml` + `## Checkpoint` |
 | V | `review_report.md` + sync `job.yaml` (`review.*`) + `## Checkpoint` |
-| S | `security_report.md` + `## Checkpoint` |
+| S | sync `job.yaml` `security.verdict` + `## Checkpoint`. No file |
 | User approve / feedback | Update `user_gate` + `## Checkpoint` |
 | W | design finals + remove design drafts (unless keep) + `## Checkpoint`, then the consistency gate. Preview and test questions wait until that gate is `clear` or `stopped` |
 | Test draft | `features/<id>/test_scenarios_draft.md` for each selected id + `## Checkpoint` |
@@ -106,12 +116,13 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - When platform is open: one question per open row, the frontend question while that group is undecided, then the review question on `platform_decisions.md`, then the API-contract question
 - When the contract is open: one question per open section, then the review question on `api_contract.md`, then the coding-convention question
 - When conventions are open: one question per open section, then the review question on `coding_conventions.md`, then the design-system question
-- When the design system is open: one question per open section, then the review question on `design-system/design-system.md`
+- When the design system is open: one question per open section, then the review question on `B-ui-design-system/design-system.md`, then the main-layout question when that accept left `layout.status` open
+- When the design system is accepted and the main layout is open: one question per open section, then the review question on `C-main-layout/main-layout.html`
 - Before the job file: one recommended module, then the feature breakdown, then scope. Do not mark scope resolved from a host guess
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
 - After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
 - After an accept listed in `consistency.md`: the consistency form when a break remains. Preview and test questions wait until that gate is `clear` or `stopped`
-- After design finals, when the consistency gate is `clear` or `stopped`, the design system is accepted, and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
+- After design finals, when the consistency gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`: `mod_layout_nav_add`. Then, when the design system is accepted and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -123,13 +134,14 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Mode**: interactive
 **Job**: `<job_id>` or `(none)` before a module is chosen
 **Module**: `<Mxx> <slug>` or `(none)`
-**Completed**: platform | contract | conventions | design_system | scope | A | V | S | ...
-**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | user_consistency | done | blocked_on_source
+**Completed**: platform | contract | conventions | design_system | layout | scope | A | V | S | ...
+**Next**: platform | user_platform | user_platform_review | user_contract_next | contract | user_contract | user_contract_review | user_platform_next | conventions | user_conventions | user_conventions_review | user_design_system_next | design_system | user_design_system | user_design_system_review | user_layout_next | layout | user_layout | user_layout_review | user_layout_nav | user_scope | user_choices | A | V | S | user_review | W | user_ui | ui_write | user_ui_review | user_tests | test_draft | user_test_review | test_write | user_consistency | done | blocked_on_source
 **Scope**: <in_scope ids> · deferred <ids> · note `<scope.note or none>`
 **Platform**: ready | open
 **Contract**: accepted | deferred | open
 **Conventions**: accepted | deferred | open
 **Design system**: accepted | deferred | open
+**Layout**: accepted | deferred | open
 **Choices**: resolved | open
 **UI**: open | drafting | review | skipped | completed | (none before design W, or while the design system is deferred)
 **Tests**: open | drafting | review | skipped | completed | (none before the preview step finishes)
@@ -177,17 +189,22 @@ Resume from job.yaml.
 | `user_conventions_review` | Đọc `coding_conventions.md`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
 | `user_design_system_next` | Chọn Làm design system, Để sau, hoặc Dừng. |
 | `design_system` | Architecture viết `design_system_proposal.md` theo `P-frontend-style` đã chốt. Gửi khối Resume với `Output dir: artifacts/03-modules`. |
-| `user_design_system` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `design-system/` được ghi và form hỏi đã hài lòng chưa. |
-| `user_design_system_review` | Đọc `design-system/design-system.md` và `catalog.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
+| `user_design_system` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `B-ui-design-system/` được ghi và form hỏi đã hài lòng chưa. |
+| `user_design_system_review` | Đọc `B-ui-design-system/design-system.md` và `catalog.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục. |
+| `user_layout_next` | Chọn Dựng main layout, Để sau, hoặc Dừng. Chỉ khi design system đã chốt. |
+| `layout` | Architecture viết `main_layout_proposal.md` (regions, navigation, context). Gửi khối Resume với `Output dir: artifacts/03-modules`. |
+| `user_layout` | Mỗi mục còn mở: giữ đề xuất, phương án kia, hoặc Other. Khi đủ mục, `C-main-layout/` được ghi và form hỏi đã hài lòng chưa. |
+| `user_layout_review` | Mở `C-main-layout/main-layout.html`. Chọn Hài lòng, Chưa, Để sau, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu tên mục (`regions`, `navigation`, hoặc `context`). |
+| `user_layout_nav` | Chọn Thêm vào menu hoặc Không thêm. Chỉ sửa trang mock. |
 | `user_scope` | Đọc module được đề xuất, rồi chọn trên form. Feature không chọn là deferred. Ghi chú nằm ở câu hỏi riêng và không đổi danh sách feature. |
 | `user_choices` | Đọc từng dòng còn mở. Chọn đề xuất, phương án kia, hoặc Để chưa chốt. Không hỏi lại stack đã chốt hoặc API contract. |
 | `A` | Architecture viết `module_overview_draft.md` và `feature_draft.md` cho từng feature in_scope. Gửi khối Resume ở trên. |
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
-| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Chạy cổng consistency trước. Chỉ khi cổng đó `clear` hoặc `stopped`: nếu design system `accepted` và còn preview candidate thì hỏi `mod_ui_preview`; nếu không thì hỏi test khi còn candidate. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Chạy cổng consistency trước. Chỉ khi cổng đó `clear` hoặc `stopped`: nếu main layout `accepted` và module chưa có trong `nav_asked` thì hỏi `mod_layout_nav_add`; nếu design system `accepted` và còn preview candidate thì hỏi `mod_ui_preview`; nếu không thì hỏi test khi còn candidate. |
 | `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
-| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). Trước các màn là **dải kịch bản** (`ds-steps`) theo thứ tự phụ thuộc trong `feature.md`. Mỗi bước design đã có thì **đủ màn**: list, tạo/sửa, xóa, chi tiết, empty, validation, toast/banner. Dữ liệu mẫu nối giữa các màn. Bước design chưa có là lỗ, không có màn. Sau `ds-banner` có `ds-meta`. Trang chỉ dùng class `ds-*`. Dialog dùng header, body, footer. Bảng dùng padding của `ds-table`. Không đặt margin riêng trên field. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
+| `ui_write` | Writer ghi `ui-preview/index.html` và `ui-preview/<id>.html` (tên file chỉ là `<id>.html`). Trước các màn là **dải kịch bản** (`ds-steps`) theo thứ tự phụ thuộc trong `feature.md`. Mỗi bước design đã có thì **đủ màn**: list, tạo/sửa, xóa, chi tiết, empty, validation, toast/banner. Dữ liệu mẫu nối giữa các màn. Bước design chưa có là lỗ, không có màn. Sau `ds-banner` có `ds-meta`. Khi main layout đã chốt, màn sau login giữ sidebar và thanh trên của `main-layout.html`, chỉ vẽ feature trong vùng nội dung. Màn trước login không gắn sidebar đó. Trang chỉ dùng class `ds-*`. Dialog dùng header, body, footer. Bảng dùng padding của `ds-table`. Không đặt margin riêng trên field. Tailwind thì nhúng `theme.css` vào style `text/tailwindcss`. |
 | `user_ui_review` | Mở HTML. Chọn Khớp, Sai thứ tự hoặc thiếu màn, Design thiếu bước hoặc luồng sai, hoặc Dừng. Luồng sai hoặc bước còn thiếu quay về Architecture và sửa `feature.md`. |
 | `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
 | `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt. Mỗi thẻ là một kết quả quan sát được, một operation, xếp main flow, minor flow, hoặc edge case, theo thứ tự phụ thuộc mục 1. Chưa gắn CSS. Gửi khối Resume ở trên. |
@@ -209,10 +226,14 @@ Only if `AskQuestion` cannot run:
 - `Accept conventions` — set `coding_conventions.md` to `Status: accepted`
 - `Defer conventions` — set `conventions.status` to `deferred` and continue to the design-system question
 - `Conventions: resume` — set `conventions.status` to `open` and return to the convention proposal
-- `Accept design system` — set `design-system/design-system.md` to `Status: accepted`
-- `Defer design system` — set `design_system.status` to `deferred` and continue to scope
-- `Design system: resume` — set `design_system.status` to `open`, delete `design-system/`, and return to the proposal. Add existing preview ids to `ui.stale` on the module job when one exists
-- `Design system: revise` — set `design_system.status` and file `Status` to `open`, keep `design-system/` and `ui-preview/`, reset `design_system.review_rounds` to 0, and ask `mod_design_system_review`. After `yes`, when `ui.stale` is non-empty, continue at `mod_ui_preview` (same turn)
+- `Accept design system` — set `B-ui-design-system/design-system.md` to `Status: accepted`
+- `Defer design system` — set `design_system.status` to `deferred`, do not ask the main layout, and continue to scope
+- `Design system: resume` — set `design_system.status` to `open`, delete `B-ui-design-system/`, and return to the proposal. Add existing preview ids to `ui.stale` on the module job when one exists
+- `Design system: revise` — set `design_system.status` and file `Status` to `open`, keep `B-ui-design-system/` and `ui-preview/`, reset `design_system.review_rounds` to 0, and ask `mod_design_system_review`. After `yes`, when `ui.stale` is non-empty, continue at `mod_ui_preview` (same turn)
+- `Accept main layout` — set `C-main-layout/main-layout.md` to `Status: accepted`
+- `Defer main layout` — set `layout.status` to `deferred` and continue to scope. Does not apply when the design system is deferred; that path never asks this gate
+- `Layout: resume` — set `layout.status` to `open`, delete `C-main-layout/`, and return to the proposal. Add existing post-login preview ids to `ui.stale`
+- `Layout: revise` — set `layout.status` and file `Status` to `open`, keep `C-main-layout/` and `ui-preview/`, reset `layout.review_rounds` to 0, and ask `mod_layout_review`
 - `Draw preview` — select every current preview candidate and continue at `ui_write`
 - `Draw preview: auth, permission` — select those ids. Any other current candidate is skipped
 - `Skip preview` — append the current candidates to `ui.skipped` and continue to the test question
@@ -220,7 +241,7 @@ Only if `AskQuestion` cannot run:
 - `Redraw preview: auth` — the picture does not match `feature.md`. Rewrite that HTML only
 - `Revise flow: auth` — the business flow is wrong. Return to A. Do not treat the HTML as the spec
 - `Accept recommended choices` — copy every choice-proposal row as recommended
-- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred
+- `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `B-ui-design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it to `open` and delete `C-main-layout/` after the new platform file is confirmed. A `deferred` layout stays deferred
 - `Approve writer` — gate OK and proceed to W
 - `Revise design: <feedback>` — retry A (does not increment `retry.architecture`)
 - `Revise technical overview: <feedback>` — write the upstream request and stop
@@ -236,7 +257,7 @@ Only if `AskQuestion` cannot run:
 
 ## Choices
 
-When `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
+When `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, the main layout is `accepted` or `deferred` or the design system is `deferred`, scope is resolved, and `choices.resolved` is false, the next A turn writes `choice_proposal.md` only. Questions and where each answer is stored: [`user-question-pack.md`](user-question-pack.md).
 
 `Open: none` sets `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. No form. Next is the design turn.
 
@@ -246,7 +267,7 @@ Adding an `in_scope` feature that is missing from `choices.for_features` sets `c
 
 ## Platform rows
 
-When `platform.ready` is false and the review copy is not already waiting, A writes `platform_proposal.md` only. The proposal has a section for each `open` row, grouped Infra, Backend, then Frontend. The Frontend group is included while `platform.frontend` is `undecided` or `yes`, and omitted when it is `deferred`. Questions, **Other**, and the three-rewrite cap: [`user-question-pack.md`](user-question-pack.md). Rounds live on `index.yaml`, per row. Picking the recommendation or the other option does not increment the round. **Other** does.
+When `platform.ready` is false and the review copy is not already waiting, A writes `A-foundation/platform_proposal.md` only. The proposal has a section for each `open` row, grouped Infra, Backend, then Frontend. The Frontend group is included while `platform.frontend` is `undecided` or `yes`, and omitted when it is `deferred`. Questions, **Other**, and the three-rewrite cap: [`user-question-pack.md`](user-question-pack.md). Rounds live on `index.yaml`, per row. Picking the recommendation or the other option does not increment the round. **Other** does.
 
 A fourth **Other** on the same row does not call A. Stop, summarize the open rows, and offer the current recommendation or abort.
 
@@ -254,20 +275,26 @@ When no required row is `open` and at least one row is `pending`, the host write
 
 ## API contract
 
-When `platform.ready` is true, the user chose `start`, and `contract.status` is `open`, the next A turn writes `api_contract_proposal.md` only. With no further description the recommended body is `error`, `data`, `message`, and `detail`: success has `error` null and `message` `success`, and a failure uses `auth_001` or `common_001` instead of a descriptive code. The host then writes `api_contract.md` for review and asks `mod_contract_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the coding-convention question when conventions are still `open`, and otherwise asks the module question. Review does not score either file. The design turn cites an accepted contract and does not invent a second envelope.
+When `platform.ready` is true, the user chose `start`, and `contract.status` is `open`, the next A turn writes `A-foundation/api_contract_proposal.md` only. With no further description the recommended body is `error`, `data`, `message`, and `detail`: success has `error` null and `message` `success`, and a failure uses `auth_001` or `common_001` instead of a descriptive code. The host then writes `A-foundation/api_contract.md` for review and asks `mod_contract_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the coding-convention question when conventions are still `open`, and otherwise asks the module question. Review does not score either file. The design turn cites an accepted contract and does not invent a second envelope.
 
 ## Conventions
 
-When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `coding_convention_proposal.md` only. The host then writes `coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
+When `platform.ready` is true, the contract is `accepted` or `deferred`, the user chose `start`, and `conventions.status` is `open`, the next A turn writes `A-foundation/coding_convention_proposal.md` only. The host then writes `A-foundation/coding_conventions.md` for review and asks `mod_conventions_review`. Confirm sets `accepted`. Defer sets `deferred`. Either one asks the module question next. Review does not score either file. The design turn does not copy conventions into a feature.
 
 
 ## Design system
 
-When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `design-system/` when every section is `pending`. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
+When `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, the user chose `start`, and `design_system.status` is `open`, the next A turn writes `B-ui-design-system/design_system_proposal.md` only. Sections are Tokens, Components, and Preview. The proposal follows `P-frontend-style` and does not choose a stack row. Tailwind uses that major's `@theme` and `ds-*` classes. Any other style, including a deferred frontend, uses the same `ds-*` names as plain CSS. The host writes `B-ui-design-system/` when every section is `pending`. Components follow the minimum kit in `job-schema.md` (logo, type scale, button sizes, dialog header/body/footer, toast, table cell padding, four spacing steps). `catalog.html` renders every variant. There is still one question for Components, not one question per part.
+
+## Main layout
+
+When the design system is `accepted`, the user chose `start`, and `layout.status` is `open`, the next A turn writes `C-main-layout/main_layout_proposal.md` only. Sections are Regions, Navigation, and Context. The host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`. The HTML is the page the user reviews: sidebar, top bar, and sample content in the main area. Sample content is not a feature spec. Pre-login screens are not on the page. Markup uses `ds-*` only. A missing class goes back to the design system. Confirm sets `accepted`. Defer sets `deferred` and does not block module design. A deferred design system never asks this step. Review does not score these files.
+
+After Writer finishes a module and the layout is `accepted`, ask once whether to add that module's name to the menu. That edit updates the mock only.
 
 ## Flow preview
 
-When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md`. The page starts with a usage-scenario strip in dependency order, then **screen-complete** HTML for each step the design names (list, create, edit, delete confirm, detail, empty, validation, toast or banner — concrete fields and copy, sample data continuing across frames). A step the design does not name is a gap and has no screen. The page uses `ds-*` only, including dialog header, body, and footer, and the table cell padding from the kit. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
+When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes `ui-preview/<id>.html` from that feature's `feature.md`. The page starts with a usage-scenario strip in dependency order, then **screen-complete** HTML for each step the design names (list, create, edit, delete confirm, detail, empty, validation, toast or banner — concrete fields and copy, sample data continuing across frames). A step the design does not name is a gap and has no screen. The page uses `ds-*` only, including dialog header, body, and footer, and the table cell padding from the kit. When the main layout is accepted, a post-login page copies its sidebar and top bar and draws the feature in the content area. Pre-login pages do not. A Tailwind style inlines `theme.css` and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
 
 When the design system changes after previews exist, W resyncs `theme.css` and `ds-meta` on every preview file in the same turn as the edit, marks those ids `ui.stale`, and drops them from `ui.delivered`. After the user accepts the design system again, ask `mod_ui_preview` when stale ids remain so W can redraw markup from `feature.md` with the updated `ds-*` set.
 
@@ -301,4 +328,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for an open platform row, open conventions, an open design system, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the consistency form when a break remains, then for the test question and the test-draft review before `status: completed`.
+Same order. Still **pause** for an open platform row, open conventions, an open design system, an open main layout when the design system is accepted, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the consistency form when a break remains, then for the test question and the test-draft review before `status: completed`.

@@ -65,32 +65,7 @@ Invoke: `@technical-overview-orchestrator` or `@orchestrator` + `Pipeline: Techn
 
 Detail SSoT: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
 
-```text
-artifacts/03-modules/
-  index.yaml                       # platform rows, API contract, convention status, module list
-  platform_decisions.md
-  platform_proposal.md             # only while the stack rows are still being chosen
-  api_contract.md                  # review, accepted, or deferred. Review does not score this file
-  api_contract_proposal.md         # only while contract sections are still being chosen
-  coding_conventions.md            # review, accepted, or deferred. Review does not score this file
-  coding_convention_proposal.md    # only while convention sections are still being chosen
-  M01-auth-rbac/
-    job.yaml
-    choice_proposal.md             # open parameters; kept after delivery
-    module_overview_draft.md       # ephemeral — deleted after W (default)
-    review_report.md
-    security_report.md             # when a feature touches identity or access
-    module_overview.md
-    features/
-      auth/                        # English folder
-        feature_draft.md           # ephemeral — deleted after W
-        feature.md
-        test_scenarios.md          # after the user accepts the test question
-      permission/                  # only when in_scope
-        feature.md
-```
-
-One job, one module. Source: `artifacts/02-technical-overview/technical_overview.md` when that job is `completed`. A deferred feature has no folder. Feature folder names are English ids (`auth`, `permission`), not a transliteration of the section 4.1 group name. Design files inside the folder are `feature.md` and `feature_draft.md`. `test_scenarios.md` is added after the user accepts the test question.
+Shared gates are `A-foundation/`, `B-ui-design-system/`, and `C-main-layout/`. Each module is an `Mxx-slug/` folder. One job, one module. Source: `artifacts/02-technical-overview/technical_overview.md` when that job is `completed`. A deferred feature has no folder. Feature folder names are English ids (`auth`, `permission`), not a transliteration of the section 4.1 group name. Design files inside the folder are `feature.md` and `feature_draft.md`. `test_scenarios.md` is added after the user accepts the test question.
 
 Filled sample of the tree: [`03-modules/_example/README.md`](03-modules/_example/README.md). That is not a running job.
 

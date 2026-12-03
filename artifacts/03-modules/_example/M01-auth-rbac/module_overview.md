@@ -280,7 +280,7 @@ h3 { margin-top: 1.25em; color: #24292f; }
 
 This module owns identity, passwords, sessions, roles, and permissions. Other modules ask “does this person have this permission?” and do not store passwords themselves. Monitoring stays deferred: the entity name exists, and there is no table yet.
 
-Platform IDs: `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, `P-frontend`, `P-frontend-build`, `P-frontend-style`. Values stay in [`platform_decisions.md`](../platform_decisions.md). JSON envelopes stay in [`api_contract.md`](../api_contract.md).
+Platform IDs: `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, `P-frontend`, `P-frontend-build`, `P-frontend-style`. Values stay in [`platform_decisions.md`](../A-foundation/platform_decisions.md). JSON envelopes stay in [`api_contract.md`](../A-foundation/api_contract.md).
 
 </div>
 
@@ -294,7 +294,7 @@ Platform IDs: `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-aut
 
 - Business: `artifacts/01-business-discovery/business_overview.md` section 3.1
 - Technical: `artifacts/02-technical-overview/technical_overview.md` section 4.1 of M01
-- Platform: [`platform_decisions.md`](../platform_decisions.md)
+- Platform: [`platform_decisions.md`](../A-foundation/platform_decisions.md)
 
 ## 2. Boundary
 

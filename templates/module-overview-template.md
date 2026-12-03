@@ -27,7 +27,7 @@ Output dir: artifacts/03-modules
 |----------|--------|---------|
 | Mục tiêu, quy trình, vai trò | `business_overview.md` | Liên kết. Không chép đoạn |
 | Mã `Mxx`, slug, phụ thuộc, nhóm 4.1 | `technical_overview.md` + `decisions.md` | Giữ nguyên. Không thêm bớt nhóm |
-| Runtime, database, kiểu API, xác thực, và dòng hợp đồng đã accepted | `platform_decisions.md` | Trích ID dòng đã `accepted`. Không chép giá trị đã chọn. Không chọn lại |
+| Runtime, database, kiểu API, xác thực, và dòng hợp đồng đã accepted | `A-foundation/platform_decisions.md` | Trích ID dòng đã `accepted`. Không chép giá trị đã chọn. Không chọn lại |
 | Quyết định dùng chung trong phân hệ | Draft đã duyệt | Mục 3. Tham số của dòng platform, hoặc lựa chọn mà từ hai feature cùng dùng |
 | Cột, khóa, chỉ mục | `features/<id>/feature.md` | Không chép. Mục lục chỉ ghi tên bảng và feature sở hữu |
 | Thực thể của feature hoãn | Draft đã duyệt | Tên và quan hệ. Không có cột, không có quyết định |
@@ -120,7 +120,7 @@ Thay chỗ `{{…}}` từ draft. Một dòng catalog cho mỗi nhóm 4.1. Bỏ l
     ## Mục 1 — Phạm vi
 
     Bảng: Feature, id tiếng Anh, trạng thái (đang làm | hoãn), đụng danh tính hoặc quyền (có | không), file.
-    Ba liên kết: business overview (mục 3.x), technical overview (mục 4.1 của {{MXX}}), `platform_decisions.md`.
+    Ba liên kết: business overview (mục 3.x), technical overview (mục 4.1 của {{MXX}}), `A-foundation/platform_decisions.md`.
 
     ## Mục 2 — Ranh giới
 

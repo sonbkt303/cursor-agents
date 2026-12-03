@@ -23,8 +23,8 @@ Sau khi file này được chốt, nếu `features/<id>/test_scenarios.md` chưa
 | Nội dung | Nguồn | Bản này |
 |----------|--------|---------|
 | Nhóm chức năng và việc bên trong nhóm | Technical overview mục 4.1 | Đúng một nhóm. Không kéo nhóm kế bên vào |
-| Nền tảng | `platform_decisions.md` | Trích mọi ID đã accepted. Bỏ ID frontend khi nhóm đó deferred. Không chép giá trị đã chọn |
-| Hợp đồng JSON | `api_contract.md` khi accepted | Trích file cho success, error, mã dùng chung, pagination. Không bịa envelope thứ hai |
+| Nền tảng | `A-foundation/platform_decisions.md` | Trích mọi ID đã accepted. Bỏ ID frontend khi nhóm đó deferred. Không chép giá trị đã chọn |
+| Hợp đồng JSON | `A-foundation/api_contract.md` khi accepted | Trích file cho success, error, mã dùng chung, pagination. Không bịa envelope thứ hai |
 | Quyết định của phân hệ | `module_overview.md` mục 3 | Trích ID. Không chép giá trị đã chọn |
 | Chủ bảng, ER logic | `module_overview.md` | Bảng trong file này phải có trên mục lục của overview |
 | Cột, khóa, chỉ mục | Draft đã duyệt | Chỉ bảng do feature này sở hữu |

@@ -6,8 +6,8 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
-- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, the design-system go-ahead, design-system sections, the design-system file review, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form. **After an accept listed in `consistency.md`**, run that gate before the next question. **After Writer returns design finals in the same host turn**, run the consistency gate first. Call `mod_ui_preview` only when that gate is `clear` or `stopped`, `design_system.status` is `accepted`, and a preview candidate remains; then `mod_test_scenarios` when a test candidate remains
-- **Must**: Write `platform_decisions.md` as English bullets when every non-deferred row is `pending` or already `accepted`, write `api_contract.md` in English when the four sections are `pending`, and write `coding_conventions.md` in English when the three sections are `pending`. These files stay English even when `locale` is `vi`. Set `platform.ready`, `contract.status`, and `conventions.status` only after the user confirms that file
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, the design-system go-ahead, design-system sections, the design-system file review, the main-layout go-ahead, main-layout sections, the main-layout file review, the module-menu question, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form. **After an accept listed in `consistency.md`**, run that gate before the next question. **After Writer returns design finals in the same host turn**, run the consistency gate first. When that gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`, call `mod_layout_nav_add` first. Call `mod_ui_preview` only when that gate is `clear` or `stopped`, `design_system.status` is `accepted`, and a preview candidate remains; then `mod_test_scenarios` when a test candidate remains
+- **Must**: Write `A-foundation/platform_decisions.md` as English bullets when every non-deferred row is `pending` or already `accepted`, write `A-foundation/api_contract.md` in English when the four sections are `pending`, and write `A-foundation/coding_conventions.md` in English when the three sections are `pending`. These files stay English even when `locale` is `vi`. Set `platform.ready`, `contract.status`, and `conventions.status` only after the user confirms that file
 - **Must**: Pass paths, both hashes, `platform_decisions.md`, `api_contract.md` when it is accepted, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
 - **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, contract sections, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and the contract and conventions are accepted or deferred. Apply a consistency `now` to more than one layer in one turn, or design a module that has no folder
 - **Resume**: Read `index.yaml` first. Read the module `job.yaml` when the output dir is a module folder. Re-hash. Set `stale` when a hash differs
@@ -17,34 +17,41 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 ### Platform turn
 
 - **When**: `platform.ready` is false and the review copy is not already waiting
-- **Output file**: `artifacts/03-modules/platform_proposal.md` only
+- **Output file**: `artifacts/03-modules/A-foundation/platform_proposal.md` only
 - **Must**: One recommendation and one rejected option for each `open` row, grouped Infra, Backend, then Frontend. Include the Frontend group while `platform.frontend` is `undecided` or `yes`. Omit it when `platform.frontend` is `deferred`. Write the chosen technology in English, because the host copies it into `platform_decisions.md`. Match a fact the business overview already states. Mark `Uncertain: yes` when the overview does not decide that row. On a rewrite turn, change only the sections the host names
 - **Must not**: Write module or feature drafts in this turn. Mark the proposal as accepted. Propose the JSON contract, choice parameters, or coding conventions in this turn. Invent a module folder. Rewrite a row that is already `accepted`
 
 ### Contract turn
 
 - **When**: `platform.ready` is true, `contract.status` is `open`, and `api_contract.md` is not already the review copy (`Status: open` with every section `pending`)
-- **Output file**: `artifacts/03-modules/api_contract_proposal.md` only
+- **Output file**: `artifacts/03-modules/A-foundation/api_contract_proposal.md` only
 - **Must**: One recommended shape and one rejected shape for Success, Error, Codes, and Pagination, written in English. The host copies the recommended shape into `api_contract.md`. With no further user description, recommend the default in `job-schema.md`: fields `error`, `data`, `message`, `detail`; success has `error` null and `message` `success`; an error code is `auth_001` or `common_001`, never a descriptive token such as `auth.validation_failed`. Derive pagination from the accepted `P-api` bullet and place page fields inside `data`. On a rewrite turn, change only the section the host names
 - **Must not**: Choose a stack row. Write module or feature drafts. Mark the proposal as accepted. Write `api_contract.md` (the host writes that file for review)
 
 ### Convention turn
 
 - **When**: `platform.ready` is true, the contract is `accepted` or `deferred`, `conventions.status` is `open`, and `coding_conventions.md` is not already the review copy (`Status: open` with every section `pending`)
-- **Output file**: `artifacts/03-modules/coding_convention_proposal.md` only
+- **Output file**: `artifacts/03-modules/A-foundation/coding_convention_proposal.md` only
 - **Must**: One recommended practice and one rejected practice for Naming, Source tree, and Errors, logs, tests, written in English. The host copies the recommended practice into `coding_conventions.md`. Derive them from the accepted platform rows and, when accepted, from `api_contract.md`. On a rewrite turn, change only the section the host names
 - **Must not**: Choose a stack row or a JSON envelope. Write module or feature drafts. Mark the proposal as accepted. Write `coding_conventions.md` (the host writes that file for review)
 
 ### Design-system turn
 
-- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `design-system/design-system.md` is not already the review copy
-- **Output file**: `artifacts/03-modules/design_system_proposal.md` only
+- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `open`, and `B-ui-design-system/design-system.md` is not already the review copy
+- **Output file**: `artifacts/03-modules/B-ui-design-system/design_system_proposal.md` only
 - **Must**: One recommended choice and one rejected choice for Tokens, Components, and Preview, written in English. Follow the locked `P-frontend-style` bullet. When that bullet names Tailwind, recommend that major's `@theme` tokens and `ds-*` component classes that `@apply` its utilities. When that bullet is deferred or names another style tool, recommend the same `ds-*` names as plain CSS custom properties. The Components choice is the minimum kit in `job-schema.md`: logo, color roles, type scale, button sizes, shared form controls, dialog header/body/footer, toast separate from callout, table cell rhythm, pagination, six icons, and four spacing steps. The rejected Components choice is a thin set with one button size, one font, a dot for a logo, and a padded-box dialog. `catalog.html` must render every variant. On a rewrite turn, change only the section the host names
-- **Must not**: Choose a stack row. Write module or feature drafts. Mark the proposal as accepted. Write `design-system/` (the host writes those files)
+- **Must not**: Choose a stack row. Write module or feature drafts. Mark the proposal as accepted. Write `B-ui-design-system/` (the host writes those files)
+
+### Main-layout turn
+
+- **When**: `platform.ready` is true, the contract and conventions are `accepted` or `deferred`, `design_system.status` is `accepted`, `layout.status` is `open`, and `C-main-layout/main-layout.md` is not already the review copy
+- **Output file**: `artifacts/03-modules/C-main-layout/main_layout_proposal.md` only
+- **Must**: One recommended choice and one rejected choice for Regions, Navigation, and Context, written in English. The host copies them into `main-layout.md` and draws `main-layout.html`. Regions name the sidebar, the top bar, and the content area. Navigation names illustrative menu items and the active, collapsed, and narrow-screen states. Context states that the HTML is a filled post-login mock, that sample content is not a feature spec, and that pre-login screens stay off the page. Use `ds-*` classes only. On a rewrite turn, change only the section the host names
+- **Must not**: Choose a stack row or a new color. Write module or feature drafts. Mark the proposal as accepted. Write `C-main-layout/` (the host writes those files). Put login or other pre-login screens on the mock. Treat the sample dashboard as a feature spec
 
 ### Choices turn
 
-- **When**: `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, and `choices.resolved` is false
+- **When**: `platform.ready` is true, the contract, conventions, and the design system are `accepted` or `deferred`, the main layout is `accepted` or `deferred` or the design system is `deferred`, and `choices.resolved` is false
 - **Output file**: `choice_proposal.md` in the module folder only
 - **Must**: One recommended value and one rejected value for each parameter the accepted platform rows left open. A parameter used by two or more `in_scope` features goes under `## Module`. A parameter only one `in_scope` feature uses goes under `## Feature: <id>`. `Open: none` when every such parameter is already stored
 - **Must not**: Write drafts. Ask a required platform row or an API-contract section again. Add a row for a deferred feature. Repeat an ID already in `choices.accepted`
@@ -84,6 +91,10 @@ Not a styled document. Sections, in order: Success, Error, Codes, Pagination. Ea
 
 Not a styled document. Sections, in order: Tokens, Components, Preview. Each section has `Status`, one recommended choice, one rejected choice, and why. Choices follow the locked `P-frontend-style` bullet. A Tailwind bullet produces `@theme` tokens and `ds-*` classes. Any other bullet produces the same class names in plain CSS. The Components choice lists the minimum kit in `job-schema.md`. The rejected Components choice is the thin set named there.
 
+### main_layout_proposal.md
+
+Not a styled document. Sections, in order: Regions, Navigation, Context. Each section has `Status`, one recommended choice, one rejected choice, and why. Choices follow the accepted design system. The page is a post-login contextual mock. Sample content is not a feature spec.
+
 ### coding_convention_proposal.md
 
 Not a styled document. Sections, in order: Naming, Source tree, Errors logs tests. Each section has `Status`, one recommended practice, one rejected practice, and why. Practices follow accepted platform rows and, when accepted, `api_contract.md`.
@@ -100,10 +111,10 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 - **When**: `security.required` is true and the module gate is PASS or PASS_WITH_NOTES
 - **Input**: in-scope drafts whose `security_sensitive` is true, plus the module overview draft for context
-- **Output file**: `security_report.md`
+- **Output file**: none. Record `security.verdict` on `job.yaml` and state it in `## Checkpoint`
 - **Mode**: Advise. **Domain**: App
-- **Must**: Use the specialty report. FAIL the verdict when a Critical or High finding has no design control. PASS_WITH_NOTES when only medium or low remain
-- **Must not**: Edit the drafts. Expand into features that are not in scope
+- **Must**: Use the specialty report in the checkpoint. FAIL the verdict when a Critical or High finding has no design control. PASS_WITH_NOTES when only medium or low remain
+- **Must not**: Write `security_report.md`. Edit the drafts. Expand into features that are not in scope
 
 ## W — Writer (`writer-agent`)
 
@@ -117,7 +128,7 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 ### Preview resync (design system changed)
 
 - **When**: A design-system review edit rewrote `theme.css` or `design-system.md` and `ui-preview/` already has pages for this module
-- **Output files**: In-place update of `design-system/catalog.html`, `ui-preview/index.html`, and each existing `ui-preview/<id>.html`
+- **Output files**: In-place update of `B-ui-design-system/catalog.html`, `ui-preview/index.html`, and each existing `ui-preview/<id>.html`
 - **Must**: Copy the current `theme.css` into each page (Tailwind: full `<style type="text/tailwindcss">` body; plain CSS: correct relative `<link>`). Refresh `ds-meta` from the Preview section of `design-system.md`. Fix `ds-*` class names only when the Components edit renamed or removed a class used on that page
 - **Must not**: Change frames, fields, labels, or flow copy except for required class renames. Edit `feature.md` or `theme.css`
 - **After write**: Host adds those feature ids to `ui.stale`, removes them from `ui.delivered` and `ui.skipped` on `job.yaml`
@@ -126,7 +137,7 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 - **When**: `interactive.next_role` is `ui_write` and `ui.selected` lists one or more ids
 - **Output files**: `<output_dir>/ui-preview/index.html` and `<output_dir>/ui-preview/<id>.html`
-- **Must**: Read `design-system/theme.css`, `design-system/design-system.md`, the job module row, and that feature's `feature.md`. After `ds-banner`, render `ds-meta` per `design-system.md`. File name is `<id>.html` only. **Usage-scenario strip:** after the title, render `ds-steps` with one `ds-step` per user task in dependency order from mục 1 nodes, mục 2 branches, mục 3 operations, and mục 6 actors. A later step uses only an entity an earlier step creates. A task the design does not name is a gap step and has no frame. **Screen completeness:** for each step the feature already names, the page is a sequence of `ds-frame` screens that cover every user-visible surface of that step — not one placeholder per mục 1 node. Sample rows continue across frames. Derive frames from mục 1 operations, forms, tables, dialogs, and feedback in `feature.md`. When the feature implies them, include concrete frames for at least: list or index (columns, row actions, empty state when relevant), create (form or create dialog with every named field and actions), edit (prefilled form or edit dialog), delete or other destructive confirm, read-only detail when separate from list, inline field validation on failed submit, and success or error toast, banner, or alert using client-safe copy. Each distinct failure or branch path the feature states gets its own frame with realistic UI state (disabled actions, highlighted fields, open confirm). Frames use real labels, placeholders, and sample rows — not wireframe stubs, not a single generic panel that collapses list + modal + toast into one sketch. Use `ds-frame-wide` for table screens; use overlay or a follow-on frame for modals. One `ds-step` per frame. Use only `ds-*` classes. A dialog is `ds-dialog-header`, `ds-dialog-body`, and `ds-dialog-footer`. Do not put a margin on a field. Table cell padding stays on `ds-table`. Button size is `ds-btn-sm`, `ds-btn-md`, or `ds-btn-lg` on the intent. Toast uses `ds-toast`, not a callout. When `P-frontend-style` names Tailwind, load `@tailwindcss/browser` at that major and inline `theme.css` inside `<style type="text/tailwindcss">`. Do not `@import` a local file. When the style row is deferred or is not Tailwind, link `theme.css` as a normal stylesheet. Visible screen copy follows the job `locale`. The `ds-spec` line cites the scenario step, the feature id, the node, and the operation. On-screen error text is the client-safe `message` from `api_contract.md` when that file is accepted
+- **Must**: Read `B-ui-design-system/theme.css`, `B-ui-design-system/design-system.md`, `C-main-layout/main-layout.html` when `layout.status` is `accepted`, the job module row, and that feature's `feature.md`. After `ds-banner`, render `ds-meta` per `design-system.md`. When the layout is accepted and the feature is post-login, copy the sidebar and the top bar from `main-layout.html` and put the feature frames in the content area. Pre-login features (`auth`, `login`, `password`, or a `feature.md` that says the screens are before login) do not copy that sidebar. When the layout is deferred, the page stands alone. File name is `<id>.html` only. **Usage-scenario strip:** after the title, render `ds-steps` with one `ds-step` per user task in dependency order from mục 1 nodes, mục 2 branches, mục 3 operations, and mục 6 actors. A later step uses only an entity an earlier step creates. A task the design does not name is a gap step and has no frame. **Screen completeness:** for each step the feature already names, the page is a sequence of `ds-frame` screens that cover every user-visible surface of that step — not one placeholder per mục 1 node. Sample rows continue across frames. Derive frames from mục 1 operations, forms, tables, dialogs, and feedback in `feature.md`. When the feature implies them, include concrete frames for at least: list or index (columns, row actions, empty state when relevant), create (form or create dialog with every named field and actions), edit (prefilled form or edit dialog), delete or other destructive confirm, read-only detail when separate from list, inline field validation on failed submit, and success or error toast, banner, or alert using client-safe copy. Each distinct failure or branch path the feature states gets its own frame with realistic UI state (disabled actions, highlighted fields, open confirm). Frames use real labels, placeholders, and sample rows — not wireframe stubs, not a single generic panel that collapses list + modal + toast into one sketch. Use `ds-frame-wide` for table screens; use overlay or a follow-on frame for modals. One `ds-step` per frame. Use only `ds-*` classes. A dialog is `ds-dialog-header`, `ds-dialog-body`, and `ds-dialog-footer`. Do not put a margin on a field. Table cell padding stays on `ds-table`. Button size is `ds-btn-sm`, `ds-btn-md`, or `ds-btn-lg` on the intent. Toast uses `ds-toast`, not a callout. When `P-frontend-style` names Tailwind, load `@tailwindcss/browser` at that major and inline `theme.css` inside `<style type="text/tailwindcss">`. Do not `@import` a local file. When the style row is deferred or is not Tailwind, link `theme.css` as a normal stylesheet. Visible screen copy follows the job `locale`. The `ds-spec` line cites the scenario step, the feature id, the node, and the operation. On-screen error text is the client-safe `message` from `api_contract.md` when that file is accepted
 - **Must not**: Edit `feature.md` or `theme.css`. Add a field, a branch, an error code, or a color that the feature and the design system do not already name. Put `templates/document-style.md` CSS in these files. Treat the HTML as the spec
 
 ### Test draft turn
@@ -154,7 +165,8 @@ Host uses **`AskQuestion`** per [`user-question-pack.md`](user-question-pack.md)
 3. **API contract**: the go-ahead, then one question per open section, then accept or defer
 4. **Conventions**: one question per open section, then accept or defer
 5. **Design system**: the go-ahead, then one question per open section, then accept or defer
-6. **Scope**: module, then features plus the note question
-7. **After the choice proposal**: one question per open row. Skip when `Open: none`
-8. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
-9. **After design finals**: `mod_ui_preview` when the design system is accepted and a preview candidate remains, then `mod_ui_review`. Then `mod_test_scenarios` when a test candidate remains, then `mod_test_review` after the test draft. Skip a form when its candidate list is empty
+6. **Main layout**: the go-ahead only when the design system is accepted, then one question per open section, then accept or defer. After design finals, `mod_layout_nav_add` once per module when the layout is accepted
+7. **Scope**: module, then features plus the note question
+8. **After the choice proposal**: one question per open row. Skip when `Open: none`
+9. **After V and S**: `## Tóm tắt`, then approve / design feedback / upstream class / override / abort
+10. **After design finals**: `mod_layout_nav_add` when the layout is accepted and this module is not in `layout.nav_asked`, then `mod_ui_preview` when the design system is accepted and a preview candidate remains, then `mod_ui_review`. Then `mod_test_scenarios` when a test candidate remains, then `mod_test_review` after the test draft. Skip a form when its candidate list is empty

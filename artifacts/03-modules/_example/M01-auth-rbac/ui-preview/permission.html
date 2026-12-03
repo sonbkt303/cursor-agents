@@ -142,18 +142,20 @@
 </head>
 <body class="ds-page">
   <div class="ds-shell">
-    <nav class="ds-nav" aria-label="Preview">
-      <div class="ds-brand"><span class="ds-brand-mark"></span>Balitex</div>
-      <p class="ds-nav-note">Flow preview · Tailwind CSS 4</p>
+    <nav class="ds-nav" aria-label="Main">
+      <div class="ds-logo">
+        <span class="ds-logo-mark" aria-hidden="true">B</span>
+        <span class="ds-logo-wordmark">Balitex</span>
+      </div>
+      <p class="ds-nav-note">After login</p>
       <div class="ds-nav-list">
-        <a class="ds-nav-link" href="../../design-system/catalog.html">Catalog</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/index.html">M01 flows</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/auth.html">Authentication</a>
-        <a class="ds-nav-link" href="../../M01-auth-rbac/ui-preview/permission.html" aria-current="page">Authorization</a>
+        <a class="ds-nav-link" href="../../C-main-layout/main-layout.html">Home</a>
+        <a class="ds-nav-link" href="permission.html" aria-current="page">Users and access</a>
+        <a class="ds-nav-link" href="../../C-main-layout/main-layout.html">Settings</a>
       </div>
     </nav>
     <main class="ds-main">
-      <p class="ds-banner">Flow preview. The product UI is built later with Tailwind CSS 4 (P-frontend-style) and the tokens in design-system/theme.css. Screens use ds-* classes only.</p>
+      <p class="ds-banner">Flow preview inside the post-login main layout. Sidebar and top bar come from main-layout.html. The frames below are this feature. Screens use ds-* classes only.</p>
       <dl class="ds-meta" aria-label="Preview metadata">
         <div class="ds-meta-row">
           <dt class="ds-meta-label">Module</dt>
@@ -176,9 +178,10 @@
           <dd class="ds-meta-value">
             <a class="ds-meta-link" href="../features/permission/feature.md">feature.md</a>
             · <a class="ds-meta-link" href="../module_overview.md">module_overview.md</a>
-            · <a class="ds-meta-link" href="../../design-system/design-system.md">design-system</a>
-            · <a class="ds-meta-link" href="../../api_contract.md">api_contract.md</a>
-            · <a class="ds-meta-link" href="../../platform_decisions.md">platform_decisions.md</a>
+            · <a class="ds-meta-link" href="../../C-main-layout/main-layout.html">main-layout</a>
+            · <a class="ds-meta-link" href="../../B-ui-design-system/design-system.md">design-system</a>
+            · <a class="ds-meta-link" href="../../A-foundation/api_contract.md">api_contract.md</a>
+            · <a class="ds-meta-link" href="../../A-foundation/platform_decisions.md">platform_decisions.md</a>
           </dd>
         </div>
         <div class="ds-meta-row">
@@ -186,6 +189,10 @@
           <dd class="ds-meta-value"><span class="ds-meta-mono">features/permission/feature.md</span> wins if this HTML disagrees.</dd>
         </div>
       </dl>
+      <div class="ds-actions">
+        <span class="ds-btn-ghost ds-btn-sm">English</span>
+        <span class="ds-btn-secondary ds-btn-sm">Mina Nguyen</span>
+      </div>
       <p class="ds-kicker">M01 · permission</p>
       <h1 class="ds-title">Authorization</h1>
       <p class="ds-lead">Create a role and attach permission codes, attach roles to a user, and answer yes or no for one permission code. This feature does not issue tokens.</p>

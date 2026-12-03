@@ -18,7 +18,7 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, **main-layout go-ahead** (only when the design system is accepted), main-layout sections and file review, the module-menu question, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios |
 | `orchestrator` (ModuleDesign) | Same gates, including consistency and flow preview — **do not end the turn after Writer without the consistency gate, and without `mod_ui_preview` when that gate is `clear` or `stopped` and a preview candidate remains** |
 
 ## Project conflict (before any write)
@@ -29,11 +29,11 @@ When `artifacts/03-modules/index.yaml` exists and `project_name` ≠ the technic
 |----|--------|---------|
 | `mod_project_conflict` | Thư mục `artifacts/03-modules/` đang chứa project khác. Bạn muốn làm gì? | `overwrite` (Tôi đã copy thư mục cũ ra ngoài — ghi đè), `abort` (Dừng) |
 
-## Scope (after platform is ready and conventions and the design system are accepted or deferred)
+## Scope (after platform is ready, conventions and the design system are accepted or deferred, and the main layout is accepted or deferred or the design system is deferred)
 
 Skip when `scope.resolved` is true **because the user answered** `mod_features`, the single-group now/later question, or a legacy `Scope:` reply. A job file that set `resolved: true` from a host guess does not skip this step. Set `scope.resolved: false` and `interactive.next_role: user_scope`, then show the breakdown and ask again.
 
-Do not ask scope while `platform.ready` is false, `contract.status` is `open`, `conventions.status` is `open`, or `design_system.status` is `open`.
+Do not ask scope while `platform.ready` is false, `contract.status` is `open`, `conventions.status` is `open`, or `design_system.status` is `open`. Do not ask scope while `design_system.status` is `accepted` and `layout.status` is `open`.
 
 Ask the module question first. Ask the feature question only after the module is known. Do not put the module question and the feature question in one form. The note question rides with the feature question. Naming the module in the prompt skips only question 1.
 
@@ -88,7 +88,7 @@ Emit `## Checkpoint` with `Next: user_choices` or `Next: A` when resolved. `Next
 
 ## Platform rows
 
-Skip when `platform.ready` is true. This gate runs before the contract question and the module question. Show the row questions after `platform_proposal.md` exists. If `platform_decisions.md` already contains every pending `chosen` value, `ready` is false, and no required row is `open`, skip the row questions and ask `mod_platform_review`.
+Skip when `platform.ready` is true. This gate runs before the contract question and the module question. Show the row questions after `A-foundation/platform_proposal.md` exists. If `A-foundation/platform_decisions.md` already contains every pending `chosen` value, `ready` is false, and no required row is `open`, skip the row questions and ask `mod_platform_review`.
 
 A row already `accepted` is not asked. On resume, bullets already in the file stay `accepted`. Missing required IDs are `open`. A missing `platform.frontend` is `undecided`.
 
@@ -131,7 +131,7 @@ Before the form, one sentence lists rows marked `Uncertain: yes`.
 
 `alternative`: set `pending`, swap `chosen` and `rejected`. Do not increment `rounds`.
 
-`yes` on `mod_platform_frontend`: set `platform.frontend` to `yes`. Leave the three frontend rows `open`. The next turn asks those three rows. Do not write `platform_decisions.md` in this turn.
+`yes` on `mod_platform_frontend`: set `platform.frontend` to `yes`. Leave the three frontend rows `open`. The next turn asks those three rows. Do not write `A-foundation/platform_decisions.md` in this turn.
 
 `defer` on `mod_platform_frontend`: set `platform.frontend` to `deferred` and `P-frontend`, `P-frontend-build`, and `P-frontend-style` to `deferred`. Leave `chosen` empty. Those three bullets are omitted from the file.
 
@@ -141,13 +141,13 @@ Before the form, one sentence lists rows marked `Uncertain: yes`.
 
 **Other** when `rounds` is already 6: do not call A. Stop and summarize the open rows. The form for that row is `recommended` (Giữ đề xuất hiện tại) or `abort`.
 
-When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Delete `platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
+When no required row is `open`, `platform.frontend` is not `undecided`, and at least one row is `pending`, do not ask another row question. The host writes `A-foundation/platform_decisions.md` from each pending row's `chosen` value, in the order in `job-schema.md`. An existing file keeps bullets whose row is already `accepted`. Deferred frontend IDs are omitted. `P-error` and `P-pagination` are removed when the host writes the file. Delete `A-foundation/platform_proposal.md`, leave `ready` false, and leave pending rows `pending`. Then ask the review question. On resume, if that file already contains every pending `chosen` value, `ready` is false, and no required row is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. The form always offers **Other**. **Other** is one bullet, such as `P-database: PostgreSQL 17`. It is not a rewrite of the whole file.
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_platform_review` | Đã hài lòng với `platform_decisions.md` hiện tại chưa? Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `abort` (Dừng) |
+| `mod_platform_review` | Đã hài lòng với `A-foundation/platform_decisions.md` hiện tại chưa? Muốn sửa thì gõ vào Other, ví dụ `P-database: PostgreSQL 17`. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `abort` (Dừng) |
 
 `yes` with empty **Other**: set `platform.ready` true and each non-deferred row `status` to `accepted`. Then ask `mod_contract_next` when `contract.status` is `open`. Otherwise ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
@@ -165,19 +165,19 @@ Do not confirm a file that contradicts a fact already stated in the business ove
 
 ## API contract
 
-Skip when `contract.status` is `accepted` or `deferred`. Run only after `platform.ready` is true. Ask the go-ahead before any proposal. Do not write `api_contract_proposal.md` in the turn that confirms the platform.
+Skip when `contract.status` is `accepted` or `deferred`. Run only after `platform.ready` is true. Ask the go-ahead before any proposal. Do not write `A-foundation/api_contract_proposal.md` in the turn that confirms the platform.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_contract_next` | Làm bước define API contract giữa backend và frontend nhé? | `start` (Làm API contract), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`start`: next role is `contract`. The next turn writes `api_contract_proposal.md`.
+`start`: next role is `contract`. The next turn writes `A-foundation/api_contract_proposal.md`.
 
-`defer`: set `contract.status` to `deferred`. Set the Status line of `api_contract.md` to `deferred`, creating that file from the template when it is missing. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
+`defer`: set `contract.status` to `deferred`. Set the Status line of `A-foundation/api_contract.md` to `deferred`, creating that file from the template when it is missing. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
 `abort`: stop. Platform stays ready. The contract stays `open`. Resume asks `mod_contract_next` again.
 
-Show the section questions after `api_contract_proposal.md` exists. If `api_contract.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_contract_review`.
+Show the section questions after `A-foundation/api_contract_proposal.md` exists. If `A-foundation/api_contract.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_contract_review`.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_contract_success`, `mod_contract_error`, `mod_contract_codes`, `mod_contract_pagination`.
 
@@ -196,13 +196,13 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section. Empty **Other** with `recommended` keeps the default in `job-schema.md`: fields `error`, `data`, `message`, `detail`; success has `error` null and `message` `success`; codes are `common_001` or `auth_001`, not `auth.validation_failed`.
 
-When every section is `pending` and `api_contract.md` is not already the review copy, the host writes that file with `Status: open` and the four section bodies, deletes `api_contract_proposal.md`, and leaves `contract.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `contract.status` is `open`, ask the review question and do not write a new proposal.
+When every section is `pending` and `A-foundation/api_contract.md` is not already the review copy, the host writes that file with `Status: open` and the four section bodies, deletes `A-foundation/api_contract_proposal.md`, and leaves `contract.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `contract.status` is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`success`, `error`, `codes`, or `pagination`).
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_contract_review` | Đã hài lòng với `api_contract.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+| `mod_contract_review` | Đã hài lòng với `A-foundation/api_contract.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
 `yes` with empty **Other**: set `Status: accepted` and `contract.status` to `accepted`. Set each section `status` to `accepted`. Then ask `mod_platform_next` when `conventions.status` is `open`. Otherwise ask `mod_module` in this same response.
 
@@ -216,23 +216,23 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `abort`: stop. Keep the file at `Status: open`.
 
-`Contract: resume` sets `contract.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `api_contract.md`, and returns to the proposal.
+`Contract: resume` sets `contract.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `A-foundation/api_contract.md`, and returns to the proposal.
 
-After the contract is `accepted` or `deferred` and `conventions.status` is `open`, one question, `allow_multiple: false`. Do not write `coding_convention_proposal.md` in this turn.
+After the contract is `accepted` or `deferred` and `conventions.status` is `open`, one question, `allow_multiple: false`. Do not write `A-foundation/coding_convention_proposal.md` in this turn.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_platform_next` | Làm bước define coding convention nhé? | `start` (Làm coding convention), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`start`: next role is `conventions`. The next turn writes `coding_convention_proposal.md`.
+`start`: next role is `conventions`. The next turn writes `A-foundation/coding_convention_proposal.md`.
 
-`defer`: set `conventions.status` to `deferred`. Set the Status line of `coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Ask `mod_module` in this same response.
+`defer`: set `conventions.status` to `deferred`. Set the Status line of `A-foundation/coding_conventions.md` to `deferred`, creating that file from the template when it is missing. Ask `mod_module` in this same response.
 
 `abort`: stop. Platform stays ready. The contract stays as confirmed. Conventions stay `open`. Resume asks `mod_platform_next` again.
 
 ## Conventions
 
-Skip when `conventions.status` is `accepted` or `deferred`. Run only after `platform.ready` is true, the contract is `accepted` or `deferred`, and the user answered `mod_platform_next` with `start` (or conventions were already due on resume). Show the section questions after `coding_convention_proposal.md` exists. If `coding_conventions.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_conventions_review`.
+Skip when `conventions.status` is `accepted` or `deferred`. Run only after `platform.ready` is true, the contract is `accepted` or `deferred`, and the user answered `mod_platform_next` with `start` (or conventions were already due on resume). Show the section questions after `A-foundation/coding_convention_proposal.md` exists. If `A-foundation/coding_conventions.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_conventions_review`.
 
 One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_convention_naming`, `mod_convention_source_tree`, `mod_convention_errors_logs_tests`.
 
@@ -244,17 +244,17 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. The same three-rewrite cap as a platform row applies. A rewrites only that section.
 
-When every section is `pending` and `coding_conventions.md` is not already the review copy, the host writes that file with `Status: open` and the three section bodies, deletes `coding_convention_proposal.md`, and leaves `conventions.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `conventions.status` is `open`, ask the review question and do not write a new proposal.
+When every section is `pending` and `A-foundation/coding_conventions.md` is not already the review copy, the host writes that file with `Status: open` and the three section bodies, deletes `A-foundation/coding_convention_proposal.md`, and leaves `conventions.status` at `open`. Then ask the review question. On resume, if `Status: open`, every section is `pending`, and `conventions.status` is `open`, ask the review question and do not write a new proposal.
 
 One question, `allow_multiple: false`. **Other** is the replacement text for one section, and it names the section (`naming`, `source_tree`, or `errors_logs_tests`).
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_conventions_review` | Đã hài lòng với `coding_conventions.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+| `mod_conventions_review` | Đã hài lòng với `A-foundation/coding_conventions.md` hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục. | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_design_system_next` when the design system is `open`. Otherwise ask `mod_module` in this same response.
+`yes` with empty **Other**: set `Status: accepted` and `conventions.status` to `accepted`. Set each section `status` to `accepted`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response.
 
-`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_design_system_next` when the design system is `open`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
+`defer`: set `Status: deferred` and `conventions.status` to `deferred`. Ask `mod_design_system_next` when the design system is `open`. When the design system is already `accepted` and `layout.status` is `open`, ask `mod_layout_next`. Otherwise ask `mod_module` in this same response. Empty sections are allowed on defer.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section. Increment `conventions.review_rounds`. Leave `Status: open`. Ask `mod_conventions_review` again. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`. An **Other** that changes a success envelope, error envelope, error code, or pagination shape does not edit this file. Tell the user that change is `Contract: resume`.
 
@@ -264,14 +264,14 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `abort`: stop. Keep the file at `Status: open`.
 
-`Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `coding_conventions.md`, and returns to the proposal.
+`Conventions: resume` sets `conventions.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, deletes `A-foundation/coding_conventions.md`, and returns to the proposal.
 
-When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open` after the new platform file is confirmed and delete `design-system/`. A `deferred` design system stays deferred.
+When `Adjust platform` runs and the contract was `accepted`, set `contract.status` to `open`, set `contract.review_rounds` to 0, and set every contract section to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set `conventions.status` to `open`, set `conventions.review_rounds` to 0, and set every convention section to `open` after the new platform file is confirmed. A `deferred` convention stays deferred. When the design system was `accepted`, set `design_system.status` to `open` after the new platform file is confirmed and delete `B-ui-design-system/`. A `deferred` design system stays deferred. When the main layout was `accepted`, set `layout.status` to `open` after the new platform file is confirmed and delete `C-main-layout/`. A `deferred` layout stays deferred.
 
 
 ## Design system
 
-Skip when `design_system.status` is `accepted` or `deferred`. Run only after conventions are `accepted` or `deferred`. Show the section questions after `design_system_proposal.md` exists. If `design-system/design-system.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_design_system_review`.
+Skip when `design_system.status` is `accepted` or `deferred`. Run only after conventions are `accepted` or `deferred`. Show the section questions after `B-ui-design-system/design_system_proposal.md` exists. If `B-ui-design-system/design-system.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_design_system_review`.
 
 The go-ahead is one question, `allow_multiple: false`.
 
@@ -291,21 +291,21 @@ One question per section whose `status` is `open`. `allow_multiple: false`. Ques
 
 **Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
 
-When every section is `pending` and the review copy does not exist yet, the host writes `design-system/design-system.md`, `theme.css`, and `catalog.html`, deletes `design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
+When every section is `pending` and the review copy does not exist yet, the host writes `B-ui-design-system/design-system.md`, `theme.css`, and `catalog.html`, deletes `B-ui-design-system/design_system_proposal.md`, and leaves `design_system.status` at `open`. Then ask the review question.
 
 | id | prompt | options |
 |----|--------|---------|
 | `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
 
-`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
 **Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
 
-1. **W** resync: copy the current `design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
+1. **W** resync: copy the current `B-ui-design-system/theme.css` into each of `ui-preview/index.html` and `ui-preview/<id>.html` (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>` to `theme.css`). Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
 2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave `ui-preview/` files on disk.
 
 Do not ask `mod_ui_preview` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only resync and mark stale.
@@ -316,12 +316,68 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `abort`: stop. Keep the file at `Status: open`.
 
-`Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `design-system/`. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
+`Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-ui-design-system/`. When the main layout was `accepted`, set `layout.status` to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
 
-`Design system: revise` (when `design_system.status` is `accepted` and `design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
+`Design system: revise` (when `design_system.status` is `accepted` and `B-ui-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-ui-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
 
-When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred.
+When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it back to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred.
 
+
+## Main layout
+
+Skip when `layout.status` is `accepted` or `deferred`. Skip when `design_system.status` is not `accepted`. A deferred design system does not set `layout.status` to `deferred`. Show the section questions after `C-main-layout/main_layout_proposal.md` exists. If `C-main-layout/main-layout.md` has `Status: open` and every section is `pending`, skip the section questions and ask `mod_layout_review`.
+
+The go-ahead is one question, `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_layout_next` | Dựng main layout cho giao diện sau khi login thành công nhé? Đây là trang mock bối cảnh: sidebar, thanh trên, và vùng nội dung có dữ liệu mẫu. Dữ liệu mẫu không phải spec của feature. Màn hình trước login không nằm trong trang này. | `start` (Dựng main layout), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`start` leads to the proposal on the next turn. `defer` sets `layout.status` to `deferred` and asks `mod_module`. `abort` stops.
+
+One question per section whose `status` is `open`. `allow_multiple: false`. Question ids: `mod_layout_regions`, `mod_layout_navigation`, `mod_layout_context`. Do not add a question per menu item.
+
+| option `id` | label |
+|-------------|-------|
+| `recommended` | Giữ đề xuất |
+| `alternative` | Phương án kia |
+| `abort` | Dừng |
+
+**Other** is the replacement text for that section. A rewrites only that section, at most 6 times.
+
+When every section is `pending` and the review copy does not exist yet, the host writes `C-main-layout/main-layout.md` and `C-main-layout/main-layout.html`, deletes `C-main-layout/main_layout_proposal.md`, and leaves `layout.status` at `open`. Then ask the review question.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_layout_review` | Đã hài lòng với trang mock main layout chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`regions`, `navigation`, hoặc `context`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
+
+`yes` with empty **Other**: set `Status: accepted` and `layout.status` to `accepted`. Ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and no preview was marked stale by a regions edit in this cycle, leave that status. When a regions edit marked ids `ui.stale`, set `status: ui` and ask `mod_ui_preview`.
+
+`defer`: set `Status: deferred` and `layout.status` to `deferred`. Ask `mod_module` in this same response.
+
+`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section and update `main-layout.html`. Increment `layout.review_rounds`. Leave `Status: open`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area copies the sidebar and top bar into existing post-login previews and marks those ids `ui.stale`. An **Other** that changes a token or a `ds-*` class does not edit this file. Tell the user that change is `Design system: revise`. An **Other** that changes a stack row is `Adjust platform`.
+
+`no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
+
+When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, and `abort`.
+
+`abort`: stop. Keep the file at `Status: open`.
+
+`Layout: resume` sets `layout.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `C-main-layout/`. Existing post-login `ui-preview/` ids are added to `ui.stale` and removed from `ui.delivered`.
+
+`Layout: revise` (when `layout.status` is `accepted` and `C-main-layout/` exists): set `layout.status` and file `Status` to `open`. Do **not** delete `C-main-layout/` or `ui-preview/`. Reset `layout.review_rounds` to 0. Ask `mod_layout_review` in this same response.
+
+### Menu entry after a module is locked
+
+Ask once, after Writer finishes that module's design finals and the consistency gate is `clear` or `stopped`, when `layout.status` is `accepted` and the module id is not already in `layout.nav_asked`. One question, `allow_multiple: false`. Ask it before `mod_ui_preview`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_layout_nav_add` | Thêm module này vào menu của main layout nhé? Nhãn dùng tên module. Chỉ sửa trang mock, không vẽ lại flow preview. | `add` (Thêm vào menu), `skip` (Không thêm) |
+
+`add`: append the module name to the Navigation section and to the menu in `main-layout.html`. Store `{ module, decision: added, label }` on `layout.nav_asked`. Do not mark `ui.stale`.
+
+`skip`: store `{ module, decision: skipped, label: "" }` on `layout.nav_asked`. Do not edit the menu.
 
 ## Remove a delivered feature
 
@@ -346,7 +402,7 @@ Each row is a parameter the accepted platform rows did not set:
 | Two or more `in_scope` features | `## Module` | Module overview, mục 3 |
 | One `in_scope` feature | `## Feature: <id>` | That feature, mục 5 |
 
-Do not propose a required platform row or a section of `api_contract.md`. Those are `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, and, unless deferred, `P-frontend`, `P-frontend-build`, and `P-frontend-style`. A login feature does not ask JWT or server session again. It may ask a parameter those rows left open, such as access lifetime, and only in the section that owns it.
+Do not propose a required platform row or a section of `A-foundation/api_contract.md`. Those are `P-infra`, `P-database`, `P-runtime`, `P-backend`, `P-api`, `P-auth`, and, unless deferred, `P-frontend`, `P-frontend-build`, and `P-frontend-style`. A login feature does not ask JWT or server session again. It may ask a parameter those rows left open, such as access lifetime, and only in the section that owns it.
 
 A deferred feature adds no row. One recommended value and one rejected value per row. When nothing is open, the file is `Open: none` and the tables are omitted. The host then sets `choices.resolved: true`, sets `choices.for_features` to the current `in_scope` ids, and does not call AskQuestion.
 
@@ -362,11 +418,11 @@ The prompt names the decision, the layer, and where it will be written. Module e
 
 On answer, append one `choices.accepted` row (`id`, `layer`, `feature_id`, `decision`, `chosen`, `rejected`, `status`). `recommended` stores the recommended value with `status: accepted`. `alternative` stores the rejected value as `chosen`, and the recommended value as `rejected`, with `status: accepted`. `undecided` stores `chosen: chưa chốt` when `locale` is `vi` (`not decided` when `en`) and `status: undecided`. Then set `choices.resolved: true` and `choices.for_features` to the current `in_scope` ids. Next is the design turn.
 
-The design turn writes each `accepted` row into the one layer above, with the rejected value kept. An `undecided` row stays in that same section and in the assumptions table. Every other file cites the ID and does not copy `chosen`. Cite each accepted platform ID. Omit a frontend ID when that row is deferred. When `api_contract.md` is accepted, cite it for the success envelope, the error envelope, shared codes, and pagination. Do not copy those shapes into the feature.
+The design turn writes each `accepted` row into the one layer above, with the rejected value kept. An `undecided` row stays in that same section and in the assumptions table. Every other file cites the ID and does not copy `chosen`. Cite each accepted platform ID. Omit a frontend ID when that row is deferred. When `A-foundation/api_contract.md` is accepted, cite it for the success envelope, the error envelope, shared codes, and pagination. Do not copy those shapes into the feature.
 
 A later proposal, after a new `in_scope` feature, lists only new rows. It does not ask an ID already in `choices.accepted`.
 
-To change a stack row, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, sets `platform.frontend` to `undecided`, sets all nine rows to `open`, deletes `platform_decisions.md`, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal. An accepted contract returns to `open` after the new platform is accepted. A deferred contract stays deferred. Accepted conventions return to `open` after the new platform is accepted. Deferred conventions stay deferred.
+To change a stack row, the user says `Adjust platform` instead of answering this form. The host sets `platform.ready` false, sets `platform.frontend` to `undecided`, sets all nine rows to `open`, deletes `A-foundation/platform_decisions.md`, clears `choices.accepted`, sets `choices.resolved` false, and returns to the platform proposal. An accepted contract returns to `open` after the new platform is accepted. A deferred contract stays deferred. Accepted conventions return to `open` after the new platform is accepted. Deferred conventions stay deferred.
 
 ## Review gate (after V, and after S when S ran)
 
@@ -378,7 +434,7 @@ Emit `## Tóm tắt` in the job `locale` (default Vietnamese). Technical terms s
 2. One line per scored file: id, score, verdict.
 3. Security verdict, or `Security: skipped`.
 4. Each Critical or High finding in one line, or `Không có finding Critical hoặc High`.
-5. Stored decisions by ID and home. Platform lines are every accepted required ID, plus any accepted integration ID (`P-id`, `P-time`), each with its chosen value so the user can react. When the contract is accepted, one line names `api_contract.md`. Module mục 3 and feature mục 5 lines show the ID, the home, and the chosen value. Do not add a second menu for a platform mechanism or for a contract section.
+5. Stored decisions by ID and home. Platform lines are every accepted required ID, plus any accepted integration ID (`P-id`, `P-time`), each with its chosen value so the user can react. When the contract is accepted, one line names `A-foundation/api_contract.md`. Module mục 3 and feature mục 5 lines show the ID, the home, and the chosen value. Do not add a second menu for a platform mechanism or for a contract section.
 
 Then the form. The form is the answer. Changing a platform mechanism is `Adjust platform`, not `revise_design`.
 
@@ -437,7 +493,7 @@ When no candidate remains, continue to test scenarios in the same response.
 
 When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
 
-List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer lập **dải kịch bản sử dụng** theo thứ tự phụ thuộc trong `feature.md`, rồi vẽ đủ màn cho từng bước design đã có (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …). Dữ liệu mẫu nối từ bước trước sang bước sau. Bước design chưa có được ghi là lỗ và không có màn. Không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, or `design system đã đổi` when only the design system changed.
+List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer lập **dải kịch bản sử dụng** theo thứ tự phụ thuộc trong `feature.md`, rồi vẽ đủ màn cho từng bước design đã có (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …). Dữ liệu mẫu nối từ bước trước sang bước sau. Bước design chưa có được ghi là lỗ và không có màn. Không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, `design system đã đổi` when only the design system changed, or `main layout đã đổi` when a regions edit changed the content area. A navigation-only edit is not a preview candidate. One sentence says that when the main layout is accepted, a post-login page keeps the sidebar and top bar from `main-layout.html` and draws the feature only in the content area. Pre-login features (`auth`, `login`, `password`, or a feature whose screens are before login) do not use that sidebar.
 
 **Question 1** — `allow_multiple: false`.
 
@@ -479,7 +535,7 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-The page uses `ds-*` classes from `design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
+The page uses `ds-*` classes from `B-ui-design-system/theme.css`. When `P-frontend-style` names Tailwind, the page loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. Review does not score the HTML.
 
 
 ## Test scenarios (after design finals exist)
@@ -542,7 +598,7 @@ Rules: [`consistency.md`](consistency.md). Skip this form when the break list is
 
 List every break in the message, upper layer first. One sentence per layer names the files and the two values. Also name any module in `consistency.noted`. Noted modules are not questions.
 
-Emit one question per layer that still has a break. `allow_multiple: false`. The question id is `mod_consistency_` plus the layer: `business`, `technical`, `platform`, `contract`, `conventions`, `design_system`, `module`, `feature`, `ui`, `tests`.
+Emit one question per layer that still has a break. `allow_multiple: false`. The question id is `mod_consistency_` plus the layer: `business`, `technical`, `platform`, `contract`, `conventions`, `design_system`, `layout`, `module`, `feature`, `ui`, `tests`.
 
 | id | prompt | options |
 |----|--------|---------|

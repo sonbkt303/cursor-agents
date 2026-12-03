@@ -38,6 +38,17 @@ design_system:
     tokens: { status: accepted, rounds: 0 }
     components: { status: accepted, rounds: 0 }
     preview: { status: accepted, rounds: 0 }
+layout:
+  status: accepted
+  review_rounds: 0
+  nav_asked:
+    - module: M01
+      decision: added
+      label: Users and access
+  sections:
+    regions: { status: accepted, rounds: 0 }
+    navigation: { status: accepted, rounds: 0 }
+    context: { status: accepted, rounds: 0 }
 modules:
   - id: M01
     slug: auth-rbac

@@ -105,4 +105,6 @@ Each feature page opens with a usage-scenario strip (`ds-steps` / `ds-step`) in 
 
 A dialog on a feature page uses the header, body, and footer classes. A table uses `ds-table` and does not set its own cell padding. Buttons pick a size class when the screen needs sm or lg.
 
+The post-login chrome is not chosen here. [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html) is the contextual mock: sidebar, top bar, and sample content. A post-login flow preview copies that sidebar and top bar. Sign-in stays outside it.
+
 The product UI is built later on React 19, Vite 6, and Tailwind CSS 4. It maps these `ds-*` classes and these `@theme` tokens. This HTML is the flow and the component inventory.

@@ -2,7 +2,9 @@
 
 Repo root layout: [`artifacts/README.md`](../../../../artifacts/README.md).
 
-The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, the UI design system, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
+The pipeline folder is **`03-modules`** (step 3 of 3). Platform decisions, the API contract, coding conventions, the UI design system, the post-login main layout, and the index are shared by every module of the same `project_name`. One job is **one module**, created after those project gates.
+
+Gate folders use a letter prefix so they sort before `Mxx-` module folders and stay distinct from pipeline steps `01`–`03`. `A-foundation/` holds the stack, the API contract, and coding conventions. `B-ui-design-system/` and `C-main-layout/` follow. A proposal sits in the same folder as the file it becomes. Security records `security.verdict` on the module `job.yaml` and does not write a file.
 
 Project identity lives in `project_name`, `customer_name`, and `job_id` **inside** `job.yaml` and `index.yaml`.
 
@@ -11,29 +13,33 @@ Project identity lives in `project_name`, `customer_name`, and `job_id` **inside
 ```text
 artifacts/03-modules/
   index.yaml                         # project gates, consistency, module list
-  platform_decisions.md              # bullets. Review copy, then locked when platform.ready is true
-  platform_proposal.md               # only while required rows are still being chosen
-  api_contract.md                    # review copy, then accepted or deferred. Review does not score it
-  api_contract_proposal.md           # only while contract sections are still being chosen
-  coding_conventions.md              # review copy, then accepted or deferred. Review does not score it
-  coding_convention_proposal.md      # only while convention sections are still being chosen
-  design_system_proposal.md      # only while design-system sections are still being chosen
-  design-system/
-    design-system.md             # tokens, minimum component kit, preview rule. Review does not score it
-    theme.css                    # the only visual source. Follows P-frontend-style
-    catalog.html                 # every kit variant, including dialog regions and button sizes
   upstream_change_request.md         # only when a project gate contradicts a source, before a module folder exists
+  A-foundation/
+    platform_decisions.md            # bullets. Review copy, then locked when platform.ready is true
+    platform_proposal.md             # only while required rows are still being chosen
+    api_contract.md                  # review copy, then accepted or deferred. Review does not score it
+    api_contract_proposal.md         # only while contract sections are still being chosen
+    coding_conventions.md            # review copy, then accepted or deferred. Review does not score it
+    coding_convention_proposal.md    # only while convention sections are still being chosen
+  B-ui-design-system/
+    design_system_proposal.md        # only while design-system sections are still being chosen
+    design-system.md                 # tokens, minimum component kit, preview rule. Review does not score it
+    theme.css                        # the only visual source. Follows P-frontend-style
+    catalog.html                     # every kit variant, including dialog regions and button sizes
+  C-main-layout/
+    main_layout_proposal.md          # only while main-layout sections are still being chosen
+    main-layout.md                   # regions, illustrative menu, context rule. Review does not score it
+    main-layout.html                 # post-login contextual mock. Sample content is not a feature spec
   M01-auth-rbac/
-    job.yaml
+    job.yaml                         # includes security.verdict when S ran. No security_report.md
     choice_proposal.md               # A — open parameters; kept after delivery
     module_overview_draft.md         # A — delete after the final is written
     module_overview.md               # W — technology for this module
     review_report.md                 # V — latest score
-    security_report.md               # S — when a feature is security_sensitive
     upstream_change_request.md       # only when feedback changes a source
     ui-preview/
-      index.html                 # after the user asks for a flow preview
-      auth.html                  # one file per selected feature id
+      index.html                     # after the user asks for a flow preview
+      auth.html                      # one file per selected feature id
     features/
       auth/                          # folder name is the English id
         feature_draft.md             # A — delete after the final is written
@@ -95,10 +101,11 @@ After the disk sync, the checkpoint includes:
 ## Files that stay
 
 - `artifacts/03-modules/index.yaml`
-- `artifacts/03-modules/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when that copy is written
-- `artifacts/03-modules/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when that copy is written. Review does not score either file
-- `artifacts/03-modules/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when that copy is written. Review does not score either file
-- `artifacts/03-modules/design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when that copy is written. Review does not score it
+- `artifacts/03-modules/A-foundation/platform_decisions.md` from the review copy onward. The host deletes `platform_proposal.md` when that copy is written
+- `artifacts/03-modules/A-foundation/api_contract.md` from the review copy onward. The host deletes `api_contract_proposal.md` when that copy is written. Review does not score either file
+- `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when that copy is written. Review does not score either file
+- `artifacts/03-modules/B-ui-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when that copy is written. Review does not score it
+- `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when that copy is written. Review does not score it. A deferred design system does not create this folder
 - `ui-preview/` after the user accepts the flow preview
 - The module `job.yaml`
 - `index.yaml` `consistency` — open breaks, kept pairs, and a handoff to another module. Noted modules have no folder
@@ -106,7 +113,6 @@ After the disk sync, the checkpoint includes:
 - `choice_proposal.md` — the last parameter proposal
 - `module_overview.md` and `features/<id>/feature.md` — after design W
 - `features/<id>/test_scenarios.md` — after the user accepts the test draft
-- `security_report.md` if S ran
 - `upstream_change_request.md` if it was issued
 
 ## Pass paths, not a styled copy

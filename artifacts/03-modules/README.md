@@ -2,9 +2,7 @@
 
 Step 3 of 3. Requires completed jobs in `artifacts/01-business-discovery/` and `artifacts/02-technical-overview/`. One module per job. The next module is a new job in this same folder.
 
-One job = **one module** in an `Mxx-slug` folder. The index and platform decisions are shared.
-
-Each feature in progress is an English folder: `features/auth/feature.md`, with a draft at `features/auth/feature_draft.md`. A deferred feature has no folder. Platform rows, the API contract, coding conventions, and the UI design system are project gates on `index.yaml`, before the first module folder. `api_contract.md`, `coding_conventions.md`, and `design-system/` are written when you accept those proposals. You can defer any of them. Review does not score them. When the design system is accepted, a locked feature can also get `ui-preview/<id>.html`. That HTML uses the `ds-*` classes and the CSS stack in `P-frontend-style`.
+One job = **one module** in an `Mxx-slug` folder. Shared gates, reused by later modules, are `A-foundation/` (platform, API contract, coding conventions), `B-ui-design-system/`, and `C-main-layout/`. Any gate can be deferred. The main layout is asked only after the design system is accepted. `security.verdict` is stored on the module `job.yaml`.
 
 Schema and file lifecycle: [`skills/module-design-orchestrator/references/pipeline/artifact-layout.md`](../../skills/module-design-orchestrator/references/pipeline/artifact-layout.md).
 
