@@ -40,7 +40,7 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Main layout accepted or deferred | `layout.status`, and `C-main-layout/main-layout.md`. Delete `main_layout_proposal.md` |
 | Module menu answered | `layout.nav_asked` for that module id. **Add** updates the menu in `main-layout.md` and `main-layout.html` only |
 | Preview files written | `ui.status: review`, `interactive.next_role: user_ui_review` |
-| Preview accepted | `ui.delivered`, drop those ids from `ui.stale`. Continue to tests when no preview candidate remains |
+| Preview accepted | `ui.delivered`, drop those ids from `ui.stale`. Continue to tests only when the preview gate is settled |
 | Scope answered | Full job + `source.*` hashes + `scope.features` + `scope.note` |
 | Choice proposal written | `interactive.next_role` → `user_choices`, or `A` when `Open: none` |
 | Choices answered | `choices.resolved: true`, `choices.accepted`, `choices.for_features` |
@@ -51,7 +51,7 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | User gate | `user_gate.*`, `status` → `approved_for_write` when writer is approved |
 | Design feedback | `user_gate.feedback_class: design`, `retry.architecture: 0`, `status: draft` |
 | Source feedback | `user_gate.feedback_class`, `status: blocked_on_source` |
-| W design done | Run the consistency gate before the menu question, preview, or tests. `interactive.next_role: user_layout_nav` when that gate is `clear` or `stopped`, the main layout is accepted, and this module is not in `layout.nav_asked`. Otherwise `status: ui` and `interactive.next_role: user_ui` when the design system is accepted and a preview candidate remains; otherwise `status: tests` and `interactive.next_role: user_tests` when a test candidate remains; otherwise `status: completed` |
+| W design done | Run the consistency gate before the menu question, preview, or tests. `interactive.next_role: user_layout_nav` when that gate is `clear` or `stopped`, the main layout is accepted, and this module is not in `layout.nav_asked`. Otherwise `status: ui` and `interactive.next_role: user_ui` when the design system is accepted and a preview candidate remains. A folder that is not yet in `ui.delivered` sets `interactive.next_role: user_ui_review`. Otherwise `status: tests` and `interactive.next_role: user_tests` only when the preview gate is settled and a test candidate remains; otherwise `status: completed` |
 | Consistency scan | `index.yaml` `consistency.*`. Ask when a break remains and `round` is below 6. Store `resume_next` |
 | Consistency answer | `consistency.items`, `kept`, `later`, `round`. `now` queues that layer. `expected` sets `expected` true and does not apply |
 | Consistency apply | One queued layer. Another module sets `consistency.handoff` and that index row to `consistency` |
@@ -222,13 +222,13 @@ draft → approved_for_write (module gate PASS/notes + user approve)
 approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains or a preview review is still open)
 approved_for_write → tests (design finals exist, the consistency gate is clear or stopped, the preview gate is settled, and a test candidate remains)
 ui → tests (the user skips the preview candidates, or every in-scope preview is settled, and a test candidate remains)
-ui → completed (no preview candidate remains and no test candidate remains)
+ui → completed (the preview gate is settled and no test candidate remains)
 ui → ui (the preview is written, or the user asks to redraw it so it matches feature.md)
 ui → draft (the user says the business flow is wrong)
 approved_for_write → user_consistency (design finals exist and the consistency scan found a break)
 user_consistency → platform | contract | conventions | design_system | layout | draft | ui | tests | blocked_on_source | resume_next
 user_consistency → resume_next (the user chose đầu ra đã đúng, or the round cap stopped the loop, or nothing was queued)
-approved_for_write → completed (design finals exist, the consistency gate is clear or stopped, no preview candidate remains, and no test candidate remains)
+approved_for_write → completed (design finals exist, the consistency gate is clear or stopped, the preview gate is settled, and no test candidate remains)
 tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
 tests → tests (the test draft is written, or the user asks to revise it)
 completed → ui (resume finds an accepted design system and a preview that is not settled — missing folder, ui.stale, or HTML not yet accepted)

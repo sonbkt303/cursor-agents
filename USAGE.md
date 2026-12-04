@@ -254,7 +254,7 @@ Gate, retry, hash nguồn và artifact: [`skills/technical-overview-orchestrator
 
 ### 2d. ModuleDesign
 
-Một phân hệ sau technical overview đã `completed`. Skill: `@module-design-orchestrator`. Không qua adversarial. Trước design, chốt stack Infra, Backend, Frontend, rồi hợp đồng JSON giữa backend và frontend nếu bạn chọn. Sau khi design đã chốt, form hỏi viết kịch bản test cho từng feature. Phân hệ tiếp theo là một job mới. Không tự mở lại skill trước.
+Một phân hệ sau technical overview đã `completed`. Skill: `@module-design-orchestrator`. Không qua adversarial. Trước design, chốt stack Infra, Backend, Frontend, rồi hợp đồng JSON giữa backend và frontend nếu bạn chọn. Sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau, form hỏi viết kịch bản test cho từng feature. Đó là bước cuối. Phân hệ tiếp theo là một job mới. Không tự mở lại skill trước.
 
 Gate, retry, platform, security và artifact: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md).
 
@@ -523,7 +523,7 @@ Technical overview: artifacts/02-technical-overview/technical_overview.md
 Output dir: artifacts/03-modules
 ```
 
-Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay. Sau khi `feature.md` đã chốt, form hỏi viết kịch bản test.
+Job technical overview phải `completed`. Lần chạy chọn một phân hệ và các nhóm 4.1 cần thiết kế ngay. Sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau, form hỏi viết kịch bản test.
 
 ### 3. Đã có spec, cần architecture → ArchitectureOnly
 

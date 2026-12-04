@@ -527,7 +527,7 @@ Before the form, print `python tools/serve_ui_preview.py <module>/ui-preview` an
 |----|--------|---------|
 | `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (dải kịch bản đúng thứ tự, đủ màn từng bước, dữ liệu mẫu nối, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Sai thứ tự, thiếu màn, hoặc mẫu không nối), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
 
-`yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
+`yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. A preview-open id asks `mod_ui_review` instead. Otherwise continue to test scenarios.
 
 `redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`. Do not add the id to `tests.stale`.
 

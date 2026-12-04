@@ -43,7 +43,7 @@ artifacts/03-modules/_example/
       auth/
         feature.md               # keep
         feature_draft.md         # temporary — delete after Writer
-        test_scenarios.md        # only after the test question is accepted. Not in this sample
+        test_scenarios.md        # last, after the preview is accepted or skipped. Not in this sample
       permission/
         feature.md               # keep
         feature_draft.md         # temporary — delete after Writer

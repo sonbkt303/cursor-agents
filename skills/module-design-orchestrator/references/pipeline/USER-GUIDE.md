@@ -12,7 +12,7 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 
 - Overview: [`templates/module-overview-template.md`](../../../../templates/module-overview-template.md)
 - Feature: [`templates/feature-design-template.md`](../../../../templates/feature-design-template.md)
-- Test scenarios: [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md). Written only after you accept the question that follows a locked feature
+- Test scenarios: [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md). Written last, only after the flow preview is accepted or skipped and you accept the test question
 - Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
 - Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md`, `api_contract.md`, `coding_conventions.md`, and `B-design-system/design-system.md` are always English. Screen copy in the flow preview follows `locale`
 - Folder tree: [`artifact-layout.md`](artifact-layout.md)
@@ -33,7 +33,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 
 - **Draft**: markdown and mermaid for review. Do not send it out.
 - **Delivery**: `module_overview.md` and `features/<id>/feature.md`, after the module gate passes and you approve. `<id>` is an English folder (`features/auth/`), not the mục 4.1 label.
-- **Test scenarios**: `features/<id>/test_scenarios.md`, after you accept the question on a locked feature. The draft is `test_scenarios_draft.md` and has no CSS. Each card is one observable outcome from that `feature.md`, classed as main flow, minor flow, or edge case.
+- **Test scenarios**: `features/<id>/test_scenarios.md`, last, after the flow preview is accepted or skipped and you accept the test question. The draft is `test_scenarios_draft.md` and has no CSS. Each card is one observable outcome from that `feature.md`, classed as main flow, minor flow, or edge case.
 - After the delivery is written, the skill **deletes drafts** unless you say `Keep draft after final`.
 - **`platform_decisions.md`**: the shared stack, grouped Infra, Backend, and Frontend. Infra is the host and the database. Backend is the runtime, the framework, the API style, and auth. Frontend is the UI framework, the build tool, and the style tool. A project with no UI can skip the frontend group. You confirm the file before it is locked. Shared integration bullets (id type, time) can be added one at a time after you accept that bullet. Locked once, reused by every module.
 - **`api_contract.md`**: the JSON contract between backend and frontend. With no further description the body is `error`, `data`, `message`, and `detail`. Success sets `error` to null and `message` to `success`. An error uses an opaque code such as `auth_001` or `common_001`, not a descriptive token such as `auth.validation_failed`. You confirm the file, or defer it and still design modules. Review does not score it.
@@ -75,7 +75,7 @@ artifacts/03-modules/
     features/
       auth/
         feature.md
-        test_scenarios.md          # after you accept the test question
+        test_scenarios.md          # last, after the preview is accepted or skipped
       permission/
         feature.md
 ```
