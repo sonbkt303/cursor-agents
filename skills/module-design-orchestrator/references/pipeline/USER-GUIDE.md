@@ -15,6 +15,7 @@ A **feature** is one group in that module's mục 4.1. A node inside the group (
 - Test scenarios: [`templates/test-scenarios-template.md`](../../../../templates/test-scenarios-template.md). Written last, only after the flow preview is accepted or skipped and you accept the test question
 - Base CSS: [`templates/document-style.md`](../../../../templates/document-style.md) §3. The overview also uses §C of the module template
 - Language of module and feature drafts comes from the technical overview job (`locale`, default Vietnamese). `platform_decisions.md`, `api_contract.md`, `coding_conventions.md`, and `B-design-system/design-system.md` are always English. Screen copy in the flow preview follows `locale`
+- Optional module documents: drop `.docx`, `.xlsx`, `.csv`, or `.md` in `artifacts/03-modules/inputs/` or in `<module>/inputs/` before design. The skill renames each file to snake_case (`a_b.xlsx`), extracts a working `.md`, and refreshes it when the original changes. PDF and PPTX stay in the folder and are not read. Detail: [`artifact-layout.md`](artifact-layout.md), section Inputs
 - Folder tree: [`artifact-layout.md`](artifact-layout.md)
 
 ## How to invoke
@@ -48,6 +49,7 @@ Or `@orchestrator` + `Pipeline: ModuleDesign`.
 ```text
 artifacts/03-modules/
   index.yaml
+  inputs/                  # optional shared documents
   A-foundation/
     platform_decisions.md
     platform_proposal.md            # kept through review; deleted when the stack is confirmed
@@ -65,6 +67,7 @@ artifacts/03-modules/
     main-layout.md
     main-layout.html                # post-login contextual mock
   M01-auth-rbac/
+    inputs/                  # optional documents for this module
     job.yaml
     module_overview.md
     ui-preview/
@@ -93,7 +96,7 @@ Resume from job.yaml.
 
 To continue a project gate before any module is chosen, use `Output dir: artifacts/03-modules` and `Resume from index.yaml.`
 
-The skill recomputes the SHA-256 of the business overview and the technical overview. If a hash changed, it rewrites only the changed features, then scores again.
+The skill recomputes the SHA-256 of the business overview and the technical overview, and refreshes each `inputs/` folder that exists. If an overview hash changed, it rewrites only the changed features, then scores again. If only an extracted `.md` changed, it asks which features to rewrite.
 
 To add a feature to a module that already has a delivery: `Add features: <mục 4.1 group name>`. Existing feature files stay.
 
@@ -109,7 +112,7 @@ AskQuestion — [`user-question-pack.md`](user-question-pack.md). The form is Vi
 6. The agent recommends one module whose dependencies are already done, then you pick the module on the form. You can pick a different row.
 7. The agent shows how that module's mục 4.1 groups break into features (name, English id, nodes inside each group). You choose which features to design now. A feature you do not select is deferred. The note question is emphasis for this run. A note that merges, splits, or renames a group stops the job so the technical overview can change.
 8. Agent A lists parameters those rows left open (for example access lifetime, or how many failed logins lock the account). You pick the recommendation, the other option, or leave it undecided. A value shared by two features is stored once on the module overview. A value only one feature uses is stored in that feature. Drafts cite the ID and do not copy the value. If nothing is open, this step is skipped.
-9. Agent A writes the overview draft and a draft for each selected feature.
+9. Agent A reads any working markdown in `inputs/`, then writes the overview draft and a draft for each selected feature. Those notes can fill in fields and rules for a group you already selected. They do not add a capability group.
 10. Agent V scores each file. Below 75, any dimension below 60, or a Critical: A revises, at most 2 consecutive FAILs.
 11. Identity and access features (authentication, login, session, password, permissions): agent S reviews before you see the draft.
 12. You read a short summary (scores, findings, decisions already stored), then approve, send design feedback, or ask for a source change.
@@ -150,7 +153,7 @@ This skill is step 3 of 3. It runs only after business discovery and the technic
 
 ## Scratch scripts
 
-A script the agent writes for a single edit lives in `tools/_scratch/` and is removed in the same turn it succeeds, including the bytecode that run created. A failed script stays until the corrected run succeeds. `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, and the setup scripts stay. Anything under `artifacts/` stays. If a new script should be kept for a later run, the agent asks first.
+A script the agent writes for a single edit lives in `tools/_scratch/` and is removed in the same turn it succeeds, including the bytecode that run created. A failed script stays until the corrected run succeeds. `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, `tools/extract_inputs.py`, and the setup scripts stay. Anything under `artifacts/` stays. If a new script should be kept for a later run, the agent asks first.
 
 ## Setup
 

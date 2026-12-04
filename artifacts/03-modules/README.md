@@ -10,4 +10,4 @@ Module manifest: **`job.yaml`**, synced after every checkpoint (see [`job-schema
 
 Filled sample tree: [`_example/README.md`](./_example/README.md). The job schema sample is [`_example/M01-auth-rbac/job.yaml`](./_example/M01-auth-rbac/job.yaml). The index sample is [`_example/index.yaml`](./_example/index.yaml). Do not run the pipeline against `_example`.
 
-Source: `artifacts/02-technical-overview/technical_overview.md` when the technical overview job is `completed`.
+Source: `artifacts/02-technical-overview/technical_overview.md` when the technical overview job is `completed`. Optional `inputs/` holds user documents for one module, or for every module under `artifacts/03-modules/inputs/`. `tools/extract_inputs.py` renames each file to snake_case and writes the working markdown.

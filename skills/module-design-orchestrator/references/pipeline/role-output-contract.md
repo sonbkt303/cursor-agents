@@ -6,12 +6,12 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 - **Output dir**: `artifacts/03-modules/<Mxx>-<slug>/` per [`artifacts/README.md`](../../../../artifacts/README.md)
 - **Output file (manifest)**: `job.yaml` — full `ModuleDesignJob` per [`job-schema.md`](job-schema.md). Also `index.yaml`
-- **Must**: Check preconditions in `SKILL.md`. Hash both source files. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, the design-system go-ahead, design-system sections, the design-system file review, the main-layout go-ahead, main-layout sections, the main-layout file review, the module-menu question, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form. **After an accept listed in `consistency.md`**, run that gate before the next question. **After Writer returns design finals in the same host turn**, run the consistency gate first. When that gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`, call `mod_layout_nav_add` first. Call `mod_ui_preview` only when that gate is `clear` or `stopped`, `design_system.status` is `accepted`, and a preview candidate remains; then `mod_test_scenarios` when a test candidate remains
+- **Must**: Check preconditions in `SKILL.md`. Hash both source files and run `extract_inputs.py` on each `inputs/` directory that exists. AskQuestion for platform rows, the frontend gate, the platform file review, the API-contract go-ahead, contract sections, the contract file review, the coding-convention go-ahead, convention sections, the convention file review, the design-system go-ahead, design-system sections, the design-system file review, the main-layout go-ahead, main-layout sections, the main-layout file review, the module-menu question, scope, open choices, and the review gate. Emit `## Tóm tắt` before the review-gate form. **After an accept listed in `consistency.md`**, run that gate before the next question. **After Writer returns design finals in the same host turn**, run the consistency gate first. When that gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`, call `mod_layout_nav_add` first. Call `mod_ui_preview` only when that gate is `clear` or `stopped`, `design_system.status` is `accepted`, and a preview candidate remains; then `mod_test_scenarios` when a test candidate remains
 - **Must**: Write `A-foundation/platform_decisions.md` as English bullets when every non-deferred row is `pending` or already `accepted`, write `A-foundation/api_contract.md` in English when the four sections are `pending`, and write `A-foundation/coding_conventions.md` in English when the three sections are `pending`. These files stay English even when `locale` is `vi`. Set `platform.ready`, `contract.status`, and `conventions.status` only after the user confirms that file
-- **Must**: Pass paths, both hashes, `platform_decisions.md`, `api_contract.md` when it is accepted, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
-- **Must**: One-off scripts follow Scratch scripts in [`artifact-layout.md`](artifact-layout.md). Write them only under `tools/_scratch/`. Delete the script and its bytecode in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, setup scripts, and every file under `artifacts/` in place. Ask when reuse is unclear
+- **Must**: Pass paths, both hashes, every `source.inputs` working path, `platform_decisions.md`, `api_contract.md` when it is accepted, `choices.accepted`, `scope.features`, and `scope.note` to delegated agents. Do not paste a styled final
+- **Must**: One-off scripts follow Scratch scripts in [`artifact-layout.md`](artifact-layout.md). Write them only under `tools/_scratch/`. Delete the script and its bytecode in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, `tools/extract_inputs.py`, setup scripts, and every file under `artifacts/` in place. Ask when reuse is unclear
 - **Must not**: Call `solution-decomposition-agent` or `adversarial-critic`. Edit `business_overview.md` or `technical_overview.md`. Design a feature the user left `deferred`. Accept platform rows, contract sections, convention sections, or choice rows the user has not answered. Copy a platform or module `chosen` value into a lower file. Create a module job before platform is ready and the contract and conventions are accepted or deferred. Apply a consistency `now` to more than one layer in one turn, or design a module that has no folder
-- **Resume**: Read `index.yaml` first. Read the module `job.yaml` when the output dir is a module folder. Re-hash. Set `stale` when a hash differs
+- **Resume**: Read `index.yaml` first. Read the module `job.yaml` when the output dir is a module folder. Run `extract_inputs.py` on each `inputs/` that exists. Re-hash. Set `stale` when a business, technical, or inputs working hash differs
 
 ## A — Architecture (`architecture-agent`)
 
@@ -59,15 +59,16 @@ Constraints per pipeline role. Artifact names: [`artifact-layout.md`](artifact-l
 
 ### Design turn
 
-- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, `platform_decisions.md`, `api_contract.md` when accepted, `choices.accepted`, `scope.features`, `scope.note`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
+- **Input**: technical overview mục 3 and this module's 4.1, business overview section for that subsystem, every `source.inputs` working markdown, `platform_decisions.md`, `api_contract.md` when accepted, `choices.accepted`, `scope.features`, `scope.note`, untouched `features/<id>/feature.md` files, on retry the Re-review Criteria and any security findings verbatim
 - **Output files**: `module_overview_draft.md` and `features/<id>/feature_draft.md` for each `in_scope` feature that this run is allowed to rewrite. `<id>` is the English folder name already on the job
 - **Body**: the assigned template §B and §D as raw markdown. No CSS, no report-meta HTML. Locale per the job
 - **Envelope**: **Draft envelope (A)** below
 - **Must**: Catalog every 4.1 group. Logical ER includes deferred entities with no columns. Physical columns live only in the owning feature draft. Refresh the module table index from those drafts and from untouched finals
 - **Must**: In module mục 3, record each `choices.accepted` row whose `layer` is `module`: a parameter of an accepted platform row, or a choice shared by two or more features in this module. Each row has one rejected option. A choice only one feature needs goes in that feature draft, from a `layer: feature` row
+- **Must**: Read the working markdown before the draft. Use it only to clarify an in-scope group. Record each path used in the assumptions Source column. A new group, a rename, or a contradiction with a locked source is a source conflict and stops the draft
 - **Must**: Cite every accepted platform ID. Omit a frontend ID when that row is deferred. When `api_contract.md` is accepted, cite it for the success envelope, the error envelope, shared codes, and pagination. Cite a module decision by ID from a feature file. Do not copy `chosen` into the lower file
 - **Must**: On retry, a disposition row for every finding: accept, rewrite, or reject, with a source citation. When `locale` is `vi` those values are chấp nhận, đổi cách viết, and bác. A Critical finding cannot disappear
-- **Must not**: Add or drop a 4.1 group. Treat `scope.note` as permission to merge, split, or rename a group. Contradict an accepted platform row or reopen its mechanism. Invent a second success or error envelope when `api_contract.md` is accepted. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code, the API contract, or coding conventions. Invent a value for a row the user left `undecided`
+- **Must not**: Edit or delete a file under `inputs/`. Add or drop a 4.1 group. Treat `scope.note` as permission to merge, split, or rename a group. Contradict an accepted platform row or reopen its mechanism. Invent a second success or error envelope when `api_contract.md` is accepted. Put a single-feature choice on the module overview. Give a deferred feature a file. Copy source paragraphs. Write implementation code, the API contract, or coding conventions. Invent a value for a row the user left `undecided`
 
 ### Draft envelope (A)
 
@@ -102,11 +103,11 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 ## V — Review (`review-agent`)
 
-- **Input**: module draft, each in-scope feature draft this run produced, `platform_decisions.md`, `api_contract.md` when accepted, technical overview for this module, job `scope` and `quality_gate`
+- **Input**: module draft, each in-scope feature draft this run produced, `platform_decisions.md`, `api_contract.md` when accepted, technical overview for this module, job `scope`, `source.inputs`, and `quality_gate`
 - **Output file**: `review_report.md`
 - **Must**: Rubric tables per [`rubric.md`](rubric.md), one per file, then the module gate. Retry routing `A`
 - **Artifact type**: `Module Design`
-- **Must not**: Redesign the module or add a feature
+- **Must not**: Redesign the module or add a feature. Score a file under `inputs/`. Accept a 4.1 group that appears only in an input
 
 ## S — Security (`security-agent`)
 
@@ -119,10 +120,10 @@ Not a styled document. Sections, in order: Naming, Source tree, Errors logs test
 
 ## W — Writer (`writer-agent`)
 
-- **Input**: Approved drafts, `platform_decisions.md`, `api_contract.md` when accepted, both templates, `templates/document-style.md` §3, job meta
+- **Input**: Approved drafts, `platform_decisions.md`, `api_contract.md` when accepted, both templates, `templates/document-style.md` §3, job meta. Do not read `inputs/` to change the design
 - **Output files**: `module_overview.md` (template module §D) and each in-scope `features/<id>/feature.md` (template feature §D)
 - **Must**: Paste document-style §3 CSS, then the module template §C on the overview only. Locale per job. Keep deferred rows as catalog rows with no feature link. The folder name is the English id. The files inside are `feature.md` and `feature_draft.md`. Font size and tables follow the feature-file rule in `agents/writer-agent.md`: §3 is the only type size, markdown tables stay on the global `table` rule, and column, index, foreign-key, and logical-data tables are `<table class="schema-table">`
-- **Must not**: Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Copy a platform or module `chosen` value into a feature. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
+- **Must not**: Read `inputs/` to add a field, a branch, or a column. Copy draft-only sections. Change scope, platform rows, module decisions, table owners, or column lists. Copy a platform or module `chosen` value into a feature. Create a folder for a deferred feature. Write a flat `features/<id>.md`. Place one feature's files inside another feature's folder
 - **Gate**: `user_gate.approved_for_writer: true` and module gate PASS or PASS_WITH_NOTES and security PASS, PASS_WITH_NOTES, or skipped — or `override_threshold: true`
 - **After write**: delete `module_overview_draft.md` and each `features/<id>/feature_draft.md` from this run unless the user said `Keep draft after final`. Leave `test_scenarios.md` in place. A feature whose `feature.md` was replaced and already has `test_scenarios.md` is added to `tests.stale`
 

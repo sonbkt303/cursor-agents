@@ -379,6 +379,34 @@ Ask once, after Writer finishes that module's design finals and the consistency 
 
 `skip`: store `{ module, decision: skipped, label: "" }` on `layout.nav_asked`. Do not edit the menu.
 
+## Module inputs
+
+Run `python tools/extract_inputs.py <inputs-dir>` before these questions. Paths and exit codes: [`artifact-layout.md`](artifact-layout.md), section Inputs.
+
+Exit 2. One question, `allow_multiple: false`. The prompt lists every conflicting stem and the file names in it.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_inputs_conflict` | Trong `inputs/` có hai file trùng tên sau khi đổi sang snake_case, hoặc hai file cùng tên gốc. Sửa tên file rồi chạy lại. Dừng thiết kế? | `stop` (Dừng để sửa inputs/), `abort` (Dừng hẳn) |
+
+`stop` and `abort` do not delete a file under `inputs/` and do not start A. `abort` sets `status: aborted`.
+
+Exit 4. One question, `allow_multiple: false`. The prompt names each working `.md` the tool printed as `hand_edit`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_inputs_hand_edit` | Bản .md trích từ inputs/ đã được sửa tay, file gốc không đổi. Giữ bản sửa hay trích lại? | `keep` (Giữ bản đã sửa), `regenerate` (Trích lại từ file gốc) |
+
+Run the tool again on that directory with `--decide keep` or `--decide regenerate`. Then record `source.inputs`.
+
+Exit 0, and a stored `working_sha256` differs, and a draft or a final already exists. One question, `allow_multiple: true`. Options are `keep` plus one option per current `in_scope` id (`id` is the feature id, label is the feature name).
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_inputs_stale` | Tài liệu trong inputs/ đã đổi. Viết lại feature nào? | `keep` (Giữ thiết kế hiện tại), then one option per in-scope feature |
+
+`keep` with no feature id stores the new hashes and does not rewrite. Any feature id rewrites those features and refreshes the module overview index. `keep` is ignored when a feature id is also selected. A feature that already has `test_scenarios.md` is added to `tests.stale`.
+
 ## Remove a delivered feature
 
 When a 4.1 group was removed from the technical overview but `features/<id>/feature.md` already exists, stop and ask before deleting that folder and its `feature_draft.md`. One question, `allow_multiple: false`.

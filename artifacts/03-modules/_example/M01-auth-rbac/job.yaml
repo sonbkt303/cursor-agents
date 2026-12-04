@@ -18,6 +18,17 @@ source:
   technical_decisions: "artifacts/02-technical-overview/decisions.md"
   business_hash: "example"
   technical_hash: "example"
+  inputs:
+    - path: "artifacts/03-modules/_example/M01-auth-rbac/inputs/notes.md"
+      original: "artifacts/03-modules/_example/M01-auth-rbac/inputs/notes.md"
+      kind: md
+      source_sha256: "9f3e29fd8d94e3ef133978a71b65370ad992fadb1a09d085dd2be4eb650754fc"
+      working_sha256: "9f3e29fd8d94e3ef133978a71b65370ad992fadb1a09d085dd2be4eb650754fc"
+    - path: "artifacts/03-modules/_example/M01-auth-rbac/inputs/sign_in_rules.md"
+      original: "artifacts/03-modules/_example/M01-auth-rbac/inputs/sign_in_rules.docx"
+      kind: docx
+      source_sha256: "3f39057c119b7f45a8252d29b66b7ecda518bd3a22db33bf6a56154a50eef776"
+      working_sha256: "d85fafaf3211f982e01d9768782f2624a9d3d6306701ea0dd98cd774274d5591"
   module:
     id: M01
     name: "Users and access control"

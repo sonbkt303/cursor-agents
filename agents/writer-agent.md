@@ -59,12 +59,12 @@ Do **not** use GitHub admonitions (`> [!IMPORTANT]`). Use `.callout`, `.change-b
 
 - Do not change technical decisions or requirement scope
 - Do not pick a different template when the prompt names `Template:`
-- Do not invent requirements or features not in source artifacts
+- Do not invent requirements or features not in source artifacts. On ModuleDesign, do not read `inputs/` to add a field, a branch, or a column
 - Do not issue PASS/FAIL verdicts (that is review-agent's role)
 - Do not ask Socratic challenge questions (that is adversarial-critic's role)
 - Do not silently document behavior that contradicts code — warn instead
 - Do not use GitHub admonitions
-- A one-off edit script goes in `tools/_scratch/` only. Delete it, and the bytecode it wrote, in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, and every file under `artifacts/` in place. Ask when reuse is unclear
+- A one-off edit script goes in `tools/_scratch/` only. Delete it, and the bytecode it wrote, in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, `tools/extract_inputs.py`, and every file under `artifacts/` in place. Ask when reuse is unclear
 
 ## Universal document structure
 

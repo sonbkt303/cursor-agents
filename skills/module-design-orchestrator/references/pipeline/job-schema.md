@@ -44,7 +44,8 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Scope answered | Full job + `source.*` hashes + `scope.features` + `scope.note` |
 | Choice proposal written | `interactive.next_role` → `user_choices`, or `A` when `Open: none` |
 | Choices answered | `choices.resolved: true`, `choices.accepted`, `choices.for_features` |
-| Hash mismatch | `status: stale`, `stale.changed_features`, `stale.is_stale: true` |
+| Inputs refreshed | `source.inputs` replaced from each manifest row with `extract_status` `ok` or `native` |
+| Hash mismatch | `status: stale`, `stale.changed_features`, `stale.is_stale: true`. An inputs-only change asks `mod_inputs_stale` before A |
 | A done | `interactive.*` |
 | V done | `review.*`, `interactive.next_role` → `S` or `user_review` |
 | S done | `security.*` |
@@ -60,7 +61,7 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Test file written | `tests.delivered`, drop those ids from `tests.stale`. `status: completed` when no candidate remains |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before the main layout, choices, or drafts. If the design system is `accepted` and the main layout is `open`, run that gate before choices or drafts. A deferred design system skips the main layout. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A. When `status` is `completed` and this module folder is resumed, or the user says `Tests: resume`, remove every id from `tests.deferred` and ask the test question when a candidate remains and the preview gate is settled. A stop after the test answer `later`, and a new module, leave `tests.deferred` in place. When `consistency.status` is `applying`, continue the handoff or the reopened gate first. When `later` is non-empty, `asked_later` is false, and `expected` is false, ask the consistency form before preview or tests.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes and run `extract_inputs.py` on each `inputs/` directory that exists. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before the main layout, choices, or drafts. If the design system is `accepted` and the main layout is `open`, run that gate before choices or drafts. A deferred design system skips the main layout. When `status` is `ui` and the overview hashes and `source.inputs` hashes still match, continue at `interactive.next_role` and do not return to A. When `status` is `tests` and those hashes still match, continue at `interactive.next_role` and do not return to A. When `status` is `completed` and this module folder is resumed, or the user says `Tests: resume`, remove every id from `tests.deferred` and ask the test question when a candidate remains and the preview gate is settled. A stop after the test answer `later`, and a new module, leave `tests.deferred` in place. When `consistency.status` is `applying`, continue the handoff or the reopened gate first. When `later` is non-empty, `asked_later` is false, and `expected` is false, ask the consistency form before preview or tests.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -92,6 +93,7 @@ source:
   technical_decisions: "artifacts/02-technical-overview/decisions.md"
   business_hash: "<sha256 hex>"
   technical_hash: "<sha256 hex>"
+  inputs: []  # ok or native rows only: path, original, kind, source_sha256, working_sha256. Names are snake_case
   module:
     id: M01
     name: "<subsystem name>"
@@ -217,7 +219,7 @@ platform → draft (user confirmed the new platform file, the contract and conve
 draft → contract (an accepted contract was cleared by Adjust platform, after the new platform file is confirmed)
 draft → conventions (accepted conventions were cleared by Adjust platform, after the new platform file is confirmed and the contract is accepted or deferred)
 draft → draft (choice proposal answered, or Open: none)
-draft → stale (business or technical hash changed)
+draft → stale (business, technical, or inputs working hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
 approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains or a preview review is still open)

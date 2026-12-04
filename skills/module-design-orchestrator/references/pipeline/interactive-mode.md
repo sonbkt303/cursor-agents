@@ -9,7 +9,7 @@
 ## Flow
 
 ```text
-preconditions + hashes
+preconditions + hashes + inputs extract
   → [platform proposal → one question per open row → frontend? → review file → satisfied?]  # only when platform.ready is false
   → [ask: define API contract?]                                                 # skip when accepted or deferred
   → [contract proposal → one question per section → review file → satisfied or defer]
@@ -61,7 +61,7 @@ Emit **at most one** primary deliverable per turn:
 
 | Turn | Output |
 |------|--------|
-| Start | Preconditions, both hashes, `index.yaml` |
+| Start | Preconditions, both hashes, `extract_inputs.py` when an `inputs/` directory exists, `index.yaml` |
 | Platform proposal | `platform_proposal.md` only |
 | Platform row answers | `index.yaml` row status. **Other** rewrites that section of `platform_proposal.md` only |
 | Platform review copy | `platform_decisions.md` bullets. Keep `platform_proposal.md`. `ready` stays false |
@@ -106,7 +106,7 @@ Emit **at most one** primary deliverable per turn:
 | Test file | `features/<id>/test_scenarios.md`, remove those test drafts (unless keep) + `## Checkpoint`. `status: completed` when no candidate remains. Do not scan consistency from this turn |
 | Consistency | No design file. Break list, then `mod_consistency_<layer>` and `mod_consistency_exit` when a break remains and `round` is below 6 |
 
-Agents read files from disk. The host passes paths, both source hashes, the feature scope, and the latest feedback. It does not paste a styled final.
+Agents read files from disk. The host passes paths, both source hashes, every `source.inputs` working path, the feature scope, and the latest feedback. It does not paste a styled final.
 
 ## User input: AskQuestion (mandatory in Cursor)
 
@@ -145,7 +145,7 @@ Still emit `## Checkpoint` so job state is visible in the transcript.
 **Choices**: resolved | open
 **UI**: open | drafting | review | skipped | completed | (none before design W, or while the design system is deferred)
 **Tests**: open | drafting | review | skipped | completed | (none before the preview step finishes)
-**Source hashes**: business `<sha256>` · technical `<sha256>`
+**Source hashes**: business `<sha256>` · technical `<sha256>` · inputs `<count of source.inputs>`
 **Stale**: yes `<feature ids>` | no
 **Review**: module `<n>` / 100 — gate `<PASS|FAIL|N/A>`
 **Security**: `<verdict or skipped>`
@@ -314,6 +314,8 @@ The scan, the form, the six-round cap, and how sửa ngay reopens a layer: [`con
 
 ## Stale source
 
+Run `extract_inputs.py` before this comparison. Exit 2, 3, or 4 follows Inputs in `artifact-layout.md` and does not start A.
+
 When `source.business_hash` or `source.technical_hash` changes:
 
 1. Set `status: stale`
@@ -322,7 +324,9 @@ When `source.business_hash` or `source.technical_hash` changes:
 4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion `mod_remove_feature` before deleting that folder and its `feature_draft.md`
 5. An added group becomes `deferred` until the user puts it in scope
 6. A rewrites changed in-scope drafts and refreshes the module ER index, then V scores every draft from this run plus the module overview
-7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped` and from `tests.deferred`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written and that feature's preview is settled again. A redraw that does not change `feature.md` leaves `tests.stale` unchanged
+7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped` and from `tests.deferred`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written and that feature's preview is settled again. Ask `mod_inputs_stale` in the same turn when an inputs `working_sha256` also changed, and add every selected id. A redraw that does not change `feature.md` leaves `tests.stale` unchanged
+
+When every overview hash still matches and a `source.inputs` `working_sha256` changed, set `status: stale` and ask `mod_inputs_stale` before A. Ask only when a draft or a final already exists. `keep` with no feature id stores the new hashes and continues at the current role. Any feature id sets `stale.changed_features` to those ids. A rewrites them and refreshes the module ER index. A feature that already has `test_scenarios.md` follows item 7 above. `status: ui`, `tests`, or `completed` does not skip this question.
 
 ## Resume after blocked_on_source
 
