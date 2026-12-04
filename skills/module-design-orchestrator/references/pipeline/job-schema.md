@@ -55,12 +55,12 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Consistency scan | `index.yaml` `consistency.*`. Ask when a break remains and `round` is below 6. Store `resume_next` |
 | Consistency answer | `consistency.items`, `kept`, `later`, `round`. `now` queues that layer. `expected` sets `expected` true and does not apply |
 | Consistency apply | One queued layer. Another module sets `consistency.handoff` and that index row to `consistency` |
-| Test question | `tests.selected` or `tests.skipped`. Skip with no candidate left sets `status: completed` |
+| Test question | `tests.selected` or `tests.deferred`. Later with no candidate left sets `tests.status` to `deferred` and `status: completed`. Do not add those ids to `tests.skipped` |
 | Test draft written | `tests.status: review`, `interactive.next_role: user_test_review` |
 | Test file written | `tests.delivered`, drop those ids from `tests.stale`. `status: completed` when no candidate remains |
 | Retry / abort | `retry.*`, `status` |
 
-**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before the main layout, choices, or drafts. If the design system is `accepted` and the main layout is `open`, run that gate before choices or drafts. A deferred design system skips the main layout. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A. When `consistency.status` is `applying`, continue the handoff or the reopened gate first. When `later` is non-empty, `asked_later` is false, and `expected` is false, ask the consistency form before preview or tests.
+**Resume:** `artifacts/03-modules` reads `index.yaml` and continues at the first open project gate. A module `output_dir` reads that `job.yaml`. Recompute both source hashes. Do not reset the manifest unless the user starts a new module job. If platform is not ready, return to the platform gate before the contract, conventions, choices, or drafts. If the contract is `open`, run that gate before conventions. If conventions are `open`, run that gate before the design system. If the design system is `open`, run that gate before the main layout, choices, or drafts. If the design system is `accepted` and the main layout is `open`, run that gate before choices or drafts. A deferred design system skips the main layout. When `status` is `ui`, continue at `interactive.next_role` and do not return to A. When `status` is `tests`, continue at `interactive.next_role` and do not return to A. When `status` is `completed` and this module folder is resumed, or the user says `Tests: resume`, remove every id from `tests.deferred` and ask the test question when a candidate remains and the preview gate is settled. A stop after the test answer `later`, and a new module, leave `tests.deferred` in place. When `consistency.status` is `applying`, continue the handoff or the reopened gate first. When `later` is non-empty, `asked_later` is false, and `expected` is false, ask the consistency form before preview or tests.
 
 **Other project:** Different `project_name` in `index.yaml` → AskQuestion (archive or overwrite) before replacing `artifacts/03-modules/`.
 
@@ -179,8 +179,9 @@ ui:
   review_rounds: 0  # rewrites of a preview that did not match feature.md. max 6
 
 tests:
-  status: open  # open | drafting | review | skipped | completed
-  skipped: []    # in_scope ids the user chose not to write
+  status: open  # open | drafting | review | deferred | skipped | completed
+  deferred: []   # ids left for a later resume of this module. Not candidates until that resume or Tests: resume
+  skipped: []    # ids already recorded as not written. New answers do not add ids here
   selected: []   # ids being written this round
   delivered: []  # ids whose test_scenarios.md was written by this gate
   stale: []      # ids whose feature.md changed after a test file existed
@@ -229,10 +230,10 @@ approved_for_write → user_consistency (design finals exist and the consistency
 user_consistency → platform | contract | conventions | design_system | layout | draft | ui | tests | blocked_on_source | resume_next
 user_consistency → resume_next (the user chose đầu ra đã đúng, or the round cap stopped the loop, or nothing was queued)
 approved_for_write → completed (design finals exist, the consistency gate is clear or stopped, the preview gate is settled, and no test candidate remains)
-tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
+tests → completed (the user defers the candidates, or every selected test file is written and no candidate remains)
 tests → tests (the test draft is written, or the user asks to revise it)
 completed → ui (resume finds an accepted design system and a preview that is not settled — missing folder, ui.stale, or HTML not yet accepted)
-completed → tests (resume finds a test candidate whose preview is settled)
+completed → tests (resume of this module folder, or Tests: resume, clears tests.deferred and finds a test candidate whose preview is settled)
 draft → blocked_on_source (feedback class is technical_source or business_source)
 blocked_on_source → stale (a source hash changed and the user said resume)
 * → aborted

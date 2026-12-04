@@ -32,7 +32,7 @@ preconditions + hashes
   → [user: flow preview, when the design system is accepted and a candidate remains]
   → W (ui-preview HTML) → Checkpoint
   → [user: preview matches the feature?]
-  → [user: test scenarios, when the preview gate is settled and a candidate remains]
+  → [user: test scenarios, when the preview gate is settled and a candidate remains; later defers them until this module is resumed]
   → W (test_scenarios_draft.md) → Checkpoint
   → [user: accept the test draft]
   → W (test_scenarios.md) → Checkpoint [done]
@@ -47,7 +47,7 @@ consistency scan
   → scan again, at most 6 rounds
 ```
 
-This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job whose preview is not settled moves to `user_ui` or `user_ui_review`. A settled preview with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped`, or an id in `tests.stale`, moves to `user_tests`. Neither path reopens the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
+This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job whose preview is not settled moves to `user_ui` or `user_ui_review`. A settled preview with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` or `tests.deferred`, or an id in `tests.stale` that is not in `tests.deferred`, moves to `user_tests`. Ids in `tests.deferred` stay done until this module folder is resumed or the user says `Tests: resume`. Neither path reopens the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
 
 Platform, the API contract, conventions, the design system, and the main layout are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features. The main layout is asked only after the design system is accepted.
 
@@ -206,7 +206,7 @@ Resume from job.yaml.
 | `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
 | `ui_write` | Writer ghi `ui-preview/index.html` và folder `ui-preview/<id>/`. Tên folder là id feature. `index.html` trong folder là **dải kịch bản** (`ds-steps`) theo thứ tự phụ thuộc trong `feature.md`, mỗi bước có màn thì link sang file của màn đó. Mỗi màn một file HTML, tên kebab-case ngắn (`sign-in.html`, `roles.html`). Empty, validation, toast, confirm của cùng một màn nằm trong file đó, không tách file theo trạng thái. Dữ liệu mẫu nối giữa các file. Bước design chưa có là lỗ, không có file. Vẽ lại thì thay cả folder và xóa file màn mà feature không còn đặt tên. Sau `ds-banner` có `ds-meta`. Khi main layout đã chốt, mọi file sau login giữ sidebar và thanh trên của `main-layout.html`. Màn trước login không gắn sidebar đó. Trang chỉ dùng class `ds-*`. Dialog dùng header, body, footer. Bảng dùng padding của `ds-table`. Không đặt margin riêng trên field. Tailwind thì nhúng `theme.css` vào từng file. |
 | `user_ui_review` | Mở HTML bằng `python tools/serve_ui_preview.py <module>/ui-preview` rồi dùng URL in ra. Preview trong Cursor báo not found khi bấm sang file HTML khác. Chọn Khớp, Sai thứ tự hoặc thiếu màn, Design thiếu bước hoặc luồng sai, hoặc Dừng. Luồng sai hoặc bước còn thiếu quay về Architecture và sửa `feature.md`. |
-| `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
+| `user_tests` | Chọn Viết test case, Để sau, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi để sau. |
 | `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt. Mỗi thẻ là một kết quả quan sát được, một operation, xếp main flow, minor flow, hoặc edge case, theo thứ tự phụ thuộc mục 1. Chưa gắn CSS. Gửi khối Resume ở trên. |
 | `user_test_review` | Đọc bản nháp. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu feature id. |
 | `test_write` | Writer ghi `features/<id>/test_scenarios.md` và xóa bản nháp. Gửi khối Resume ở trên khi còn candidate. |
@@ -249,8 +249,10 @@ Only if `AskQuestion` cannot run:
 - `Proceed anyway` — set `override_threshold: true` and go to W
 - `Abort` — stop; preserve the job
 - `Write tests` — select every current test candidate and continue at the test draft
-- `Write tests: auth, permission` — select those ids. Any other current candidate is skipped
-- `Skip tests` — append the current candidates to `tests.skipped` and complete
+- `Write tests: auth, permission` — select those ids. Append every other current candidate to `tests.deferred`. Do not add those ids to `tests.skipped`
+- `Defer tests` — append the current candidates to `tests.deferred`, set `tests.status` to `deferred`, set `status: completed`, and set `interactive.next_role` to `done`. Name those ids, say resume with this module's Output dir or `Tests: resume`, and name one unfinished module. Do not add the ids to `tests.skipped`
+- `Skip tests` — same as `Defer tests`
+- `Tests: resume` — on this module job, remove every id from `tests.deferred`. When the preview gate is settled and a candidate remains, set `status: tests` and ask `mod_test_scenarios`. When the preview is still open, ask that preview question first
 - `Accept test draft` — accept the open test draft and continue at the test file
 - `Resume consistency` — set `consistency.round` to 0 and ask the consistency form again
 - `Consistency: expected` — set `consistency.expected` true, do not apply queued updates, and continue at `consistency.resume_next`
@@ -320,7 +322,7 @@ When `source.business_hash` or `source.technical_hash` changes:
 4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion `mod_remove_feature` before deleting that folder and its `feature_draft.md`
 5. An added group becomes `deferred` until the user puts it in scope
 6. A rewrites changed in-scope drafts and refreshes the module ER index, then V scores every draft from this run plus the module overview
-7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written and that feature's preview is settled again. A redraw that does not change `feature.md` leaves `tests.stale` unchanged
+7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped` and from `tests.deferred`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written and that feature's preview is settled again. A redraw that does not change `feature.md` leaves `tests.stale` unchanged
 
 ## Resume after blocked_on_source
 

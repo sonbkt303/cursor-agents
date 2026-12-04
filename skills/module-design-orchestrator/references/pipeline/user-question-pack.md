@@ -544,11 +544,11 @@ Every file in the folder uses `ds-*` classes from `B-design-system/theme.css`. W
 
 Ask only when the preview gate is settled: `design_system.status` is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. If a preview candidate or a preview-open id remains, ask that preview question instead.
 
-A candidate is an in-scope feature whose preview is settled, that is not in `tests.skipped`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means both lists are empty. An id whose preview is not settled stays off this form.
+A candidate is an in-scope feature whose preview is settled, that is not in `tests.skipped` and not in `tests.deferred`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means `deferred`, `skipped`, and `stale` are empty. An id whose preview is not settled stays off this form. An id in `tests.deferred` stays off this form until the user resumes this module folder or says `Tests: resume`. That resume removes the ids from `tests.deferred` and then applies this rule. When a test file already exists, a rewrite of `feature.md` adds the id to `tests.stale` and removes it from `tests.deferred` and from `tests.skipped`. A rewrite that does not add the id to `tests.stale` leaves `tests.deferred` unchanged.
 
 Skip this form when there is no candidate. Set `status: completed` and `interactive.next_role: done`.
 
-When the preview gate has just settled and a candidate remains, ask in that same response. Do not write a test draft in that turn. On resume of a `completed` job, ask only for settled ids. If the design system is accepted and a preview is still open, ask the preview question instead. That question does not reopen the design.
+When the preview gate has just settled and a candidate remains, ask in that same response. Do not write a test draft in that turn. On resume of a `completed` job, ask only for settled ids that are still candidates. Resuming this module folder, or `Tests: resume`, clears `tests.deferred` first. A stop after `later`, and a different module, leave that list in place. If the design system is accepted and a preview is still open, ask the preview question instead. That question does not reopen the design.
 
 List the candidate ids and the 4.1 names in the message above the form. One sentence says the design file stays as it is. A stale id is marked `design đã đổi`.
 
@@ -556,7 +556,7 @@ List the candidate ids and the 4.1 names in the message above the form. One sent
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_test_scenarios` | Các feature sau đã chốt design và chưa có test case: {ids}. Viết `test_scenarios.md`? | `write` (Viết test case), `skip` (Bỏ qua — không nhắc lại các feature này), `abort` (Dừng) |
+| `mod_test_scenarios` | Các feature sau đã chốt design và chưa có test case: {ids}. Viết `test_scenarios.md`? | `write` (Viết test case), `later` (Để sau — ghi nhận, hỏi lại khi resume module này), `abort` (Dừng) |
 
 When every candidate is stale, the prompt is: `Design của các feature sau đã đổi: {ids}. Viết lại test_scenarios.md?` When the list mixes missing files and stale files, use both sentences.
 
@@ -564,17 +564,17 @@ When every candidate is stale, the prompt is: `Design của các feature sau đ�
 
 `write` with more than one candidate: ask question 2 in this same response.
 
-`skip`: append every current candidate to `tests.skipped`, set `tests.status` to `skipped`, set `status: completed`, and set `interactive.next_role` to `done`. Name one unfinished module.
+`later`: append every current candidate to `tests.deferred`, set `tests.status` to `deferred`, set `status: completed`, and set `interactive.next_role` to `done`. Do not add the ids to `tests.skipped`. In the same reply, name the deferred ids and say the question returns when this module folder is resumed or the user says `Tests: resume`. Name one unfinished module. Do not ask this question again in this turn.
 
-`abort`: stop. Keep `status: tests` and `interactive.next_role: user_tests`. Resume asks this question again.
+`abort`: stop. Keep `status: tests` and `interactive.next_role: user_tests`. Resume asks this question again. The ids are not deferred.
 
 **Question 2** — only after `write` when more than one candidate remains. `allow_multiple: true`. Options are those candidates. `id` is the English feature id. The label is `{id} — {4.1 name}`.
 
 | id | prompt |
 |----|--------|
-| `mod_test_features` | Viết test case cho những feature nào? Feature không chọn được ghi là bỏ qua và không bị hỏi lại. |
+| `mod_test_features` | Viết test case cho những feature nào? Feature không chọn được ghi để sau và hỏi lại khi resume module này. |
 
-Selected ids become `tests.selected`. Unselected candidates are appended to `tests.skipped`. An empty selection is `skip`. Then `interactive.next_role` is `test_draft`.
+Selected ids become `tests.selected` and are removed from `tests.deferred`. Unselected candidates are appended to `tests.deferred` and are not added to `tests.skipped`. An empty selection follows `later`. When at least one id is selected, `interactive.next_role` is `test_draft`.
 
 ### Test draft review
 
@@ -584,7 +584,7 @@ Ask after `test_scenarios_draft.md` exists for every id in `tests.selected`. One
 |----|--------|---------|
 | `mod_test_review` | Đã hài lòng với bản nháp test case chưa? Muốn sửa thì gõ vào Other và nêu feature id. | `yes` (Hài lòng, viết file), `no` (Chưa, cần sửa), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `interactive.next_role` to `test_write`. The next turn writes `test_scenarios.md` for each selected id, deletes `test_scenarios_draft.md` unless the user said `Keep draft after final`, adds those ids to `tests.delivered`, and removes them from `tests.stale` and from `tests.selected`. Ask `mod_test_scenarios` again when a candidate remains. Otherwise set `status: completed` and `interactive.next_role: done`.
+`yes` with empty **Other**: set `interactive.next_role` to `test_write`. The next turn writes `test_scenarios.md` for each selected id, deletes `test_scenarios_draft.md` unless the user said `Keep draft after final`, adds those ids to `tests.delivered`, and removes them from `tests.stale`, from `tests.deferred`, and from `tests.selected`. Ask `mod_test_scenarios` again when a candidate remains. Otherwise set `status: completed` and `interactive.next_role: done`.
 
 `yes` or `no` with **Other**, when `tests.review_rounds` is below 6: rewrite only the named feature's draft. Increment `tests.review_rounds`. Leave `tests.status` at `review`. Ask `mod_test_review` again. An **Other** that names no selected id does not edit and does not increment the round. When only one feature is in `tests.selected`, a note without an id still revises that feature.
 

@@ -68,7 +68,7 @@ Prompt: copy **§A** từ **[`templates/technical-overview-template.md`](./templ
 
 ### Module design
 
-Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay. Sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau, form mới hỏi có viết kịch bản test hay không. Đó là bước cuối. File là `features/<id>/test_scenarios.md`: main flow, minor flow, edge case. Đây là mô tả, không phải unit test.
+Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay. Sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau, form mới hỏi có viết kịch bản test hay không. Đó là bước cuối. Để sau ghi nhận các feature và hoàn tất phân hệ. Resume đúng folder phân hệ, hoặc gõ `Tests: resume`, sẽ hỏi lại. File là `features/<id>/test_scenarios.md`: main flow, minor flow, edge case. Đây là mô tả, không phải unit test.
 
 | Tool | Khi dùng |
 |------|----------|
