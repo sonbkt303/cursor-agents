@@ -297,18 +297,18 @@ When every section is `pending` and the review copy does not exist yet, the host
 |----|--------|---------|
 | `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. When a module `job.yaml` exists and `ui.stale` is non-empty after a design-system edit in this revise cycle, set `status: ui`, `interactive.next_role: user_ui`, and ask `mod_ui_preview` in this same response. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and `ui.stale` is empty, leave that status.
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. On the active module job, an id whose `ui-preview/<id>/index.html` exists, that is not in `ui.skipped` and not in `ui.delivered`, is preview-open. When any such id remains after the sync, set `status: ui`, `interactive.next_role: user_ui_review`, and ask `mod_ui_review` in this same response. Ask `mod_ui_preview` only when a folder is still missing. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and every existing preview id is in `ui.delivered` or `ui.skipped`, leave that status. Another module whose preview this sync unsettled stays on disk until that folder is resumed, then asks `mod_ui_review`.
 
 `defer`: set `Status: deferred` and `design_system.status` to `deferred`. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
-**Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
+**Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for `catalog.html`, for `C-main-layout/main-layout.html` when that file exists, and for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
 
-1. **W** resync: copy the current `B-design-system/theme.css` into every `ui-preview/**/*.html` (the module hub, each `ui-preview/<id>/index.html`, and every screen file). Tailwind: replace the `<style type="text/tailwindcss">` body. Plain CSS: keep the relative `<link>` to `theme.css`. A screen file is one level deeper than the hub, so its link is `../../../B-design-system/theme.css`. Refresh the `ds-meta` block per the Preview section of `design-system.md`. Do not change frames, fields, or business copy except where renamed `ds-*` classes require a markup fix in that pass.
-2. On `job.yaml`, add every in-scope id that already has `ui-preview/<id>/index.html` to `ui.stale`, remove those ids from `ui.delivered` and from `ui.skipped`. Leave the folders on disk.
+1. **W** syncs every `ui-preview/**/*.html` (the module hub, each `ui-preview/<id>/index.html`, and every screen file). Copy the current `B-design-system/theme.css`. Tailwind: replace the `<style type="text/tailwindcss">` body. Plain CSS: keep the relative `<link>` to `theme.css`. A screen file is one level deeper than the hub, so its link is `../../../B-design-system/theme.css`. Refresh the `ds-meta` block per the Preview section of `design-system.md`. Copy `theme.css` into `catalog.html` and into `main-layout.html` the same way. A token-only edit stops there. When `ds-*` names or component structure changed, rewrite markup so each page strictly follows the current design system: current `ds-*` classes only, the current component structure (dialog header, body, and footer, table cell rhythm, spacing, and type scale), and no extra color, type size, spacing step, one-off class, or second stylesheet. A missing class is a design-system edit, not a new class on the page. Keep screens, fields, labels, step order, and sample data from that feature's `feature.md`. Do not add a field or a branch. On `main-layout.html`, keep menu labels and sample content, and load `theme.css` the same way the previews do.
+2. On each `job.yaml`, for every id that already has `ui-preview/<id>/index.html` and is not in `ui.skipped`, remove that id from `ui.delivered` and from `ui.stale`. Leave skipped ids skipped. Leave the folders on disk. Do not add those ids to `tests.stale`.
 
-Do not ask `mod_ui_preview` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only resync and mark stale.
+Do not ask `mod_ui_preview` or `mod_ui_review` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only sync. After accept, preview-open ids on the active module go to `mod_ui_review`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
@@ -525,11 +525,13 @@ Before the form, print `python tools/serve_ui_preview.py <module>/ui-preview` an
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (dải kịch bản đúng thứ tự, đủ màn từng bước, dữ liệu mẫu nối, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Sai thứ tự, thiếu màn, hoặc mẫu không nối), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
+| `mod_ui_review` | Bản HTML đã khớp `feature.md` và bám đúng design system chưa (đúng thứ tự, đủ màn, dữ liệu mẫu nối, chỉ class `ds-*` hiện tại, không sơ sài)? | `yes` (Khớp feature và đúng design system), `redraw` (Sai thứ tự, thiếu màn, mẫu không nối, sơ sài, hoặc lệch design system), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
 
 `yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. A preview-open id asks `mod_ui_review` instead. Otherwise continue to test scenarios.
 
-`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`. Do not add the id to `tests.stale`.
+`yes` applies only when the folder matches `feature.md` and strictly follows the accepted design system. A page with an extra color, type size, spacing step, one-off class, second stylesheet, or an old component structure is not `yes`.
+
+`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, frames that are too sơ sài, or markup that diverges from the current design system), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md` and the current `design-system.md` and `theme.css`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`. Do not add the id to `tests.stale`.
 
 When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `flow`, and `abort`. **Other** does not change the HTML.
 
@@ -537,7 +539,7 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-Every file in the folder uses `ds-*` classes from `B-design-system/theme.css`. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. A design-system edit recopies `theme.css` into every `ui-preview/**/*.html`. Review does not score the HTML.
+Every file in the folder strictly follows the accepted design system: current `ds-*` classes from `B-design-system/theme.css` and the current component structure only. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. A design-system edit syncs `theme.css`, `ds-meta`, and, when classes or component structure changed, the markup of every `ui-preview/**/*.html` and of `main-layout.html`. Review does not score the HTML. `yes` still rejects a page that diverges from the design system.
 
 
 ## Test scenarios (last step, after the preview gate is settled)

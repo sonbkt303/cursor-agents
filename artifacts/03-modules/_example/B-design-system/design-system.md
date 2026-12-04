@@ -61,7 +61,7 @@ Each row is one component. [`catalog.html`](catalog.html) renders every variant.
 | Logo | `ds-logo` `ds-logo-mark` `ds-logo-wordmark` | Mark plus word. Until a brand file exists, the mark is the placeholder SVG in the catalog |
 | Nav link | `ds-nav-link` | Catalog and feature flows. `aria-current="page"` on the open page |
 | Notice | `ds-banner` | One line: this is a flow preview, and the product UI uses Tailwind CSS 4 |
-| Preview metadata | `ds-meta` `ds-meta-row` `ds-meta-label` `ds-meta-value` `ds-meta-link` `ds-meta-mono` | Block after `ds-banner` on every preview page. Rows: module code and name, feature id and title on feature pages, preview path, `P-frontend-style`, relative links to spec sources, and which file wins if the HTML disagrees |
+| Preview metadata | `ds-meta` `ds-meta-row` `ds-meta-label` `ds-meta-value` `ds-meta-link` `ds-meta-mono` | Block after `ds-banner` on every preview page. Rows: module code and name, feature id and title on feature pages, preview path, `P-frontend-style`, relative links to spec sources, and the split: `feature.md` wins on screens and flow, this design system wins on tokens and components |
 | Title block | `ds-kicker` `ds-title` `ds-lead` | Page heading below the metadata block. Same sizes as the type scale |
 | Flow step | `ds-step` | Switches frames. `aria-current="step"` on the open frame |
 | Frame | `ds-frame` | One screen. `ds-frame-wide` when the screen holds a table |
@@ -94,7 +94,7 @@ Open [`catalog.html`](catalog.html) in a browser. It loads `@tailwindcss/browser
 
 One module job owns one folder `<Mxx>-<slug>/`. Flow previews live in `ui-preview/`. Each feature is a folder named with the English feature id only: `ui-preview/<id>/`. Do not prefix the folder with the module code; the parent folder already identifies the module. The module hub is `ui-preview/index.html`. `ui-preview/<id>/index.html` is the scenario map. Each other file is one screen, in short English kebab-case (`sign-in.html`, `roles.html`). States of that screen stay in the same file.
 
-Every preview page places `ds-banner`, then one `ds-meta` block, then `ds-kicker` / `ds-title` / `ds-lead`. Files inside `ui-preview/<id>/` link to `../../features/<id>/feature.md`, `../../module_overview.md`, and the project gates under `../../../` when those files exist. The module hub stays one level shallower. The **Feature** row names the job feature id and the feature title from `feature.md`. The **Spec** row states that `feature.md` wins. The module `index.html` omits the feature row and describes the `ui-preview/<id>/` pattern instead.
+Every preview page places `ds-banner`, then one `ds-meta` block, then `ds-kicker` / `ds-title` / `ds-lead`. Files inside `ui-preview/<id>/` link to `../../features/<id>/feature.md`, `../../module_overview.md`, and the project gates under `../../../` when those files exist. The module hub stays one level shallower. The **Feature** row names the job feature id and the feature title from `feature.md`. The **Spec** row states that `feature.md` wins on screens, fields, and flow, and that this design system wins on tokens and components. The module `index.html` omits the feature row and describes the `ui-preview/<id>/` pattern instead.
 
 Feature flows for this sample:
 
@@ -105,7 +105,7 @@ Feature flows for this sample:
 
 A dialog on a screen file uses the header, body, and footer classes. A table uses `ds-table` and does not set its own cell padding. Buttons pick a size class when the screen needs sm or lg.
 
-When `theme.css` changes, copy it into every `ui-preview/**/*.html`. Tailwind pages paste the file. They do not link it.
+When `theme.css` or this file changes, sync every existing preview and `main-layout.html` in that same turn. A token-only change copies `theme.css`. A change to `ds-*` names or component structure rewrites markup so each page uses only the current classes and structure. Screens, fields, and sample data stay as in `feature.md`. Tailwind pages paste `theme.css`. They do not link it. `feature.md` wins on screens and flow. This file wins on tokens and components.
 
 The post-login chrome is not chosen here. [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html) is the contextual mock: sidebar, top bar, and sample content. Every post-login file in a feature folder copies that sidebar and top bar. Sign-in stays outside it.
 
