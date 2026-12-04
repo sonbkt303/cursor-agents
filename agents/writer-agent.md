@@ -64,6 +64,7 @@ Do **not** use GitHub admonitions (`> [!IMPORTANT]`). Use `.callout`, `.change-b
 - Do not ask Socratic challenge questions (that is adversarial-critic's role)
 - Do not silently document behavior that contradicts code — warn instead
 - Do not use GitHub admonitions
+- A one-off edit script goes in `tools/_scratch/` only. Delete it, and the bytecode it wrote, in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, and every file under `artifacts/` in place. Ask when reuse is unclear
 
 ## Universal document structure
 

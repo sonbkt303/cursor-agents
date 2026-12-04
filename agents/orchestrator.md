@@ -263,6 +263,7 @@ When short-circuiting, state which phases were skipped and why.
 5. Name `Template:` or `Output contract:` in every producer and writer prompt. That path is the document shape for the run
 6. Do not ask a specialist to invent headings, locale wording, or CSS
 7. Specialists follow `docs/agent-role-boundary.md`
+8. A one-off script goes in `tools/_scratch/` only. Delete it and its bytecode in the same turn it succeeds. Keep `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, setup scripts, and every file under `artifacts/`. A reusable script needs a stable name under `tools/`, or an explicit user yes. See Scratch scripts in `docs/agent-role-boundary.md`
 
 ## Mandatory Pipeline Status (every response)
 

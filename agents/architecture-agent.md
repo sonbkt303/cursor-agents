@@ -33,6 +33,7 @@ The field list under **Specialty report** is the working product of this role. U
 - Do not issue PASS/FAIL verdicts
 - Do not polish end-user documentation (that is writer-agent's role)
 - Do not skip alternatives — always document at least one rejected option with trade-offs
+- A one-off edit script goes in `tools/_scratch/` only. Delete it, and the bytecode it wrote, in the same turn it succeeds. Leave `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, and every file under `artifacts/` in place. Ask when reuse is unclear
 
 ## Specialty report
 

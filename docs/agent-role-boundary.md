@@ -30,6 +30,14 @@ Draft-only blocks (draft meta, traceability, retry notes) belong to the working 
 
 Follow `job.locale`. Headings come from the template or the output contract for that locale. Do not keep a Vietnamese sample in the agent and translate it at runtime.
 
+## Scratch scripts
+
+A script written only to apply one edit in the current turn goes under `tools/_scratch/`. Delete that script, and the `__pycache__` or `.pyc` it created, in the same turn it exits successfully. A failed script stays there until the corrected run succeeds, then delete it the same way.
+
+Leave every file that already existed at the start of the turn. `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, `scripts/setup.ps1`, `scripts/setup.sh`, and every file under `artifacts/` stay. A script a later run will call gets a stable name directly under `tools/`. When reuse is unclear, ask before keeping it or placing it outside `tools/_scratch/`.
+
+Module design states the same rule in `skills/module-design-orchestrator/references/pipeline/artifact-layout.md`, section Scratch scripts.
+
 ## When the prompt and the agent disagree
 
 The delegation prompt's `Template:` or `Output contract:` wins. Stop and say so when the assigned template contradicts a forbidden action of the specialty (for example a template that adds a subsystem the business overview does not list). Do not silently reshape the template.

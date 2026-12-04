@@ -114,6 +114,14 @@ A proposal stays next to the review copy. The host does not delete it when that 
 
 A go-ahead `defer` that records `deferred` before a proposal exists has nothing to delete. A review `yes` or `defer` deletes the proposal that is still on disk. `choice_proposal.md` stays. It is the parameter record for that module, not a file a later final replaces. `_example/` may keep proposal files so the shape is visible. A running job does not.
 
+## Scratch scripts
+
+A script written only to apply one edit in the current turn is scratch. The host and every delegated agent write it under `tools/_scratch/` only. `tools/_scratch/README.md` is the folder note and stays.
+
+Delete that script in the same turn it exits successfully. Delete the `__pycache__` directory and any `.pyc` that run created. A script that fails stays in `tools/_scratch/` until a corrected run exits successfully, then delete it the same way. Do not keep it until the module status is `completed`.
+
+Leave every file that was already on disk at the start of the turn. These stay for every run: `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, `scripts/setup.ps1`, `scripts/setup.sh`, and every file under `artifacts/`. A script a later run will call is written with a stable name directly under `tools/` and is not scratch. When reuse is unclear, ask before writing it outside `tools/_scratch/` and before deleting it.
+
 ## Files that stay
 
 - `artifacts/03-modules/index.yaml`

@@ -148,6 +148,10 @@ Replace the output dir with the module folder named in the checkpoint.
 
 This skill is step 3 of 3. It runs only after business discovery and the technical overview are both `completed`. When the module delivery is `completed`, the skill stops. A locked feature that still has no `test_scenarios.md`, and was not skipped or deferred, is asked before that stop only after its preview is accepted or skipped, or the design system was deferred. A feature you left for later is asked when you resume that module folder or say `Tests: resume`. If the preview is still open, that question comes first. The next module is a new job of this same skill. An earlier stage reopens only when you ask to change that source, or when you choose Sửa ngay for that layer on the consistency form.
 
+## Scratch scripts
+
+A script the agent writes for a single edit lives in `tools/_scratch/` and is removed in the same turn it succeeds, including the bytecode that run created. A failed script stays until the corrected run succeeds. `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, and the setup scripts stay. Anything under `artifacts/` stays. If a new script should be kept for a later run, the agent asks first.
+
 ## Setup
 
 `scripts/setup.ps1` or `setup.sh` (run once more so the new skill is symlinked).

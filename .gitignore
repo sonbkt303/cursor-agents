@@ -1,3 +1,9 @@
 .DS_Store
 Thumbs.db
 *.backup.*
+
+# one-off pipeline scripts; the folder note stays
+tools/_scratch/*
+!tools/_scratch/README.md
+**/__pycache__/
+*.pyc

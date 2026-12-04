@@ -139,6 +139,10 @@ Conflict order: business overview, then technical overview, then platform decisi
 - Feature folders use English ids. Inside each folder the design files are `feature.md` and `feature_draft.md`. After the test question is accepted, the same folder also holds `test_scenarios.md` and, until delivery, `test_scenarios_draft.md`. The rule is [`references/pipeline/job-schema.md`](references/pipeline/job-schema.md), section Feature id.
 - After a feature schema changes, A refreshes that index from the feature drafts and from any `features/<id>/feature.md` left untouched this run.
 
+## Scratch scripts
+
+One-off edit scripts go in `tools/_scratch/` and are deleted in the same turn they succeed, including their bytecode. A failed script stays until the corrected run succeeds. `tools/serve_ui_preview.py`, `tools/convert_md_to_docx.py`, the setup scripts, and `artifacts/` stay. A script a later run will call is named under `tools/` and kept. Unclear reuse is a question, not a delete. Full rule: [`references/pipeline/artifact-layout.md`](references/pipeline/artifact-layout.md), section Scratch scripts.
+
 ## Security
 
 Set `security_sensitive: true` when the 4.1 group name is about identity or access. Match either language: xác thực, đăng nhập, phiên, mật khẩu, token, phân quyền, vai trò, quyền, auth, login, session, password, rbac. Monitoring, audit, and reporting (Giám sát, audit, báo cáo) stay false unless the user marks them. If any in-scope feature is sensitive, S runs after V passes and before the user sees the draft.
