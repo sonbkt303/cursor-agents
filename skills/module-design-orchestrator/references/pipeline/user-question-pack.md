@@ -18,8 +18,8 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, **main-layout go-ahead** (only when the design system is accepted), main-layout sections and file review, the module-menu question, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios only after the preview gate is settled |
-| `orchestrator` (ModuleDesign) | Same gates, including consistency and flow preview — **do not end the turn after Writer without the consistency gate, and without `mod_ui_preview` when that gate is `clear` or `stopped` and a preview candidate remains** |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, **`mod_ds_preview_sync` after the design system is accepted and `design_system.previews_dirty`**, **main-layout go-ahead** (only when the design system is accepted), main-layout sections and file review, the module-menu question, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios only after the preview gate is settled |
+| `orchestrator` (ModuleDesign) | Same gates, including consistency and flow preview — **do not end the turn after Writer without the consistency gate, `mod_ds_preview_sync` when `previews_dirty`, and `mod_ui_preview` when that gate is `clear` or `stopped` and a draw candidate remains** |
 
 ## Project conflict (before any write)
 
@@ -297,18 +297,15 @@ When every section is `pending` and the review copy does not exist yet, the host
 |----|--------|---------|
 | `mod_design_system_review` | Đã hài lòng với design system hiện tại chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`tokens`, `components`, hoặc `preview`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. On the active module job, an id whose `ui-preview/<id>/index.html` exists, that is not in `ui.skipped` and not in `ui.delivered`, is preview-open. When any such id remains after the sync, set `status: ui`, `interactive.next_role: user_ui_review`, and ask `mod_ui_review` in this same response. Ask `mod_ui_preview` only when a folder is still missing. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and every existing preview id is in `ui.delivered` or `ui.skipped`, leave that status. Another module whose preview this sync unsettled stays on disk until that folder is resumed, then asks `mod_ui_review`.
+`yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. Then run the consistency gate when this accept is listed in `consistency.md`. When `design_system.previews_dirty` is true and at least one project module has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`, set `interactive.next_role: user_ds_preview_sync` and ask `mod_ds_preview_sync` in this same response. Do not ask `mod_ui_preview`, `mod_ui_review`, or `mod_layout_next` until that question is settled. When `previews_dirty` is false or no such folder exists, set `previews_dirty` to false and **continue after design-system accept** (below).
 
-`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Set `design_system.previews_dirty` to false. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
-`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, copy `theme.css` into `catalog.html`, then **sync every existing flow preview** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
+`yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, then **update design-system showcase pages only** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
-**Sync flow previews after a design-system edit.** In the same turn as the section rewrite, for `catalog.html`, for `C-main-layout/main-layout.html` when that file exists, and for each module job under `artifacts/03-modules/<Mxx>-*/` that has `ui-preview/`:
+**Showcase pages during a design-system edit** (`design_system.status` is still `open`). In the same turn as the section rewrite, update `catalog.html` and `C-main-layout/main-layout.html` when that file exists. Copy the current `B-design-system/theme.css` into each file (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>`). Refresh `ds-meta` on `catalog.html` per the Preview section of `design-system.md`. A token-only edit stops there. When `ds-*` names or component structure changed, set `design_system.markup_dirty` to true and rewrite markup on those two files so each strictly follows the current design system. On `main-layout.html`, keep menu labels and sample content. **Do not** edit any `ui-preview/<id>/` folder in this turn. When any module under `artifacts/03-modules/<Mxx>-*/` already has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`, set `design_system.previews_dirty` to true. Do not change `ui.delivered`, `ui.stale`, or `ui.skipped` on module jobs during edit-only turns. Ask `mod_design_system_review` again. Do not ask `mod_ds_preview_sync`, `mod_ui_preview`, or `mod_ui_review` until the user accepts the design system (`yes` with empty **Other**).
 
-1. **W** syncs every `ui-preview/**/*.html` (the module hub, each `ui-preview/<id>/index.html`, and every screen file). Copy the current `B-design-system/theme.css`. Tailwind: replace the `<style type="text/tailwindcss">` body. Plain CSS: keep the relative `<link>` to `theme.css`. A screen file is one level deeper than the hub, so its link is `../../../B-design-system/theme.css`. Refresh the `ds-meta` block per the Preview section of `design-system.md`. Copy `theme.css` into `catalog.html` and into `main-layout.html` the same way. A token-only edit stops there. When `ds-*` names or component structure changed, rewrite markup so each page strictly follows the current design system: current `ds-*` classes only, the current component structure (dialog header, body, and footer, table cell rhythm, spacing, and type scale), and no extra color, type size, spacing step, one-off class, or second stylesheet. A missing class is a design-system edit, not a new class on the page. Keep screens, fields, labels, step order, and sample data from that feature's `feature.md`. Do not add a field or a branch. On `main-layout.html`, keep menu labels and sample content, and load `theme.css` the same way the previews do.
-2. On each `job.yaml`, for every id that already has `ui-preview/<id>/index.html` and is not in `ui.skipped`, remove that id from `ui.delivered` and from `ui.stale`. Leave skipped ids skipped. Leave the folders on disk. Do not add those ids to `tests.stale`.
-
-Do not ask `mod_ui_preview` or `mod_ui_review` until the user accepts the design system again (`yes` with empty **Other**). During the edit-only turns, only sync. After accept, preview-open ids on the active module go to `mod_ui_review`.
+**Continue after design-system accept** (after `mod_ds_preview_sync` is settled, or when `previews_dirty` was false). Set `design_system.previews_dirty` to false. On the active module job, an id whose `ui-preview/<id>/index.html` exists, that is not in `ui.skipped` and not in `ui.delivered`, is preview-open. When any preview-open id remains, set `status: ui`, `interactive.next_role: user_ui_review`, and ask `mod_ui_review` in this same response. Ask `mod_ui_preview` only when a folder is still missing. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and every existing preview id is in `ui.delivered` or `ui.skipped`, leave that status. Another module whose preview is unsettled stays on disk until that module folder is resumed, then asks `mod_ui_review`.
 
 `no` with empty **Other**: do not edit and do not increment `review_rounds`. Ask again.
 
@@ -318,9 +315,40 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-design-system/`. When the main layout was `accepted`, set `layout.status` to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
 
-`Design system: revise` (when `design_system.status` is `accepted` and `B-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Ask `mod_design_system_review` in this same response.
+`Design system: revise` (when `design_system.status` is `accepted` and `B-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Set `design_system.previews_dirty` to false until the next review edit marks it again. Ask `mod_design_system_review` in this same response.
 
 When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it back to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred.
+
+
+## Design-system flow preview sync (after accept)
+
+Ask only when `design_system.status` is `accepted`, `design_system.previews_dirty` is true, and at least one module folder under `artifacts/03-modules/<Mxx>-*/` has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`. List every affected `{module} / {id}` above the form. One sentence says các folder feature vẫn đang bám design system **trước các lần sửa** cho đến khi bạn chọn cập nhật; trong lúc sửa DS chỉ `catalog.html` và `main-layout.html` được cập nhật.
+
+**Question 1** — `allow_multiple: false`.
+
+| id | prompt | options |
+|----|--------|---------|
+| `mod_ds_preview_sync` | Design system đã chốt. Có {n} folder flow preview đang có thể lệch token hoặc component so với bản mới ({summary}). Muốn cập nhật preview feature theo design system mới không? | `sync_all` (Cập nhật tất cả), `sync_some` (Chọn feature), `skip` (Giữ nguyên HTML — đánh dấu cần review sau), `abort` (Dừng) |
+
+`sync_all`: set `design_system.preview_sync_selected` to every affected id grouped by module. Delegate **W** with a **design-system preview sync** for those ids (see **Sync flow previews** below). Then **continue after design-system preview sync** in this same response.
+
+`sync_some`: ask question 2 in this same response.
+
+`skip`: set `design_system.previews_dirty` to false and `design_system.markup_dirty` to false. On each affected `job.yaml`, for every listed id, remove that id from `ui.delivered` and add it to `ui.stale` if not already there. Leave `ui.skipped` unchanged. Do not call W. **Continue after design-system accept** in this same response. On the active module, open ids go to `mod_ui_review`, not `mod_ui_preview`.
+
+`abort`: stop. Keep `design_system.previews_dirty` true and `interactive.next_role: user_ds_preview_sync`.
+
+**Question 2** — only after `sync_some`. `allow_multiple: true`. Options are every affected id. `id` is the English feature id. The label is `{Mxx} / {id} — {4.1 name}`.
+
+| id | prompt |
+|----|--------|
+| `mod_ds_preview_features` | Cập nhật preview cho những feature nào? Feature không chọn giữ nguyên HTML và được đánh dấu `ui.stale` như `skip`. |
+
+Selected ids become `design_system.preview_sync_selected`. Unselected affected ids follow the `skip` job rules above. Then delegate W and **continue after design-system preview sync**.
+
+**Sync flow previews** (only after `sync_all` or `sync_some`, never during an open design-system edit). **W** updates every selected `ui-preview/**/*.html` under that module (the module hub, each `ui-preview/<id>/index.html`, and every screen file for selected ids), `B-design-system/catalog.html`, and `C-main-layout/main-layout.html` when that file exists. Copy the current `theme.css`. Refresh `ds-meta`. When `design_system.markup_dirty` is true or the edit changed `ds-*` names or component structure, rewrite markup so each page strictly follows the current design system. Keep screens, fields, labels, step order, and sample data from each feature's `feature.md`. Do not add a field or a branch. Do not add those ids to `tests.stale`.
+
+**Continue after design-system preview sync**: set `design_system.previews_dirty` to false and `design_system.markup_dirty` to false. Clear `design_system.preview_sync_selected`. On each `job.yaml`, for every id W synced, remove that id from `ui.delivered` and from `ui.stale`. Then **continue after design-system accept**.
 
 
 ## Main layout
@@ -351,7 +379,7 @@ When every section is `pending` and the review copy does not exist yet, the host
 |----|--------|---------|
 | `mod_layout_review` | Đã hài lòng với trang mock main layout chưa? Muốn sửa thì gõ vào Other và nêu tên mục (`regions`, `navigation`, hoặc `context`). | `yes` (Hài lòng, chốt), `no` (Chưa, cần sửa), `defer` (Để sau — không chặn design), `abort` (Dừng) |
 
-`yes` with empty **Other**: set `Status: accepted` and `layout.status` to `accepted`. Delete `C-main-layout/main_layout_proposal.md`. Ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and no preview was marked stale by a regions edit in this cycle, leave that status. When a regions edit marked ids `ui.stale`, set `status: ui` and ask `mod_ui_preview`.
+`yes` with empty **Other**: set `Status: accepted` and `layout.status` to `accepted`. Delete `C-main-layout/main_layout_proposal.md`. Ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and no preview was marked stale by a regions edit in this cycle, leave that status. When a regions edit marked ids `ui.stale`, set `status: ui` and ask `mod_ui_review`.
 
 `defer`: set `Status: deferred` and `layout.status` to `deferred`. Delete `C-main-layout/main_layout_proposal.md`. Ask `mod_module` in this same response.
 
@@ -515,13 +543,13 @@ user_gate:
 
 ## Flow preview (after design finals, before test scenarios)
 
-Skip this form when `design_system.status` is not `accepted`. A candidate is an in-scope feature that is not in `ui.skipped`, and either `ui-preview/<id>/index.html` is missing or the id is in `ui.stale`. A missing `ui` key means both lists are empty.
+Skip this form when `design_system.status` is not `accepted`. A **draw candidate** is an in-scope feature that is not in `ui.skipped` and `ui-preview/<id>/index.html` is missing. A missing `ui` key means both lists are empty. An id in `ui.stale` with an existing folder is not a draw candidate; it is **preview-open** when it is also not in `ui.delivered`. Skip `mod_ui_preview` while `design_system.previews_dirty` is true; ask `mod_ds_preview_sync` first.
 
-An id is preview-open when the design system is `accepted`, the folder exists, the id is not in `ui.skipped`, and the id is not in `ui.delivered`. When a candidate remains, ask `mod_ui_preview`. When no candidate remains and an id is preview-open, ask `mod_ui_review`. Do not ask the test question in either case. When no candidate remains and no id is preview-open, the preview gate is settled. Continue to test scenarios in the same response. When `design_system.status` is not `accepted`, this form is skipped and the preview gate is settled without HTML.
+An id is preview-open when the design system is `accepted`, the folder exists, the id is not in `ui.skipped`, and the id is not in `ui.delivered`. When a draw candidate remains, ask `mod_ui_preview`. When no draw candidate remains and an id is preview-open, ask `mod_ui_review`. Do not ask the test question in either case. When no draw candidate remains and no id is preview-open, the preview gate is settled. Continue to test scenarios in the same response. When `design_system.status` is not `accepted`, this form is skipped and the preview gate is settled without HTML.
 
-When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
+When design **W** just finished and a draw candidate remains, ask in that same response. Do not write HTML in that turn.
 
-List the candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer lập **dải kịch bản sử dụng** theo thứ tự phụ thuộc trong `feature.md`, rồi vẽ đủ màn cho từng bước design đã có (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …). Dữ liệu mẫu nối từ bước trước sang bước sau. Bước design chưa có được ghi là lỗ và không có màn. Không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, `design system đã đổi` when only the design system changed, or `main layout đã đổi` when a regions edit changed the content area. A navigation-only edit is not a preview candidate. One sentence says that when the main layout is accepted, a post-login page keeps the sidebar and top bar from `main-layout.html` and draws the feature only in the content area. Pre-login features (`auth`, `login`, `password`, or a feature whose screens are before login) do not use that sidebar.
+List the draw candidate ids and the 4.1 names above the form. One sentence says `feature.md` stays the spec. One sentence says Writer lập **dải kịch bản sử dụng** theo thứ tự phụ thuộc trong `feature.md`, rồi vẽ đủ màn cho từng bước design đã có (list, dialog tạo/sửa, confirm xóa, toast, lỗi inline, …). Dữ liệu mẫu nối từ bước trước sang bước sau. Bước design chưa có được ghi là lỗ và không có màn. Không sơ sài. A stale id is marked `design đã đổi` when `feature.md` changed, `design system đã đổi` when only the design system changed, or `main layout đã đổi` when a regions edit changed the content area. A navigation-only edit is not a preview candidate. One sentence says that when the main layout is accepted, a post-login page keeps the sidebar and top bar from `main-layout.html` and draws the feature only in the content area. Pre-login features (`auth`, `login`, `password`, or a feature whose screens are before login) do not use that sidebar.
 
 **Question 1** — `allow_multiple: false`.
 
@@ -555,7 +583,7 @@ Before the form, name the repo-relative paths to `ui-preview/index.html` and eac
 |----|--------|---------|
 | `mod_ui_review` | Bản HTML đã khớp `feature.md` và bám đúng design system chưa (đúng thứ tự, đủ màn, dữ liệu mẫu nối, chỉ class `ds-*` hiện tại, không sơ sài)? | `yes` (Khớp feature và đúng design system), `redraw` (Sai thứ tự, thiếu màn, mẫu không nối, sơ sài, hoặc lệch design system), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
 
-`yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. A preview-open id asks `mod_ui_review` instead. Otherwise continue to test scenarios.
+`yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a draw candidate remains. A preview-open id asks `mod_ui_review` instead. Otherwise continue to test scenarios.
 
 `yes` applies only when the folder matches `feature.md` and strictly follows the accepted design system. A page with an extra color, type size, spacing step, one-off class, second stylesheet, or an old component structure is not `yes`.
 
@@ -567,12 +595,12 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-Every file in the folder strictly follows the accepted design system: current `ds-*` classes from `B-design-system/theme.css` and the current component structure only. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. A design-system edit syncs `theme.css`, `ds-meta`, and, when classes or component structure changed, the markup of every `ui-preview/**/*.html` and of `main-layout.html`. Review does not score the HTML. `yes` still rejects a page that diverges from the design system.
+Every file in the folder strictly follows the accepted design system: current `ds-*` classes from `B-design-system/theme.css` and the current component structure only. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. While the design system is `open`, only `catalog.html` and `main-layout.html` track the draft kit. After accept, **W** syncs feature previews only when the user chose `sync_all` or `sync_some` on `mod_ds_preview_sync`. Review does not score the HTML. `yes` still rejects a page that diverges from the design system.
 
 
 ## Test scenarios (last step, after the preview gate is settled)
 
-Ask only when the preview gate is settled: `design_system.status` is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. If a preview candidate or a preview-open id remains, ask that preview question instead.
+Ask only when the preview gate is settled: `design_system.status` is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. If `previews_dirty`, a draw candidate, or a preview-open id remains, ask that preview question instead.
 
 A candidate is an in-scope feature whose preview is settled, that is not in `tests.skipped` and not in `tests.deferred`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means `deferred`, `skipped`, and `stale` are empty. An id whose preview is not settled stays off this form. An id in `tests.deferred` stays off this form until the user resumes this module folder or says `Tests: resume`. That resume removes the ids from `tests.deferred` and then applies this rule. When a test file already exists, a rewrite of `feature.md` adds the id to `tests.stale` and removes it from `tests.deferred` and from `tests.skipped`. A rewrite that does not add the id to `tests.stale` leaves `tests.deferred` unchanged.
 

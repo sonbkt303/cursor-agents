@@ -105,7 +105,7 @@ Feature flows for this sample:
 
 A dialog on a screen file uses the header, body, and footer classes. A table uses `ds-table` and does not set its own cell padding. Buttons pick a size class when the screen needs sm or lg.
 
-When `theme.css` or this file changes, sync every existing preview and `main-layout.html` in that same turn. A token-only change copies `theme.css`. A change to `ds-*` names or component structure rewrites markup so each page uses only the current classes and structure. Screens, fields, and sample data stay as in `feature.md`. Tailwind pages paste `theme.css`. They do not link it. `feature.md` wins on screens and flow. This file wins on tokens and components.
+While `Status` is `open`, edits update `catalog.html` and `main-layout.html` only; feature previews sync after you accept the design system and choose sync on the host form. A token-only change copies `theme.css`. A change to `ds-*` names or component structure rewrites markup so each page uses only the current classes and structure. Screens, fields, and sample data stay as in `feature.md`. Tailwind pages paste `theme.css`. They do not link it. `feature.md` wins on screens and flow. This file wins on tokens and components.
 
 The post-login chrome is not chosen here. [`../C-main-layout/main-layout.html`](../C-main-layout/main-layout.html) is the contextual mock: sidebar, top bar, and sample content. Every post-login file in a feature folder copies that sidebar and top bar. Sign-in stays outside it.
 

@@ -32,8 +32,9 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | Conventions accepted or deferred | `conventions.status`, and `coding_conventions.md`. Delete `coding_convention_proposal.md` |
 | Design-system proposal written | `design_system.status` stays `open` |
 | Design-system review copy written | `B-design-system/design-system.md` with `Status: open`, plus `theme.css` and `catalog.html`. Sections stay `pending`. Keep `design_system_proposal.md` |
-| Design-system review edit | That section and `theme.css` when needed. W syncs `catalog.html`, `main-layout.html` when that file exists, and every `ui-preview/**/*.html` under every module: copy `theme.css`, refresh `ds-meta`, and rewrite markup when `ds-*` names or component structure changed. Drop those ids from `ui.delivered` and from `ui.stale`. Skipped ids stay skipped. Do not add `tests.stale`. Increment `design_system.review_rounds` |
-| Design system accepted or deferred | `design_system.status`, and `B-design-system/design-system.md`. Delete `design_system_proposal.md` |
+| Design-system review edit | That section and `theme.css` when needed. Update `catalog.html` and `main-layout.html` when that file exists (copy `theme.css`, refresh `ds-meta`, rewrite markup when `ds-*` names or structure changed). Set `design_system.previews_dirty` when any non-skipped feature preview folder exists; set `design_system.markup_dirty` when structure changed. Do not edit feature `ui-preview/` folders. Increment `design_system.review_rounds` |
+| Design system accepted or deferred | `design_system.status`, and `B-design-system/design-system.md`. Delete `design_system_proposal.md`. When accepted and `previews_dirty`, `interactive.next_role: user_ds_preview_sync` until `mod_ds_preview_sync` is settled |
+| Design-system preview sync answered | `design_system.previews_dirty: false`, clear `preview_sync_selected`. Synced ids: drop from `ui.delivered` and `ui.stale`. Skipped ids on `skip` / unselected: add to `ui.stale`, remove from `ui.delivered` |
 | Main-layout proposal written | `layout.status` stays `open` |
 | Main-layout review copy written | `C-main-layout/main-layout.md` with `Status: open`, plus `main-layout.html`. Sections stay `pending`. Keep `main_layout_proposal.md` |
 | Main-layout review edit | That section, and `main-layout.html`. A navigation-only edit does not mark `ui.stale`. A regions edit that changes the content area resyncs the sidebar and top bar into every post-login file under `ui-preview/<id>/` and marks those ids `ui.stale`. Increment `layout.review_rounds` |
@@ -52,7 +53,7 @@ After **every** `## Checkpoint`, rewrite `index.yaml`. Once the module job exist
 | User gate | `user_gate.*`, `status` → `approved_for_write` when writer is approved |
 | Design feedback | `user_gate.feedback_class: design`, `retry.architecture: 0`, `status: draft` |
 | Source feedback | `user_gate.feedback_class`, `status: blocked_on_source` |
-| W design done | Run the consistency gate before the menu question, preview, or tests. `interactive.next_role: user_layout_nav` when that gate is `clear` or `stopped`, the main layout is accepted, and this module is not in `layout.nav_asked`. Otherwise `status: ui` and `interactive.next_role: user_ui` when the design system is accepted and a preview candidate remains. A folder that is not yet in `ui.delivered` sets `interactive.next_role: user_ui_review`. Otherwise `status: tests` and `interactive.next_role: user_tests` only when the preview gate is settled and a test candidate remains; otherwise `status: completed` |
+| W design done | Run the consistency gate before the menu question, preview, or tests. `interactive.next_role: user_layout_nav` when that gate is `clear` or `stopped`, the main layout is accepted, and this module is not in `layout.nav_asked`. Otherwise `status: ui` and `interactive.next_role: user_ui` when `previews_dirty` is true set `user_ds_preview_sync`; when the design system is accepted and a draw candidate remains. A folder that is not yet in `ui.delivered` sets `interactive.next_role: user_ui_review`. Otherwise `status: tests` and `interactive.next_role: user_tests` only when the preview gate is settled and a test candidate remains; otherwise `status: completed` |
 | Consistency scan | `index.yaml` `consistency.*`. Ask when a break remains and `round` is below 6. Store `resume_next` |
 | Consistency answer | `consistency.items`, `kept`, `later`, `round`. `now` queues that layer. `expected` sets `expected` true and does not apply |
 | Consistency apply | One queued layer. Another module sets `consistency.handoff` and that index row to `consistency` |
@@ -222,7 +223,7 @@ draft → draft (choice proposal answered, or Open: none)
 draft → stale (business, technical, or inputs working hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
-approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains or a preview review is still open)
+approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a draw candidate remains or a preview review is still open)
 approved_for_write → tests (design finals exist, the consistency gate is clear or stopped, the preview gate is settled, and a test candidate remains)
 ui → tests (the user skips the preview candidates, or every in-scope preview is settled, and a test candidate remains)
 ui → completed (the preview gate is settled and no test candidate remains)
@@ -285,6 +286,9 @@ conventions:
 design_system:
   status: open   # open | accepted | deferred
   review_rounds: 0   # edits of design-system.md. max 6
+  previews_dirty: false   # true after a review edit while feature preview folders exist; cleared after mod_ds_preview_sync
+  markup_dirty: false   # true when the last open edit changed ds-* names or component structure
+  preview_sync_selected: []   # transient: [{ module, ids: [...] }] while W runs a design-system preview sync
   sections:
     tokens: { status: open, rounds: 0 }        # open | pending | accepted
     components: { status: open, rounds: 0 }
@@ -470,7 +474,7 @@ The rejected Components choice is a thin set: one button size, one font, a dot f
 
 `theme.css` follows `P-frontend-style`:
 
-- The bullet names Tailwind, including a major version. `theme.css` is that major's stylesheet. It starts with `@import "tailwindcss"`, then one `@theme` block, then `@layer components`. Each component is one `ds-*` class that `@apply`s utilities from that major. `catalog.html` and every feature preview load `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@<major>` and inline this file in `<style type="text/tailwindcss">`. The browser build rejects a local `@import`, so the style tag is a copy. Do not edit tokens in the HTML. When `theme.css` or `design-system.md` changes, sync every existing preview, `catalog.html`, and `main-layout.html` in that same turn. A token-only change copies `theme.css` and refreshes `ds-meta`. A change to `ds-*` names or to component structure also rewrites markup so each page uses only the current classes and structure. Screens, fields, step order, and sample data stay as in `feature.md`. Menu labels and sample content on `main-layout.html` stay. A missing class is a design-system edit. Ids with an existing preview folder that are not in `ui.skipped` leave `ui.delivered` and `ui.stale` so the next question is `mod_ui_review`. The sync does not add those ids to `tests.stale`.
+- The bullet names Tailwind, including a major version. `theme.css` is that major's stylesheet. It starts with `@import "tailwindcss"`, then one `@theme` block, then `@layer components`. Each component is one `ds-*` class that `@apply`s utilities from that major. `catalog.html` and every feature preview load `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@<major>` and inline this file in `<style type="text/tailwindcss">`. The browser build rejects a local `@import`, so the style tag is a copy. Do not edit tokens in the HTML. While `design_system.status` is `open`, an edit updates `catalog.html` and `main-layout.html` only and sets `previews_dirty` when feature preview folders exist. After accept, **W** syncs selected feature previews only when the user chooses on `mod_ds_preview_sync`. A token-only sync copies `theme.css` and refreshes `ds-meta`. A markup sync also rewrites pages to the current classes and structure. Screens, fields, step order, and sample data stay as in `feature.md`. Menu labels and sample content on `main-layout.html` stay. A missing class is a design-system edit. The sync does not add those ids to `tests.stale`.
 - The bullet is `deferred`, or it names another style tool. `theme.css` is plain CSS. Tokens are custom properties. Components are the same `ds-*` class names, written with those variables. HTML links `theme.css` with `<link rel="stylesheet">`. `design-system.md` says the implementation maps each `ds-*` class onto the locked style tool.
 
 A later UI copies `theme.css` and the `ds-*` names. It does not restyle a feature page to change the system. Flow previews and `main-layout.html` strictly follow the accepted files. The design system is the source of truth for tokens and components. `feature.md` is the source of truth for screens and flow. `Status: deferred` does not block scope or module design. It does skip flow previews. `Design system: resume` sets the index back to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-design-system/`.
@@ -485,7 +489,7 @@ Project-wide. Not a platform bullet. Asked only after the design system is `acce
 
 The page the user opens is `main-layout.html`. It is one post-login contextual mock: a sidebar, a top bar (page title and the utility cluster the product needs, such as language and the signed-in user), and a main area filled with sample content. Sample numbers, names, and rows are labeled as samples. They are not a feature spec and they do not lock a dashboard feature. Login, password reset, and any other screen shown before a successful login are not on this page.
 
-Markup uses `ds-*` classes from `B-design-system/theme.css` only and strictly follows the accepted design system. Do not add a color, a type size, a spacing step, or a one-off class. A missing class is a design-system edit. Do not add a second stylesheet. When the design system changes, this file is rewritten onto the current kit in the same turn. Menu labels and sample content stay.
+Markup uses `ds-*` classes from `B-design-system/theme.css` only and strictly follows the accepted design system. Do not add a color, a type size, a spacing step, or a one-off class. A missing class is a design-system edit. Do not add a second stylesheet. While the design system is `open`, this file tracks draft edits with `catalog.html`. After accept, a full resync runs only when the user selects previews on `mod_ds_preview_sync`. Menu labels and sample content stay.
 
 Menu labels in the first accepted file are illustrative. After a module overview is written, `mod_layout_nav_add` asks once whether to append that module's name. The answer is stored on `layout.nav_asked`. **Add** updates the menu in both files and does not mark `ui.stale`. **Skip** records the decision and does not edit the menu.
 
@@ -531,7 +535,7 @@ When `layout.status` is `accepted`, every post-login file in the folder copies t
 
 The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A redraw replaces `ui-preview/<id>/` and deletes screen files the feature no longer names. The module hub stays. A redraw does not add the id to `tests.stale`. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec. The next design W adds that id to `ui.stale` and, when `test_scenarios.md` exists, to `tests.stale`.
 
-When `theme.css` or `design-system.md` changes, W resyncs every existing `ui-preview/**/*.html` in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those feature ids on `ui.stale`, and removes them from `ui.delivered`. Tailwind still pastes `theme.css` into each file, because the browser build rejects a local `@import`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw of the folder from `feature.md` when class markup must change.
+When the user accepts a design-system change and chooses preview sync on `mod_ds_preview_sync`, **W** resyncs the selected `ui-preview/**/*.html` folders (inline or link `theme.css`, refresh `ds-meta`, rewrite markup when `markup_dirty`), removes those ids from `ui.delivered`, and clears them from `ui.stale`. Tailwind still pastes `theme.css` into each file, because the browser build rejects a local `@import`. Choosing `skip` marks affected ids `ui.stale` without rewriting HTML; the active module then asks `mod_ui_review`, not `mod_ui_preview`.
 
 ## choice_proposal.md
 
