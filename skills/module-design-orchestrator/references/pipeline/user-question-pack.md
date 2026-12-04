@@ -299,11 +299,11 @@ When every section is `pending` and the review copy does not exist yet, the host
 
 `yes` with empty **Other**: set `Status: accepted` and `design_system.status` to `accepted`. Delete `B-design-system/design_system_proposal.md`. Then run the consistency gate when this accept is listed in `consistency.md`. When `design_system.previews_dirty` is true and at least one project module has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`, set `interactive.next_role: user_ds_preview_sync` and ask `mod_ds_preview_sync` in this same response. Do not ask `mod_ui_preview`, `mod_ui_review`, or `mod_layout_next` until that question is settled. When `previews_dirty` is false or no such folder exists, set `previews_dirty` to false and **continue after design-system accept** (below).
 
-`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Set `design_system.previews_dirty` to false. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
+`defer`: set `Status: deferred` and `design_system.status` to `deferred`. Set `design_system.previews_dirty` to false and **reset `sync_plan` to empty**. Delete `B-design-system/design_system_proposal.md`. Do not ask the main layout and do not set `layout.status` to `deferred`. Ask `mod_module` in this same response.
 
 `yes` or `no` with **Other**, when `review_rounds` is below 6: replace that one section, regenerate `theme.css` when Tokens or Components change, then **update design-system showcase pages only** (see below). Increment `design_system.review_rounds`. Leave `Status: open`. An **Other** that changes a stack row does not edit this file. Tell the user that change is `Adjust platform`.
 
-**Showcase pages during a design-system edit** (`design_system.status` is still `open`). In the same turn as the section rewrite, update `catalog.html` and `C-main-layout/main-layout.html` when that file exists. Copy the current `B-design-system/theme.css` into each file (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>`). Refresh `ds-meta` on `catalog.html` per the Preview section of `design-system.md`. A token-only edit stops there. When `ds-*` names or component structure changed, set `design_system.markup_dirty` to true and rewrite markup on those two files so each strictly follows the current design system. On `main-layout.html`, keep menu labels and sample content. **Do not** edit any `ui-preview/<id>/` folder in this turn. When any module under `artifacts/03-modules/<Mxx>-*/` already has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`, set `design_system.previews_dirty` to true. Do not change `ui.delivered`, `ui.stale`, or `ui.skipped` on module jobs during edit-only turns. Ask `mod_design_system_review` again. Do not ask `mod_ds_preview_sync`, `mod_ui_preview`, or `mod_ui_review` until the user accepts the design system (`yes` with empty **Other**).
+**Showcase pages during a design-system edit** (`design_system.status` is still `open`). In the same turn as the section rewrite, update `catalog.html` and `C-main-layout/main-layout.html` when that file exists. Copy the current `B-design-system/theme.css` into each file (Tailwind: replace the `<style type="text/tailwindcss">` body; plain CSS: keep the relative `<link>`). Refresh `ds-meta` on `catalog.html` per the Preview section of `design-system.md`. A token-only edit stops there. When `ds-*` names or component structure changed, rewrite markup on those two files so each strictly follows the current design system. **Merge `design_system.sync_plan`** per **Design-system sync_plan** (below) on every review edit in this turn. On `main-layout.html`, keep menu labels and sample content. **Do not** edit any `ui-preview/<id>/` folder in this turn. When any module under `artifacts/03-modules/<Mxx>-*/` already has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`, set `design_system.previews_dirty` to true. Do not change `ui.delivered`, `ui.stale`, or `ui.skipped` on module jobs during edit-only turns. Ask `mod_design_system_review` again. Do not ask `mod_ds_preview_sync`, `mod_ui_preview`, or `mod_ui_review` until the user accepts the design system (`yes` with empty **Other**).
 
 **Continue after design-system accept** (after `mod_ds_preview_sync` is settled, or when `previews_dirty` was false). Set `design_system.previews_dirty` to false. On the active module job, an id whose `ui-preview/<id>/index.html` exists, that is not in `ui.skipped` and not in `ui.delivered`, is preview-open. When any preview-open id remains, set `status: ui`, `interactive.next_role: user_ui_review`, and ask `mod_ui_review` in this same response. Ask `mod_ui_preview` only when a folder is still missing. Otherwise ask `mod_layout_next` when `layout.status` is `open`. When the layout is already `accepted` or `deferred`, ask `mod_module` when scope for this module is not resolved yet. When the job was `completed` or `tests` and every existing preview id is in `ui.delivered` or `ui.skipped`, leave that status. Another module whose preview is unsettled stays on disk until that module folder is resumed, then asks `mod_ui_review`.
 
@@ -315,7 +315,7 @@ When `review_rounds` is already 6: do not edit. The options are `yes`, `defer`, 
 
 `Design system: resume` sets `design_system.status` to `open`, sets `review_rounds` to 0, sets every section to `open`, and deletes `B-design-system/`. When the main layout was `accepted`, set `layout.status` to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred. Existing `ui-preview/` files stay, but their ids are added to `ui.stale` and removed from `ui.delivered` on the next module job that touches them.
 
-`Design system: revise` (when `design_system.status` is `accepted` and `B-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Set `design_system.previews_dirty` to false until the next review edit marks it again. Ask `mod_design_system_review` in this same response.
+`Design system: revise` (when `design_system.status` is `accepted` and `B-design-system/` exists): set `design_system.status` and file `Status` to `open`. Do **not** delete `B-design-system/` or `ui-preview/`. Reset `design_system.review_rounds` to 0. Set `design_system.previews_dirty` to false and **reset `sync_plan` to empty** until the next review edit marks it again. Ask `mod_design_system_review` in this same response.
 
 When `Adjust platform` runs and the design system was `accepted`, set it back to `open` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it back to `open` and delete `C-main-layout/`. A `deferred` layout stays deferred.
 
@@ -324,17 +324,36 @@ When `Adjust platform` runs and the design system was `accepted`, set it back to
 
 Ask only when `design_system.status` is `accepted`, `design_system.previews_dirty` is true, and at least one module folder under `artifacts/03-modules/<Mxx>-*/` has `ui-preview/<id>/index.html` for an id that is not in `ui.skipped`. List every affected `{module} / {id}` above the form. One sentence says các folder feature vẫn đang bám design system **trước các lần sửa** cho đến khi bạn chọn cập nhật; trong lúc sửa DS chỉ `catalog.html` và `main-layout.html` được cập nhật.
 
+Above the form, print **`sync_plan` summary** as `{summary}` (Vietnamese): which layers changed (token/CSS, đổi tên class, cấu trúc component, icon catalog, ds-meta). Say `sync_all` / `sync_some` apply **chỉ các lớp đó**; `sync_full` ép đồng bộ full markup (tier E).
+
+## Design-system sync_plan (merge on each open review edit)
+
+While `design_system.status` is `open`, each review edit that rewrites a section or `theme.css` **merges** into `index.yaml` `design_system.sync_plan`. Booleans OR across edits. Arrays append unique entries. `markup_dirty` is true when `class_renames`, `component_structure`, or `catalog_icons` is non-empty after the merge.
+
+| Edit signal | Set on `sync_plan` | Notes |
+|-------------|-------------------|--------|
+| `tokens` section or `@theme` in `theme.css` | `tokens: true` | Tier A |
+| Components: `@apply` / variables change, **same** `ds-*` names | `component_styles: true` | Tier A |
+| Components: renamed `ds-*` class | append `{ from, to }` to `class_renames` | Tier B |
+| Components: DOM pattern for a kit group changed in `catalog.html` | append group to `component_structure` (`dialog`, `table`, `button`, `form`, `input`, `toast`, `badge`, `pagination`, `logo`, `icon`, …) | Tier D |
+| Icon SVG set or `.ds-icon` rules changed | `catalog_icons: true` | Tier C |
+| `preview` section | `preview_meta: true` | Tier A refreshes `ds-meta` |
+
+If `previews_dirty` is true but `sync_plan` is empty (all false, arrays empty), default to `tokens: true` and `component_styles: true` before sync.
+
 **Question 1** — `allow_multiple: false`.
 
 | id | prompt | options |
 |----|--------|---------|
-| `mod_ds_preview_sync` | Design system đã chốt. Có {n} folder flow preview đang có thể lệch token hoặc component so với bản mới ({summary}). Muốn cập nhật preview feature theo design system mới không? | `sync_all` (Cập nhật tất cả), `sync_some` (Chọn feature), `skip` (Giữ nguyên HTML — đánh dấu cần review sau), `abort` (Dừng) |
+| `mod_ds_preview_sync` | Design system đã chốt. Có {n} folder flow preview đang có thể lệch so với bản mới ({summary}). Muốn cập nhật preview feature theo design system mới không? | `sync_all` (Cập nhật tất cả — theo phân tích thay đổi), `sync_full` (Full markup tất cả — đồng bộ 100% như catalog), `sync_some` (Chọn feature), `skip` (Giữ nguyên HTML — đánh dấu cần review sau), `abort` (Dừng) |
 
-`sync_all`: set `design_system.preview_sync_selected` to every affected id grouped by module. Delegate **W** with a **design-system preview sync** for those ids (see **Sync flow previews** below). Then **continue after design-system preview sync** in this same response.
+`sync_all`: set `design_system.preview_sync_mode` to `targeted`. Set `design_system.preview_sync_selected` to every affected id grouped by module. Delegate **W** with a **design-system preview sync** for those ids (see **Sync flow previews** below). Then **continue after design-system preview sync** in this same response.
 
-`sync_some`: ask question 2 in this same response.
+`sync_full`: same as `sync_all` but set `preview_sync_mode` to `full` (tier E on every selected HTML file).
 
-`skip`: set `design_system.previews_dirty` to false and `design_system.markup_dirty` to false. On each affected `job.yaml`, for every listed id, remove that id from `ui.delivered` and add it to `ui.stale` if not already there. Leave `ui.skipped` unchanged. Do not call W. **Continue after design-system accept** in this same response. On the active module, open ids go to `mod_ui_review`, not `mod_ui_preview`.
+`sync_some`: set `preview_sync_mode` to `targeted`. Ask question 2 in this same response.
+
+`skip`: set `design_system.previews_dirty` to false, `design_system.markup_dirty` to false, and **reset `sync_plan` to empty**. On each affected `job.yaml`, for every listed id, remove that id from `ui.delivered` and add it to `ui.stale` if not already there. Leave `ui.skipped` unchanged. Do not call W. **Continue after design-system accept** in this same response. On the active module, open ids go to `mod_ui_review`, not `mod_ui_preview`.
 
 `abort`: stop. Keep `design_system.previews_dirty` true and `interactive.next_role: user_ds_preview_sync`.
 
@@ -346,9 +365,19 @@ Ask only when `design_system.status` is `accepted`, `design_system.previews_dirt
 
 Selected ids become `design_system.preview_sync_selected`. Unselected affected ids follow the `skip` job rules above. Then delegate W and **continue after design-system preview sync**.
 
-**Sync flow previews** (only after `sync_all` or `sync_some`, never during an open design-system edit). **W** updates every selected `ui-preview/**/*.html` under that module (the module hub, each `ui-preview/<id>/index.html`, and every screen file for selected ids), `B-design-system/catalog.html`, and `C-main-layout/main-layout.html` when that file exists. Copy the current `theme.css`. Refresh `ds-meta`. When `design_system.markup_dirty` is true or the edit changed `ds-*` names or component structure, rewrite markup so each page strictly follows the current design system. Keep screens, fields, labels, step order, and sample data from each feature's `feature.md`. Do not add a field or a branch. Do not add those ids to `tests.stale`.
+**Sync flow previews** (only after `sync_all`, `sync_full`, or `sync_some`, never during an open design-system edit). The host passes `sync_plan`, `preview_sync_mode`, and `markup_dirty` on the **W** prompt. **W** updates every selected `ui-preview/**/*.html` under that module (the module hub, each `ui-preview/<id>/index.html`, and every screen file for selected ids), `B-design-system/catalog.html`, and `C-main-layout/main-layout.html` when that file exists.
 
-**Continue after design-system preview sync**: set `design_system.previews_dirty` to false and `design_system.markup_dirty` to false. Clear `design_system.preview_sync_selected`. On each `job.yaml`, for every id W synced, remove that id from `ui.delivered` and from `ui.stale`. Then **continue after design-system accept**.
+| Tier | When | On feature preview HTML |
+|------|------|-------------------------|
+| **A** | `tokens`, `component_styles`, and/or `preview_meta` | Paste current `theme.css` into each page (Tailwind: `<style type="text/tailwindcss">`; plain CSS: `<link>`). Refresh `ds-meta` when `preview_meta` or after CSS paste. **Do not** change screens, fields, labels, or sample data. |
+| **B** | `class_renames` non-empty | Apply each `{ from, to }` to `class` attributes on nodes that already use design-system markup. Do not regen whole files. |
+| **C** | `catalog_icons: true` | Update reused `<svg class="ds-icon">` paths from `catalog.html` on pages that already show those icons. Keep surrounding copy and layout. |
+| **D** | `component_structure` non-empty | Rewrite markup **only** inside subtrees that use the listed component groups (e.g. dialog chrome, table wrapper). Keep feature fields, table rows, and action labels from `feature.md`. |
+| **E** | `preview_sync_mode: full`, or tier B–D cannot complete safely | Rewrite markup so the page strictly follows the current design system like `catalog.html`. Keep screens, fields, labels, step order, and sample data from each `feature.md`. |
+
+Run tiers in order A → B → C → D on each file. Run tier E only when `preview_sync_mode` is `full` or a lower tier would leave invalid or mixed structure; say so in the W turn summary. Do not add a field or a branch. Do not add those ids to `tests.stale`.
+
+**Continue after design-system preview sync**: set `design_system.previews_dirty` to false, `design_system.markup_dirty` to false, **reset `sync_plan` to empty**, clear `preview_sync_selected` and `preview_sync_mode`. Set `theme_synced_hash` to the sha256 of current `B-design-system/theme.css` when W synced at least one id. On each `job.yaml`, for every id W synced, remove that id from `ui.delivered` and from `ui.stale`. Then **continue after design-system accept**.
 
 
 ## Main layout
@@ -595,7 +624,7 @@ When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `fl
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
-Every file in the folder strictly follows the accepted design system: current `ds-*` classes from `B-design-system/theme.css` and the current component structure only. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. While the design system is `open`, only `catalog.html` and `main-layout.html` track the draft kit. After accept, **W** syncs feature previews only when the user chose `sync_all` or `sync_some` on `mod_ds_preview_sync`. Review does not score the HTML. `yes` still rejects a page that diverges from the design system.
+Every file in the folder strictly follows the accepted design system: current `ds-*` classes from `B-design-system/theme.css` and the current component structure only. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. While the design system is `open`, only `catalog.html` and `main-layout.html` track the draft kit. After accept, **W** syncs feature previews only when the user chose `sync_all`, `sync_full`, or `sync_some` on `mod_ds_preview_sync`, using `sync_plan` tiers unless `sync_full` was chosen. Review does not score the HTML. `yes` still rejects a page that diverges from the design system.
 
 
 ## Test scenarios (last step, after the preview gate is settled)
