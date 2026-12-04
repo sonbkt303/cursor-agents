@@ -18,7 +18,7 @@ Do not paraphrase these prompts into English. When `locale` is `en`, translate t
 
 | Runner | When |
 |--------|------|
-| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, **main-layout go-ahead** (only when the design system is accepted), main-layout sections and file review, the module-menu question, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios |
+| Skill host (`@module-design-orchestrator`) | Project conflict, platform rows, platform file review, API-contract go-ahead and file review, coding-convention go-ahead, conventions, convention file review, **design-system go-ahead**, design-system sections and file review, **main-layout go-ahead** (only when the design system is accepted), main-layout sections and file review, the module-menu question, scope, open choices, review gate, **consistency after an accepted change**, **flow preview (`mod_ui_preview` / `mod_ui_features` / `mod_ui_review`) after the consistency gate is `clear` or `stopped` and `design_system.status` is `accepted`**, test scenarios only after the preview gate is settled |
 | `orchestrator` (ModuleDesign) | Same gates, including consistency and flow preview — **do not end the turn after Writer without the consistency gate, and without `mod_ui_preview` when that gate is `clear` or `stopped` and a preview candidate remains** |
 
 ## Project conflict (before any write)
@@ -489,7 +489,7 @@ user_gate:
 
 Skip this form when `design_system.status` is not `accepted`. A candidate is an in-scope feature that is not in `ui.skipped`, and either `ui-preview/<id>/index.html` is missing or the id is in `ui.stale`. A missing `ui` key means both lists are empty.
 
-When no candidate remains, continue to test scenarios in the same response.
+An id is preview-open when the design system is `accepted`, the folder exists, the id is not in `ui.skipped`, and the id is not in `ui.delivered`. When a candidate remains, ask `mod_ui_preview`. When no candidate remains and an id is preview-open, ask `mod_ui_review`. Do not ask the test question in either case. When no candidate remains and no id is preview-open, the preview gate is settled. Continue to test scenarios in the same response. When `design_system.status` is not `accepted`, this form is skipped and the preview gate is settled without HTML.
 
 When design **W** just finished and a candidate remains, ask in that same response. Do not write HTML in that turn.
 
@@ -521,30 +521,34 @@ Selected ids become `ui.selected`. Unselected candidates are appended to `ui.ski
 
 Ask after `ui-preview/<id>/index.html` exists for every id in `ui.selected`. The review covers the whole folder. One question, `allow_multiple: false`.
 
+Before the form, print `python tools/serve_ui_preview.py <module>/ui-preview` and the URL of `ui-preview/index.html` (and each `ui-preview/<id>/index.html` in this review). The user opens that URL in a browser and follows the links. Cursor's built-in HTML preview (`file+.vscode-resource.vscode-cdn.net`) returns not found for any other HTML file. Do not change the hrefs.
+
 | id | prompt | options |
 |----|--------|---------|
 | `mod_ui_review` | Bản HTML đã khớp `feature.md` chưa (dải kịch bản đúng thứ tự, đủ màn từng bước, dữ liệu mẫu nối, không sơ sài)? | `yes` (Khớp, dùng bản này), `redraw` (Sai thứ tự, thiếu màn, hoặc mẫu không nối), `flow` (Design thiếu bước hoặc luồng nghiệp vụ sai), `abort` (Dừng) |
 
 `yes`: add the ids to `ui.delivered`, remove them from `ui.stale` and from `ui.selected`. Ask `mod_ui_preview` again when a candidate remains. Otherwise continue to test scenarios.
 
-`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`.
+`redraw`, when `ui.review_rounds` is below 6: **Other** says what does not match (wrong step order, a missing screen, sample data that does not continue, a gap drawn as a screen, or frames that are too sơ sài), and names the feature id when more than one is selected. Rewrite that feature folder from `feature.md`: the scenario strip on `index.html`, one file per screen, and states of a screen inside that file. Delete screen files the feature no longer names. Increment `ui.review_rounds`. Ask `mod_ui_review` again. Do not change `feature.md`. Do not add the id to `tests.stale`.
 
 When `ui.review_rounds` is already 6: do not rewrite. The options are `yes`, `flow`, and `abort`. **Other** does not change the HTML.
 
-`flow`: design feedback, including a gap step the user wants added to the feature. Return to A. Do not edit the business flow in the HTML and do not draw a screen for a step the design does not name. The next design **W** adds that id to `ui.stale`.
+`flow`: design feedback, including a gap step the user wants added to the feature. Return to A. Do not edit the business flow in the HTML and do not draw a screen for a step the design does not name. The next design **W** adds that id to `ui.stale`. When `test_scenarios.md` already exists, that same write adds the id to `tests.stale`. Do not ask the test question until the new `feature.md` is written and this preview is accepted again or skipped.
 
 `abort`: stop. Leave `status: ui` and `interactive.next_role: user_ui_review`.
 
 Every file in the folder uses `ds-*` classes from `B-design-system/theme.css`. When `P-frontend-style` names Tailwind, each file loads `@tailwindcss/browser` at that major and inlines `theme.css` in `<style type="text/tailwindcss">`. Otherwise it links `theme.css` as plain CSS. A design-system edit recopies `theme.css` into every `ui-preview/**/*.html`. Review does not score the HTML.
 
 
-## Test scenarios (after design finals exist)
+## Test scenarios (last step, after the preview gate is settled)
 
-A candidate is an in-scope feature that is not in `tests.skipped`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means both lists are empty.
+Ask only when the preview gate is settled: `design_system.status` is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. If a preview candidate or a preview-open id remains, ask that preview question instead.
+
+A candidate is an in-scope feature whose preview is settled, that is not in `tests.skipped`, and either `features/<id>/test_scenarios.md` is missing or the id is in `tests.stale`. A missing `tests` key means both lists are empty. An id whose preview is not settled stays off this form.
 
 Skip this form when there is no candidate. Set `status: completed` and `interactive.next_role: done`.
 
-When design **W** just finished and a candidate remains, ask in that same response. Do not write a test draft in that turn. On resume of a `completed` job, a new candidate sets `status: tests` and asks. That question does not reopen the design.
+When the preview gate has just settled and a candidate remains, ask in that same response. Do not write a test draft in that turn. On resume of a `completed` job, ask only for settled ids. If the design system is accepted and a preview is still open, ask the preview question instead. That question does not reopen the design.
 
 List the candidate ids and the 4.1 names in the message above the form. One sentence says the design file stays as it is. A stale id is marked `design đã đổi`.
 
@@ -590,7 +594,7 @@ When `tests.review_rounds` is already 6: do not edit. The options are `yes` and 
 
 `abort`: stop. Keep the drafts. Leave `status: tests` and `interactive.next_role: user_test_review`.
 
-The draft uses `templates/test-scenarios-template.md` §B and §D without CSS. The styled file pastes `templates/document-style.md` §3 and drops the draft info table. Each scenario is one observable outcome in one sentence, one design operation per card, in mục 1 dependency order, classed as main flow, minor flow, or edge case. The source is that feature's `feature.md` only. Review does not score either test file.
+The draft uses `templates/test-scenarios-template.md` §B and §D without CSS. The styled file pastes `templates/document-style.md` §3 and drops the draft info table. Each scenario is one observable outcome in one sentence, one design operation per card, in mục 1 dependency order, classed as main flow, minor flow, or edge case. The source is that feature's `feature.md` only. Do not copy a label from the HTML when `feature.md` does not state it. A redraw that leaves `feature.md` unchanged does not mark the id stale. Review does not score either test file.
 
 ## Consistency (after an accepted change)
 

@@ -32,7 +32,7 @@ preconditions + hashes
   → [user: flow preview, when the design system is accepted and a candidate remains]
   → W (ui-preview HTML) → Checkpoint
   → [user: preview matches the feature?]
-  → [user: test scenarios, when a candidate remains]
+  → [user: test scenarios, when the preview gate is settled and a candidate remains]
   → W (test_scenarios_draft.md) → Checkpoint
   → [user: accept the test draft]
   → W (test_scenarios.md) → Checkpoint [done]
@@ -47,7 +47,7 @@ consistency scan
   → scan again, at most 6 rounds
 ```
 
-This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped` moves to `user_tests` and does not reopen the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
+This skill is step 3 of 3. It starts only after business discovery and the technical overview are both `completed`. When **Next** is `done`, name one unfinished module and stop. Before that stop, a `completed` job whose preview is not settled moves to `user_ui` or `user_ui_review`. A settled preview with an in-scope feature that has no `test_scenarios.md` and is not in `tests.skipped`, or an id in `tests.stale`, moves to `user_tests`. Neither path reopens the design. Another module is a new job of this skill. Do not reopen an earlier stage unless the user asks to change the source or chooses sửa ngay on the consistency form.
 
 Platform, the API contract, conventions, the design system, and the main layout are project gates. They update `index.yaml` and do not create a module folder. The module job is written after the user picks features. The main layout is asked only after the design system is accepted.
 
@@ -122,7 +122,7 @@ Do **not** stop at checkpoint text alone. Call Cursor **`AskQuestion`** per [`us
 - When `choices.resolved` is false and the proposal has one or more rows: one question per open row. `Open: none` does not call AskQuestion
 - After V (and after S when S ran): `## Tóm tắt`, then approve / feedback class / override / abort
 - After an accept listed in `consistency.md`: the consistency form when a break remains. Preview and test questions wait until that gate is `clear` or `stopped`
-- After design finals, when the consistency gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`: `mod_layout_nav_add`. Then, when the design system is accepted and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. Then, when a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`
+- After design finals, when the consistency gate is `clear` or `stopped` and the main layout is accepted and this module is not in `layout.nav_asked`: `mod_layout_nav_add`. Then, when the design system is accepted and a preview candidate remains: `mod_ui_preview`, then the HTML, then `mod_ui_review`. A folder that exists but is not in `ui.delivered` stays on `mod_ui_review`. Then, when the preview gate is settled and a test candidate remains: `mod_test_scenarios`, then the test draft, then `mod_test_review`. Do not ask tests while a preview candidate or an unaccepted folder remains
 
 Still emit `## Checkpoint` so job state is visible in the transcript.
 
@@ -202,10 +202,10 @@ Resume from job.yaml.
 | `V` | Review chấm từng draft và module gate. Gửi khối Resume ở trên. |
 | `S` | Security rà soát các feature identity và access. Gửi khối Resume ở trên. |
 | `user_review` | Đọc `## Tóm tắt`, rồi chọn trên form: Duyệt và viết design, Góp ý design, Đổi technical overview, Đổi business overview, hoặc Dừng. |
-| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Chạy cổng consistency trước. Chỉ khi cổng đó `clear` hoặc `stopped`: nếu main layout `accepted` và module chưa có trong `nav_asked` thì hỏi `mod_layout_nav_add`; nếu design system `accepted` và còn preview candidate thì hỏi `mod_ui_preview`; nếu không thì hỏi test khi còn candidate. |
+| `W` | Writer ghi `module_overview.md` và `features/<id>/feature.md`. Gửi khối Resume ở trên. **Host không kết thúc turn sau W.** Chạy cổng consistency trước. Chỉ khi cổng đó `clear` hoặc `stopped`: nếu main layout `accepted` và module chưa có trong `nav_asked` thì hỏi `mod_layout_nav_add`; nếu design system `accepted` và còn preview candidate thì hỏi `mod_ui_preview`; nếu HTML đã có nhưng chưa `yes` thì hỏi `mod_ui_review`; chỉ khi preview đã settled thì hỏi test khi còn candidate. |
 | `user_ui` | Chọn Vẽ giao diện luồng, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. |
 | `ui_write` | Writer ghi `ui-preview/index.html` và folder `ui-preview/<id>/`. Tên folder là id feature. `index.html` trong folder là **dải kịch bản** (`ds-steps`) theo thứ tự phụ thuộc trong `feature.md`, mỗi bước có màn thì link sang file của màn đó. Mỗi màn một file HTML, tên kebab-case ngắn (`sign-in.html`, `roles.html`). Empty, validation, toast, confirm của cùng một màn nằm trong file đó, không tách file theo trạng thái. Dữ liệu mẫu nối giữa các file. Bước design chưa có là lỗ, không có file. Vẽ lại thì thay cả folder và xóa file màn mà feature không còn đặt tên. Sau `ds-banner` có `ds-meta`. Khi main layout đã chốt, mọi file sau login giữ sidebar và thanh trên của `main-layout.html`. Màn trước login không gắn sidebar đó. Trang chỉ dùng class `ds-*`. Dialog dùng header, body, footer. Bảng dùng padding của `ds-table`. Không đặt margin riêng trên field. Tailwind thì nhúng `theme.css` vào từng file. |
-| `user_ui_review` | Mở HTML. Chọn Khớp, Sai thứ tự hoặc thiếu màn, Design thiếu bước hoặc luồng sai, hoặc Dừng. Luồng sai hoặc bước còn thiếu quay về Architecture và sửa `feature.md`. |
+| `user_ui_review` | Mở HTML bằng `python tools/serve_ui_preview.py <module>/ui-preview` rồi dùng URL in ra. Preview trong Cursor báo not found khi bấm sang file HTML khác. Chọn Khớp, Sai thứ tự hoặc thiếu màn, Design thiếu bước hoặc luồng sai, hoặc Dừng. Luồng sai hoặc bước còn thiếu quay về Architecture và sửa `feature.md`. |
 | `user_tests` | Chọn Viết test case, Bỏ qua, hoặc Dừng. Nhiều feature thì chọn id trên form kế tiếp. Feature không chọn được ghi là bỏ qua. |
 | `test_draft` | Writer ghi `features/<id>/test_scenarios_draft.md` từ `feature.md` đã chốt. Mỗi thẻ là một kết quả quan sát được, một operation, xếp main flow, minor flow, hoặc edge case, theo thứ tự phụ thuộc mục 1. Chưa gắn CSS. Gửi khối Resume ở trên. |
 | `user_test_review` | Đọc bản nháp. Chọn Hài lòng, Chưa, hoặc Dừng. Muốn sửa thì gõ vào Other và nêu feature id. |
@@ -236,10 +236,10 @@ Only if `AskQuestion` cannot run:
 - `Layout: revise` — set `layout.status` and file `Status` to `open`, keep `C-main-layout/` and `ui-preview/`, reset `layout.review_rounds` to 0, and ask `mod_layout_review`
 - `Draw preview` — select every current preview candidate and continue at `ui_write`
 - `Draw preview: auth, permission` — select those ids. Any other current candidate is skipped
-- `Skip preview` — append the current candidates to `ui.skipped` and continue to the test question
-- `Accept preview` — accept the open preview and continue
-- `Redraw preview: auth` — the picture does not match `feature.md`. Rewrite that HTML only
-- `Revise flow: auth` — the business flow is wrong. Return to A. Do not treat the HTML as the spec
+- `Skip preview` — append the current candidates to `ui.skipped`. That settles those ids. Continue to the test question when no preview-open id remains
+- `Accept preview` — add the open ids to `ui.delivered`. When no preview candidate and no preview-open id remains, continue to the test question
+- `Redraw preview: auth` — the picture does not match `feature.md`. Rewrite that HTML only. Do not add the id to `tests.stale`
+- `Revise flow: auth` — the business flow is wrong. Return to A. Do not treat the HTML as the spec. The next design W adds the id to `ui.stale` and, when `test_scenarios.md` exists, to `tests.stale`. Do not ask the test question until the new preview is settled
 - `Accept recommended choices` — copy every choice-proposal row as recommended
 - `Adjust platform` — set `platform.ready` false, set `platform.review_rounds` to 0, set `platform.frontend` to `undecided`, set all nine rows to `open`, delete `platform_decisions.md`, clear `choices.accepted`, set `choices.resolved` false, and return to the platform proposal. Use this to change infra, database, runtime, backend framework, API style, auth mechanism, or a frontend row. When the contract was `accepted`, set it to `open` after the new platform file is confirmed. A `deferred` contract stays deferred. When conventions were `accepted`, set them to `open`. A `deferred` convention stays deferred. When the design system was `accepted`, set it to `open` and delete `B-design-system/` after the new platform file is confirmed. A `deferred` design system stays deferred. When the main layout was `accepted`, set it to `open` and delete `C-main-layout/` after the new platform file is confirmed. A `deferred` layout stays deferred
 - `Approve writer` — gate OK and proceed to W
@@ -294,7 +294,7 @@ After Writer finishes a module and the layout is `accepted`, ask once whether to
 
 ## Flow preview
 
-When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. W writes the folder `ui-preview/<id>/` from that feature's `feature.md`. `index.html` starts with a usage-scenario strip in dependency order and links to one file per screen. Each screen file is **screen-complete** for that step (list, create, edit, delete confirm, detail, empty, validation, toast or banner — concrete fields and copy, sample data continuing across files). States of one screen stay in that file. A step the design does not name is a gap and has no file. Every file uses `ds-*` only, including dialog header, body, and footer, and the table cell padding from the kit. When the main layout is accepted, every post-login file copies its sidebar and top bar and draws the feature in the content area. Pre-login files do not. A Tailwind style inlines `theme.css` into every file and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec.
+When design finals exist, the design system is `accepted`, and a preview candidate remains, ask before test scenarios. The test question stays closed until the preview gate is settled: the design system is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. A folder that exists but is not yet accepted is `mod_ui_review`, not the test question. `redraw` does not add the id to `tests.stale`. W writes the folder `ui-preview/<id>/` from that feature's `feature.md`. `index.html` starts with a usage-scenario strip in dependency order and links to one file per screen. Each screen file is **screen-complete** for that step (list, create, edit, delete confirm, detail, empty, validation, toast or banner — concrete fields and copy, sample data continuing across files). States of one screen stay in that file. A step the design does not name is a gap and has no file. Every file uses `ds-*` only, including dialog header, body, and footer, and the table cell padding from the kit. When the main layout is accepted, every post-login file copies its sidebar and top bar and draws the feature in the content area. Pre-login files do not. A Tailwind style inlines `theme.css` into every file and loads `@tailwindcss/browser` at the locked major. The HTML is not a second spec. Before `mod_ui_review`, the host prints `python tools/serve_ui_preview.py <module>/ui-preview` and the URL it serves. The user follows links there. Cursor's built-in HTML preview returns not found for a link to another HTML file. Href values stay relative.
 
 When the design system changes after previews exist, W resyncs `theme.css` and `ds-meta` on every preview file in the same turn as the edit, marks those ids `ui.stale`, and drops them from `ui.delivered`. After the user accepts the design system again, ask `mod_ui_preview` when stale ids remain so W can redraw markup from `feature.md` with the updated `ds-*` set.
 
@@ -320,7 +320,7 @@ When `source.business_hash` or `source.technical_hash` changes:
 4. A removed group that already has `features/<id>/feature.md`: stop and AskQuestion `mod_remove_feature` before deleting that folder and its `feature_draft.md`
 5. An added group becomes `deferred` until the user puts it in scope
 6. A rewrites changed in-scope drafts and refreshes the module ER index, then V scores every draft from this run plus the module overview
-7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written
+7. A changed feature that already has `test_scenarios.md` is added to `tests.stale` and removed from `tests.skipped`. The test file stays until the user accepts a new draft. The test question waits until the new `feature.md` is written and that feature's preview is settled again. A redraw that does not change `feature.md` leaves `tests.stale` unchanged
 
 ## Resume after blocked_on_source
 
@@ -328,4 +328,4 @@ Stay blocked while both hashes match the job. When a hash changes and the user s
 
 ## Batch mode
 
-Same order. Still **pause** for an open platform row, open conventions, an open design system, an open main layout when the design system is accepted, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the consistency form when a break remains, then for the test question and the test-draft review before `status: completed`.
+Same order. Still **pause** for an open platform row, open conventions, an open design system, an open main layout when the design system is accepted, unresolved scope, unresolved choices, the flow preview when the design system is accepted, required security, or `require_user_approve` before W. After design finals, still pause for the consistency form when a break remains, then for the flow preview when the design system is accepted, and for the test question only after the preview gate is settled, including the test-draft review, before `status: completed`.

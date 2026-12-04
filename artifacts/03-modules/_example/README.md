@@ -62,5 +62,15 @@ artifacts/03-modules/_example/
 | Tokens, `ds-*` components, and how a screen is composed | `B-design-system/design-system.md` and `theme.css` |
 | Post-login sidebar, top bar, and sample context | `C-main-layout/main-layout.html` |
 | Flow of one locked feature | `M01-auth-rbac/ui-preview/<id>/` |
+
+## Opening the flow preview
+
+Links between screens are relative (`sign-in.html`, `../index.html`, `../permission/index.html`). Cursor's built-in HTML preview returns not found for those files. From the repo root:
+
+```text
+python tools/serve_ui_preview.py artifacts/03-modules/_example/M01-auth-rbac/ui-preview
+```
+
+Open the printed `http://127.0.0.1:8765/...` URL. `auth/index.html` then opens Sign-in, Password, Sessions, M01 flows, and Authorization.
 | Source file names, lint, logging | `A-foundation/coding_conventions.md` |
-| Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the test question |
+| Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the preview is accepted or skipped |

@@ -122,13 +122,13 @@ A go-ahead `defer` that records `deferred` before a proposal exists has nothing 
 - `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when conventions are `accepted` or `deferred`. Review does not score either file
 - `artifacts/03-modules/B-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when the design system is `accepted` or `deferred`. Review does not score it
 - `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when the layout is `accepted` or `deferred`. Review does not score it. A deferred design system does not create this folder
-- `ui-preview/` after the user accepts the flow preview
+- `ui-preview/` after the user accepts the flow preview. Open it with `python tools/serve_ui_preview.py <module>/ui-preview`. The editor HTML preview does not follow links between these files
 - The module `job.yaml`
 - `index.yaml` `consistency` — open breaks, kept pairs, and a handoff to another module. Noted modules have no folder
 - `review_report.md` — the last review
 - `choice_proposal.md` — the last parameter proposal
 - `module_overview.md` and `features/<id>/feature.md` — after design W
-- `features/<id>/test_scenarios.md` — after the user accepts the test draft
+- `features/<id>/test_scenarios.md` — last, after the preview is accepted or skipped and the user accepts the test draft
 - `upstream_change_request.md` if it was issued
 
 ## Pass paths, not a styled copy

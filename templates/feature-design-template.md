@@ -12,7 +12,7 @@ Một file cho một nhóm chức năng ở mục 4.1 mà user chọn `in_scope`
 
 File này không tự chạy pipeline. Pipeline và cách chọn feature: [`templates/module-overview-template.md`](module-overview-template.md) §A.
 
-Sau khi file này được chốt, nếu `features/<id>/test_scenarios.md` chưa có, pipeline hỏi user có viết test case không. Khung file đó là [`templates/test-scenarios-template.md`](test-scenarios-template.md). File design này không chứa kịch bản test.
+Sau khi file này được chốt và UI preview của feature đã được duyệt hoặc bỏ qua, nếu `features/<id>/test_scenarios.md` chưa có, pipeline hỏi user có viết test case không. Đó là bước cuối. Khung file đó là [`templates/test-scenarios-template.md`](test-scenarios-template.md). File design này không chứa kịch bản test.
 
 ---
 

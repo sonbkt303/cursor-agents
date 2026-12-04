@@ -219,9 +219,9 @@ draft → draft (choice proposal answered, or Open: none)
 draft → stale (business or technical hash changed)
 stale → draft (A started on the delta)
 draft → approved_for_write (module gate PASS/notes + user approve)
-approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains)
-approved_for_write → tests (design finals exist, the consistency gate is clear or stopped, no preview candidate remains, and a test candidate remains)
-ui → tests (the user skips the preview candidates, or every selected preview is accepted, and a test candidate remains)
+approved_for_write → ui (design finals exist, the consistency gate is clear or stopped, the design system is accepted, and a preview candidate remains or a preview review is still open)
+approved_for_write → tests (design finals exist, the consistency gate is clear or stopped, the preview gate is settled, and a test candidate remains)
+ui → tests (the user skips the preview candidates, or every in-scope preview is settled, and a test candidate remains)
 ui → completed (no preview candidate remains and no test candidate remains)
 ui → ui (the preview is written, or the user asks to redraw it so it matches feature.md)
 ui → draft (the user says the business flow is wrong)
@@ -231,14 +231,16 @@ user_consistency → resume_next (the user chose đầu ra đã đúng, or the r
 approved_for_write → completed (design finals exist, the consistency gate is clear or stopped, no preview candidate remains, and no test candidate remains)
 tests → completed (the user skips the candidates, or every selected test file is written and no candidate remains)
 tests → tests (the test draft is written, or the user asks to revise it)
-completed → ui (resume finds an accepted design system and a preview candidate — missing preview or ui.stale, including after design-system revise)
-completed → tests (resume finds an in-scope feature with no test_scenarios.md that is not in tests.skipped)
+completed → ui (resume finds an accepted design system and a preview that is not settled — missing folder, ui.stale, or HTML not yet accepted)
+completed → tests (resume finds a test candidate whose preview is settled)
 draft → blocked_on_source (feedback class is technical_source or business_source)
 blocked_on_source → stale (a source hash changed and the user said resume)
 * → aborted
 ```
 
 A project-gate arrow above is taken only when the consistency gate is `clear` or `stopped`. A break sets `interactive.next_role` to `user_consistency` first.
+
+The preview gate is settled when `design_system.status` is not `accepted`, or every in-scope id is in `ui.skipped` or in `ui.delivered` and not in `ui.stale`. An id with `ui-preview/<id>/index.html` that is not in `ui.delivered` is still open: ask `mod_ui_review`, not the test question. `redraw`, a theme resync, and a layout chrome copy do not add the id to `tests.stale`. A replacement of `feature.md` does, and the test question waits until that preview is settled again.
 
 ## index.yaml
 
@@ -520,9 +522,11 @@ One HTML file per distinct screen the feature names. The file name is short Engl
 
 A screen file links one level deeper than the module hub: `../../features/<id>/feature.md`, `../../module_overview.md`, and `../../../B-design-system/` (and `../../../A-foundation/`, `../../../C-main-layout/` when those files exist). The feature index uses the same depth. The module hub stays at `ui-preview/index.html` and links to `ui-preview/<id>/index.html`.
 
+Review the folder over HTTP. From the repo root run `python tools/serve_ui_preview.py <module>/ui-preview` and open the printed URL. Cursor's built-in HTML preview (`file+.vscode-resource.vscode-cdn.net`) returns not found for a link to another HTML file. Keep every `href` relative to the file that contains it. Do not rewrite a link as a `file://` URL.
+
 When `layout.status` is `accepted`, every post-login file in the folder copies the sidebar and the top bar from `C-main-layout/main-layout.html` and places its frames in the content area. `ds-banner` and `ds-meta` stay above that chrome. Pre-login features do not copy the sidebar. The default pre-login ids are `auth`, `login`, and `password`. A `feature.md` that states the screens are after login is wrapped. A `feature.md` that states they are before login is not. When the layout is `deferred`, each preview page stands alone.
 
-The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A redraw replaces `ui-preview/<id>/` and deletes screen files the feature no longer names. The module hub stays. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec.
+The HTML is a flow preview. `feature.md` remains the spec. A preview that disagrees with the feature is rewritten. A redraw replaces `ui-preview/<id>/` and deletes screen files the feature no longer names. The module hub stays. A redraw does not add the id to `tests.stale`. A business-flow change, including a gap step the user wants added, goes back to A and is not edited into the HTML as a second spec. The next design W adds that id to `ui.stale` and, when `test_scenarios.md` exists, to `tests.stale`.
 
 When `theme.css` or `design-system.md` changes, W resyncs every existing `ui-preview/**/*.html` in the same turn (inline or link `theme.css`, refresh `ds-meta`), marks those feature ids on `ui.stale`, and removes them from `ui.delivered`. Tailwind still pastes `theme.css` into each file, because the browser build rejects a local `@import`. After the user accepts the design system again, stale ids become `mod_ui_preview` candidates for a full redraw of the folder from `feature.md` when class markup must change.
 

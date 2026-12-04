@@ -10,7 +10,7 @@ Một file cho một feature `in_scope`. Ba lớp: main flow, minor flow, edge c
 
 ## A. Khởi động
 
-File này không tự chạy pipeline. Câu hỏi sau khi chốt design nằm ở `skills/module-design-orchestrator/references/pipeline/user-question-pack.md`, mục **Test scenarios**.
+File này không tự chạy pipeline. Câu hỏi nằm ở `skills/module-design-orchestrator/references/pipeline/user-question-pack.md`, mục **Test scenarios**. Nó chạy sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau.
 
 Chỉ viết khi `features/<id>/feature.md` đã có. Feature hoãn không có file.
 

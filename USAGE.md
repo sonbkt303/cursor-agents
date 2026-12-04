@@ -68,11 +68,11 @@ Prompt: copy **§A** từ **[`templates/technical-overview-template.md`](./templ
 
 ### Module design
 
-Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay. Sau khi `feature.md` đã chốt, form hỏi có viết kịch bản test hay không. File là `features/<id>/test_scenarios.md`: main flow, minor flow, edge case. Đây là mô tả, không phải unit test.
+Chạy sau khi technical overview đã `completed`. Một lần chạy thiết kế một phân hệ. Bạn chọn nhóm chức năng mục 4.1 nào làm ngay. Sau khi UI preview đã khớp, đã bỏ qua, hoặc design system được để sau, form mới hỏi có viết kịch bản test hay không. Đó là bước cuối. File là `features/<id>/test_scenarios.md`: main flow, minor flow, edge case. Đây là mô tả, không phải unit test.
 
 | Tool | Khi dùng |
 |------|----------|
-| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/03-modules/<Mxx>-<slug>/`, rồi hỏi viết `test_scenarios.md` |
+| **`@module-design-orchestrator`** | `technical_overview.md` → draft overview + feature → review → `artifacts/03-modules/<Mxx>-<slug>/` → UI preview → rồi hỏi viết `test_scenarios.md` |
 
 Hướng dẫn: [`skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md`](./skills/module-design-orchestrator/references/pipeline/USER-GUIDE.md)
 
@@ -461,7 +461,7 @@ Mỗi lần `orchestrator` trả lời trong pipeline, bạn sẽ thấy block s
 | Ý tưởng feature mơ hồ → spec → design → code → docs | **FullFeature** | Entry point mặc định cho feature mới |
 | Ticket cần AC chuẩn, chưa cần arch | **RequirementsOnly** | Output: Requirements Spec |
 | Đã có business overview đã chốt, cần tổng quan kỹ thuật | **TechnicalOverview** | `@technical-overview-orchestrator`; không thêm phân hệ |
-| Đã có technical overview đã chốt, cần thiết kế một phân hệ | **ModuleDesign** | `@module-design-orchestrator`; chọn feature, không thêm nhóm 4.1; sau khi chốt có thể viết `test_scenarios.md` |
+| Đã có technical overview đã chốt, cần thiết kế một phân hệ | **ModuleDesign** | `@module-design-orchestrator`; chọn feature, không thêm nhóm 4.1; sau khi UI preview khớp hoặc bỏ qua có thể viết `test_scenarios.md` |
 | Đã có spec, cần thiết kế kỹ thuật | **ArchitectureOnly** | Đính kèm Requirements Spec |
 | Refactor / migration có kế hoạch | **RefactorOnly** | Nhẹ hơn FullFeature; optional migration doc |
 | Bug không trivial, cần regression ACs | **BugFixOnly** | Mini spec → fix → code review |
