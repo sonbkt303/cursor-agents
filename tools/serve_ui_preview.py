@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Serve a ui-preview folder so links between HTML screens open.
 
+Optional helper for humans — module-design pipeline agents name hub paths only
+and do not run this script unless the user asks.
+
 Cursor's built-in HTML preview (file+.vscode-resource.vscode-cdn.net) returns
 "not found" for a link to another HTML file, even when that file is on disk.
 The hrefs in the preview are already relative and correct. Open the printed

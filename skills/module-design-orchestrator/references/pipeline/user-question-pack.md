@@ -549,7 +549,7 @@ Selected ids become `ui.selected`. Unselected candidates are appended to `ui.ski
 
 Ask after `ui-preview/<id>/index.html` exists for every id in `ui.selected`. The review covers the whole folder. One question, `allow_multiple: false`.
 
-Before the form, print `python tools/serve_ui_preview.py <module>/ui-preview` and the URL of `ui-preview/index.html` (and each `ui-preview/<id>/index.html` in this review). The user opens that URL in a browser and follows the links. Cursor's built-in HTML preview (`file+.vscode-resource.vscode-cdn.net`) returns not found for any other HTML file. Do not change the hrefs.
+Before the form, name the repo-relative paths to `ui-preview/index.html` and each `ui-preview/<id>/index.html` in this review. Do not run `tools/serve_ui_preview.py` unless the user asks. The user opens those files in a browser; local HTTP is only needed to follow links between screens. Cursor's built-in HTML preview (`file+.vscode-resource.vscode-cdn.net`) returns not found for any other HTML file. Do not change the hrefs.
 
 | id | prompt | options |
 |----|--------|---------|

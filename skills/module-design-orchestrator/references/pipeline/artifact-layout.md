@@ -167,7 +167,7 @@ Leave every file that was already on disk at the start of the turn. These stay f
 - `artifacts/03-modules/A-foundation/coding_conventions.md` from the review copy onward. The host deletes `coding_convention_proposal.md` when conventions are `accepted` or `deferred`. Review does not score either file
 - `artifacts/03-modules/B-design-system/` from the review copy onward. The host deletes `design_system_proposal.md` when the design system is `accepted` or `deferred`. Review does not score it
 - `artifacts/03-modules/C-main-layout/` from the review copy onward. The host deletes `main_layout_proposal.md` when the layout is `accepted` or `deferred`. Review does not score it. A deferred design system does not create this folder
-- `ui-preview/` after the user accepts the flow preview. Open it with `python tools/serve_ui_preview.py <module>/ui-preview`. The editor HTML preview does not follow links between these files
+- `ui-preview/` after the user accepts the flow preview. Review in a browser (hub paths under `ui-preview/`). Optional local HTTP: `python tools/serve_ui_preview.py <module>/ui-preview`. The editor HTML preview does not follow links between these files
 - The module `job.yaml`
 - `index.yaml` `consistency` — open breaks, kept pairs, and a handoff to another module. Noted modules have no folder
 - `review_report.md` — the last review

@@ -71,12 +71,12 @@ artifacts/03-modules/_example/
 
 ## Opening the flow preview
 
-Links between screens are relative (`sign-in.html`, `../index.html`, `../permission/index.html`). Cursor's built-in HTML preview returns not found for those files. From the repo root:
+Links between screens are relative (`sign-in.html`, `../index.html`, `../permission/index.html`). Cursor's built-in HTML preview returns not found for those files. Open `M01-auth-rbac/ui-preview/index.html` or `ui-preview/auth/index.html` in a browser, or serve the module folder over HTTP when you need to follow links (optional helper from the repo root:
 
 ```text
 python tools/serve_ui_preview.py artifacts/03-modules/_example/M01-auth-rbac/ui-preview
 ```
 
-Open the printed `http://127.0.0.1:8765/...` URL. `auth/index.html` then opens Sign-in, Password, Sessions, M01 flows, and Authorization.
+Then open the printed `http://127.0.0.1:8765/...` URL. `auth/index.html` then opens Sign-in, Password, Sessions, M01 flows, and Authorization.
 | Source file names, lint, logging | `A-foundation/coding_conventions.md` |
 | Main flow, minor flow, edge case for one locked feature | `features/<id>/test_scenarios.md` after the preview is accepted or skipped |
